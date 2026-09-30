@@ -338,11 +338,21 @@ the package something about dmvd.
 | **`centerOn`** | anchor | Where a popover with no anchor is centred. dmvd passes nothing (viewport-centred). |
 | **`--help-font-size`** | anchor | Everything is sized in `em` off this one CSS custom property; a host overrides it. dmvd's override is [`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css). |
 
-> **CHECK for vs-hub** (Claude, before starting): vs-hub is plain JSX, not
-> TypeScript, so the packages must ship compiled JS plus `.d.ts`. It already
-> uses React 19 and react-markdown 10, which matches. Whether its app state is
-> in the URL — which decides how much work the push/pop callbacks are there — is not yet
-> checked.
+> **vs-hub, checked 2026-09-30** (Claude, not yet reviewed): it already uses
+> React 19 and react-markdown 10, which matches. It is plain JSX, so once split
+> out it needs the packages as compiled JS plus `.d.ts`; inside the monorepo
+> its Vite compiles the packages' TypeScript source like dmvd's does.
+>
+> **Its app state is only partly in the URL**, which decides how much work the
+> push/pop callbacks are there. The page is the react-router path
+> (`/cset-comparison`, `/OMOPConceptSets`, …, in `App.jsx`); the selected
+> concept sets, `codeset_ids`, are a query param (`useSearchParamsState` in
+> `state/StorageProvider.jsx`); but `cids` (added concepts), `graphOptions`
+> and `newCset` are in **sessionStorage** (`state/AppState.jsx`). So a
+> `Change:` query can select concept sets and pick a page, but a step that
+> sets a graph option has no URL vocabulary to be written in until vs-hub
+> gives it one, or its callbacks interpret params that map onto those
+> reducers.
 >
 > Possible later (Siggie): convert vs-hub to TypeScript, and move its app from
 > `frontend/` to the repo root — though a backend could come back someday,
