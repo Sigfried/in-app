@@ -25,6 +25,7 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
+import { useTour } from '@sigfried/in-app-tour';
 import { useHelp } from '../help/helpContext';
 
 /** Matches RelationBar's CLOSE_DELAY_MS: the pointer has to cross a gap
@@ -78,7 +79,8 @@ const HELP_ENTRIES: ReadonlyArray<{ id: string; label: string }> = [
 export default function HelpMenu({
   onOpenLegend, onOpenCases, legendOpen, casesOpen, onClosePanels, anyPanelOpen,
 }: HelpMenuProps) {
-  const { showEntry, showAddresses, toggleAddresses, authoringAids } = useHelp();
+  const { showEntry } = useHelp();
+  const { showAddresses, toggleAddresses, authoringAids } = useTour();
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 

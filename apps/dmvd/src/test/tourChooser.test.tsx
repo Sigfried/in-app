@@ -20,11 +20,22 @@ import { describe, test, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import HelpMenu from '../explore/HelpMenu';
 import TourChooser from '../explore/TourChooser';
+import { TourContext, type TourApi, type TourMeta } from '@sigfried/in-app-tour';
 import { HelpContext, type HelpApi } from '../help/helpContext';
-import { parseHelpContent, type TourMeta } from '../help/parseHelpContent';
+import { parseHelpContent } from '../help/parseHelpContent';
 
 /** A help API with only the parts these components touch. */
-function api(over: Partial<HelpApi>): HelpApi {
+/** The tour and help APIs in one stub; `<Both>` serves it through both contexts. */
+type Api = TourApi & HelpApi;
+function Both({ value, children }: { value: Api; children: React.ReactNode }) {
+  return (
+    <TourContext.Provider value={value}>
+      <HelpContext.Provider value={value}>{children}</HelpContext.Provider>
+    </TourContext.Provider>
+  );
+}
+
+function api(over: Partial<Api>): Api {
   return {
     /* The host offers the authoring aids; these tests are the host. Defaults
        on here so the toggle tests see the item -- and because it is now a
@@ -68,11 +79,11 @@ const META = new Map<string, TourMeta>([
 ]);
 
 /** Render the chooser and open it. */
-function openChooser(over: Partial<HelpApi>) {
+function openChooser(over: Partial<Api>) {
   render(
-    <HelpContext.Provider value={api(over)}>
+    <Both value={api(over)}>
       <TourChooser />
-    </HelpContext.Provider>,
+    </Both>,
   );
   // HOVER opens the list; a click on the button opens the overview instead
   // (TASKS 1b, 2026-09-09).
@@ -143,9 +154,9 @@ describe('Guided tours chooser', () => {
     function Stateful() {
       const [overviewOpen, setOverviewOpen] = useState(false);
       return (
-        <HelpContext.Provider value={api({ tours: TOURS, overviewOpen, setOverviewOpen })}>
+        <Both value={api({ tours: TOURS, overviewOpen, setOverviewOpen })}>
           <TourChooser />
-        </HelpContext.Provider>
+        </Both>
       );
     }
     render(<Stateful />);
@@ -160,25 +171,25 @@ describe('Guided tours chooser', () => {
 
   test('no tours means no button, rather than one opening an empty box', () => {
     render(
-      <HelpContext.Provider value={api({ tours: [] })}>
+      <Both value={api({ tours: [] })}>
         <TourChooser />
-      </HelpContext.Provider>,
+      </Both>,
     );
     expect(screen.queryByRole('button', { name: /guided tours/i })).toBeNull();
   });
 });
 
 describe('the Help menu', () => {
-  function openMenu(over: Partial<HelpApi>) {
+  function openMenu(over: Partial<Api>) {
     render(
-      <HelpContext.Provider value={api(over)}>
+      <Both value={api(over)}>
         <HelpMenu
           onOpenLegend={() => {}}
           onOpenCases={() => {}}
           legendOpen={false}
           casesOpen={false}
         />
-      </HelpContext.Provider>,
+      </Both>,
     );
     fireEvent.click(screen.getByRole('button', { name: /^help/i }));
   }

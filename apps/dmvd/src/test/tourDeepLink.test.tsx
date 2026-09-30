@@ -19,8 +19,7 @@
 
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { HelpProvider } from '../help/HelpProvider';
-import { useHelp } from '../help/helpContext';
+import { TourProvider, useTour } from '@sigfried/in-app-tour';
 
 /** Three steps, the first with two beats, so positions and steps differ. */
 const MD = `
@@ -55,7 +54,7 @@ const MD = `
 
 /** Reports the live tour state, and exposes the calls the test needs. */
 function Probe() {
-  const { startTour, endTour, tourName, tourIndex, position } = useHelp();
+  const { startTour, endTour, tourName, tourIndex, position } = useTour();
   return (
     <div>
       <span data-name>{tourName ?? '(none)'}</span>
@@ -77,9 +76,9 @@ function setup() {
   const onJumpChanges = vi.fn();
   const onPushChange = vi.fn();
   render(
-    <HelpProvider markdown={MD} onPushChange={onPushChange} onJumpChanges={onJumpChanges}>
+    <TourProvider markdown={MD} onPushChange={onPushChange} onJumpChanges={onJumpChanges}>
       <Probe />
-    </HelpProvider>,
+    </TourProvider>,
   );
   return { onJumpChanges, onPushChange };
 }

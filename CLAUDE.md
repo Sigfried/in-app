@@ -16,7 +16,10 @@ The plan for what gets built here is [docs/PLAN.md](docs/PLAN.md).
 
 ## Layout
 
-- `packages/*` — shared packages, eventually published to npm.
+- `packages/*` — shared packages, eventually published to npm:
+  `in-app-markdown`, `in-app-anchor`, `in-app-tour` (design and status:
+  [docs/PLAN.md](docs/PLAN.md) §3). They share
+  [tsconfig.base.json](tsconfig.base.json), which apps must not extend.
 - `apps/*` — absorbed apps, one directory per original repo.
 - [pnpm-workspace.yaml](pnpm-workspace.yaml) lists the workspaces. One root
   `pnpm-lock.yaml`. **vs-hub's app is in `frontend/`**, not at its repo root,
@@ -89,6 +92,16 @@ The plan for what gets built here is [docs/PLAN.md](docs/PLAN.md).
 - **No work in the original clones while absorbed.** A commit in
   `~/github-repos/dynamic-model-var-docs` or `personal/vs-hub` would diverge
   from `apps/*`. The dmvd dev server moves too: run it from `apps/dmvd`.
+- **Playwright can't run in the sandbox.** Chromium aborts on crashpad and
+  ProcessSingleton permission errors before loading a page, so dmvd's e2e
+  suite (`cd apps/dmvd && pnpm exec playwright test`) is Siggie's to run.
+  Don't retry it with variations.
+- **nx tries `cloud.nx.app`**, which the sandbox refuses; tasks still run
+  locally. `NX_NO_CLOUD=true` in front of the command skips the attempt.
+- **dmvd's `tsconfig.test.json` does not typecheck** (`--jsx` unset and older
+  errors), so dmvd's test files are checked only by vitest running them, and
+  vitest does not flag an import of a name that no longer exists unless the
+  test calls it.
 - **dmvd's Claude memory doesn't carry over.** It's keyed to the old path. The
   gotchas that matter are in [apps/dmvd/docs/CLAUDE.md](apps/dmvd/docs/CLAUDE.md)
   and this section.

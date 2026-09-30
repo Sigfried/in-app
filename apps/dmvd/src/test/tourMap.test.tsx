@@ -11,9 +11,9 @@
 
 import { describe, test, expect, vi } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import TourMap from '../help/TourMap';
+import { TourContext, TourMap, tourPositions, type TourApi, type TourMeta } from '@sigfried/in-app-tour';
 import { HelpContext, type HelpApi } from '../help/helpContext';
-import { parseHelpContent, tourPositions, type TourMeta } from '../help/parseHelpContent';
+import { parseHelpContent } from '../help/parseHelpContent';
 
 /** Two steps; the first has two beats, so steps and positions cannot coincide. */
 const MD = `
@@ -40,7 +40,17 @@ const MD = `
 const content = parseHelpContent(MD);
 const positions = tourPositions(content, 'Demo');
 
-function api(over: Partial<HelpApi>): HelpApi {
+/** The tour and help APIs in one stub; `<Both>` serves it through both contexts. */
+type Api = TourApi & HelpApi;
+function Both({ value, children }: { value: Api; children: React.ReactNode }) {
+  return (
+    <TourContext.Provider value={value}>
+      <HelpContext.Provider value={value}>{children}</HelpContext.Provider>
+    </TourContext.Provider>
+  );
+}
+
+function api(over: Partial<Api>): Api {
   return {
     helpMode: false,
     toggleHelpMode: () => {},
@@ -67,12 +77,12 @@ function api(over: Partial<HelpApi>): HelpApi {
   };
 }
 
-const renderMap = (scope: 'tour' | 'all', over: Partial<HelpApi> = {}) => {
+const renderMap = (scope: 'tour' | 'all', over: Partial<Api> = {}) => {
   const onClose = vi.fn();
   render(
-    <HelpContext.Provider value={api(over)}>
+    <Both value={api(over)}>
       <TourMap scope={scope} onClose={onClose} />
-    </HelpContext.Provider>,
+    </Both>,
   );
   return onClose;
 };
@@ -159,11 +169,11 @@ describe('the tour map', () => {
      */
     const onClose = vi.fn();
     render(
-      <HelpContext.Provider value={api({})}>
+      <Both value={api({})}>
         <div data-mounted-here>
           <TourMap scope="tour" onClose={onClose} />
         </div>
-      </HelpContext.Provider>,
+      </Both>,
     );
     const panel = document.querySelector('.help-map')!;
     expect(panel).toBeTruthy();
@@ -188,9 +198,9 @@ describe('the tour map', () => {
      * a refactor would drop.
      */
     render(
-      <HelpContext.Provider value={api({})}>
+      <Both value={api({})}>
         <TourMap scope="tour" onClose={vi.fn()} />
-      </HelpContext.Provider>,
+      </Both>,
     );
     const backdrop = document.querySelector('.help-map-backdrop')!;
     expect(backdrop.getAttribute('popover')).toBe('manual');
@@ -201,9 +211,9 @@ describe('the tour map', () => {
     // call is feature-detected. Unguarded it threw during the mount effect and
     // took every test in this file down with it.
     expect(() => render(
-      <HelpContext.Provider value={api({})}>
+      <Both value={api({})}>
         <TourMap scope="tour" onClose={vi.fn()} />
-      </HelpContext.Provider>,
+      </Both>,
     )).not.toThrow();
     expect(document.querySelector('.help-map')).toBeTruthy();
   });

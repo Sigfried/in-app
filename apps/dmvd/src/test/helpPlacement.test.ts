@@ -15,7 +15,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { autoWidth, popoverPosition } from '@sigfried/in-app-anchor';
-import { navMinWidth } from '../help/HelpLayer';
+import { navMinWidth } from '@sigfried/in-app-tour';
 import { packageSource } from './helpers/packageSource';
 
 const VW = 1400;
@@ -150,10 +150,11 @@ describe('dmvd overrides the popover font size without touching the package', ()
      declarations -- which is exactly how these two assertions first failed. */
   const decomment = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
   /* Every stylesheet the packages and dmvd's help layer ship: the popover's
-     knob is in the anchor package, the map's in dmvd's help.css. */
+     knob is in the anchor package, the map's in the tour package. */
   const pkg = decomment([
     packageSource('@sigfried/in-app-anchor', 'src/anchor.css'),
     packageSource('@sigfried/in-app-markdown', 'src/prose.css'),
+    packageSource('@sigfried/in-app-tour', 'src/tour.css'),
     readFileSync(resolve(__dirname, '../help/help.css'), 'utf8'),
   ].join('\n'));
   const app = decomment(readFileSync(resolve(__dirname, '../explore/helpTheme.css'), 'utf8'));
@@ -334,7 +335,7 @@ describe('navMinWidth', () => {
      * asserted -- what this test pins is that the CSS keeps its half of the
      * bargain.
      */
-    const css = readFileSync(resolve(__dirname, '../help/help.css'), 'utf8');
+    const css = packageSource('@sigfried/in-app-tour', 'src/tour.css');
     const dots = css.match(/\.help-tour-dots\s*\{([^}]*)\}/)?.[1] ?? '';
     expect(dots).toMatch(/flex-wrap:\s*wrap/);
     // ...and the controls beside them must NOT wrap or shrink, or the row

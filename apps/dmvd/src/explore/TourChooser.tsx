@@ -19,11 +19,10 @@
  */
 
 import { useEffect, useRef, useState } from 'react';
-import { useHelp } from '../help/helpContext';
-import TourMap from '../help/TourMap';
+import { TourMap, useTour } from '@sigfried/in-app-tour';
 
 export default function TourChooser() {
-  const { tours, tourMeta, startTour } = useHelp();
+  const { tours, tourMeta, startTour } = useTour();
   const [open, setOpen] = useState(false);
   /*
    * The overview panel: every tour with its steps.
@@ -36,7 +35,7 @@ export default function TourChooser() {
    * click away.
    */
   // Provider state, not local: `?` opens the same Overview (2026-09-10).
-  const { overviewOpen: overview, setOverviewOpen: setOverview } = useHelp();
+  const { overviewOpen: overview, setOverviewOpen: setOverview } = useTour();
   const boxRef = useRef<HTMLDivElement>(null);
 
   // Escape closes, and so does a click outside. Capture phase for the same

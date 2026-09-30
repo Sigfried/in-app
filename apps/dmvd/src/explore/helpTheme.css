@@ -68,3 +68,12 @@
  * `OwnershipGraphView.tsx` (`dimmed`, `TOUR_DIM_OPACITY`), which reads
  * `data-help-scrim` and the package's own anchor/spotlight tags off the DOM.
  */
+
+/* `{{relation:kind:Left:Right}}`: a relation written like a popover row —
+   code, arrow, code — as ONE unit that never breaks across lines, a little
+   smaller than the prose so a long qualified name fits. */
+.help-inline-relation {
+  display: inline-block;
+  white-space: nowrap;
+  font-size: 0.85em;
+}

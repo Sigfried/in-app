@@ -1,5 +1,6 @@
 import { describe, test, expect, afterEach, beforeAll } from 'vitest';
 import { render, screen, fireEvent, cleanup } from '@testing-library/react';
+import { TourProvider } from '@sigfried/in-app-tour';
 import { HelpProvider } from '../help/HelpProvider';
 import HelpLayer from '../help/HelpLayer';
 import { useHelp } from '../help/helpContext';
@@ -25,10 +26,12 @@ const body = () => document.querySelector('[data-help-popover] .help-popover-bod
 const setup = (description: string, colors?: Record<string, string>) => {
   render(
     <ProseProvider colors={colors}>
-      <HelpProvider markdown={`\n## S\n\n### e\n\n- Title: T\n- Description:\n${description}\n`}>
-        <Open />
-        <HelpLayer />
-      </HelpProvider>
+      <TourProvider markdown={`\n## S\n\n### e\n\n- Title: T\n- Description:\n${description}\n`}>
+        <HelpProvider>
+          <Open />
+          <HelpLayer />
+        </HelpProvider>
+      </TourProvider>
     </ProseProvider>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'open' }));

@@ -6,6 +6,7 @@ beforeAll(() => {
   Object.assign(HTMLElement.prototype, { showPopover() {}, hidePopover() {} });
 });
 import { ProseProvider } from '@sigfried/in-app-markdown';
+import { TourProvider } from '@sigfried/in-app-tour';
 import { HelpProvider } from '../help/HelpProvider';
 import HelpLayer from '../help/HelpLayer';
 import { useHelp } from '../help/helpContext';
@@ -32,10 +33,12 @@ function Open() {
 const setup = (widgets?: Record<string, (arg: string) => React.ReactNode>) => {
   render(
     <ProseProvider widgets={widgets}>
-      <HelpProvider markdown={MD}>
-        <Open />
-        <HelpLayer />
-      </HelpProvider>
+      <TourProvider markdown={MD}>
+        <HelpProvider>
+          <Open />
+          <HelpLayer />
+        </HelpProvider>
+      </TourProvider>
     </ProseProvider>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'open' }));

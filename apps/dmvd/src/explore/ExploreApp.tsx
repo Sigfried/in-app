@@ -29,15 +29,18 @@ import TourChooser from './TourChooser';
 import type { ExampleCase } from './exampleCases';
 import { DEV_EXTRAS } from '../devExtras';
 import { ProseProvider, useProse } from '@sigfried/in-app-markdown';
+import {
+  TourLayer, TourProvider, positionOfStep, tourBySlug, useTour,
+} from '@sigfried/in-app-tour';
 import { HelpProvider } from '../help/HelpProvider';
 import { useHelp, HELP_MODE_ENABLED } from '../help/helpContext';
-import { tourBySlug, positionOfStep } from '../help/parseHelpContent';
+import { HELP_SKIP_SECTIONS } from '../help/parseHelpContent';
 import HelpLayer from '../help/HelpLayer';
 import { helpTextResolvers, helpWidgets, helpColors } from './helpTextResolvers';
 import helpMarkdown from './help-content.md?raw';
-/* dmvd's popover overrides. MUST come after the HelpLayer import above, which
-   is what pulls in the package's `help.css` — these rules have the same
-   specificity, so source order is what decides. */
+/* dmvd's popover overrides. MUST come after the package and HelpLayer imports
+   above, which pull in the packages' CSS and `help.css` — these rules have the
+   same specificity, so source order is what decides. */
 import './helpTheme.css';
 
 import {
@@ -728,43 +731,52 @@ export default function ExploreApp() {
        content; the text resolvers are registered by ExploreAppInner once the
        model loads. */
     <ProseProvider widgets={helpWidgets} colors={helpColors}>
-    <HelpProvider
-      markdown={helpMarkdown}
-      /* The HOST's call: `src/help/` ships as its own package and cannot
-         read this app's build environment. See `DEV_EXTRAS`. */
-      authoringAids={DEV_EXTRAS}
-      onPushChange={pushTourChange}
-      onPopChange={popTourChange}
-      onJumpChanges={jumpTourChanges}
-      onTourStart={onTourStart}
-      onTourEnd={onTourEnd}
-      /* NO `centerOn`: unanchored steps centre on the VIEWPORT, both axes.
-         It was `centerOn="graph-canvas"` — the intro popover, centred on the
-         window, sat half over the left panel it was describing. That fixed
-         the overlap and traded it for a worse one: `popoverPosition` can only
-         centre HORIZONTALLY on a region (the popover's height is unknown at
-         placement time, so the vertical stays on the viewport midline), so a
-         region-centred popover is off-centre on one axis and not the other.
-         Siggie, 2026-08-29: "i think the off-window-center placement is
-         bugging me more ... vertical should center on the viewport also, but
-         i don't care if it centers on the graph panel."
+      <TourProvider
+        markdown={helpMarkdown}
+        skipSections={HELP_SKIP_SECTIONS}
+        /* Kept from before the package split, so an author's saved toggle
+           survives it. */
+        addressesStorageKey="dmvd.help.showAddresses"
+        /* The HOST's call: the tour package cannot read this app's build
+           environment. See `DEV_EXTRAS`. */
+        authoringAids={DEV_EXTRAS}
+        onPushChange={pushTourChange}
+        onPopChange={popTourChange}
+        onJumpChanges={jumpTourChanges}
+        onTourStart={onTourStart}
+        onTourEnd={onTourEnd}
+        /* NO `centerOn`: unanchored steps centre on the VIEWPORT, both axes.
+           It was `centerOn="graph-canvas"` — the intro popover, centred on the
+           window, sat half over the left panel it was describing. That fixed
+           the overlap and traded it for a worse one: `popoverPosition` can only
+           centre HORIZONTALLY on a region (the popover's height is unknown at
+           placement time, so the vertical stays on the viewport midline), so a
+           region-centred popover is off-centre on one axis and not the other.
+           Siggie, 2026-08-29: "i think the off-window-center placement is
+           bugging me more ... vertical should center on the viewport also, but
+           i don't care if it centers on the graph panel."
 
-         The PROP STAYS in the package — this is dmvd declining to use it, not
-         the capability going away. Pass a region name here to get it back. */
-    >
-      <ExploreAppInner />
-      <HelpLayer />
-    </HelpProvider>
+           The PROP STAYS in the package — this is dmvd declining to use it, not
+           the capability going away. Pass a region name here to get it back. */
+      >
+        {/* dmvd's context help reads the tour's parsed content, so it sits inside. */}
+        <HelpProvider>
+          <ExploreAppInner />
+          <TourLayer />
+          <HelpLayer />
+        </HelpProvider>
+      </TourProvider>
     </ProseProvider>
   );
 }
 
 /**
- * Entry point for both modes. Separate component because it needs useHelp(),
- * which is only available inside the provider.
+ * Entry point for both modes. Separate component because it needs the tour
+ * and help contexts, which are only available inside their providers.
  */
 function HelpButton() {
-  const { helpMode, toggleHelpMode, startTour, content } = useHelp();
+  const { helpMode, toggleHelpMode } = useHelp();
+  const { startTour, content } = useTour();
 
   /*
    * `?tour` opens a tour on arrival, for a link that drops someone straight

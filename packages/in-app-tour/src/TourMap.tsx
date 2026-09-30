@@ -35,15 +35,15 @@
  * example cases cannot place this one, since no z-index outranks the top
  * layer. See the `showPopover` effect below.
  *
- * It lives in `src/help/` rather than beside the app's panels because a tour
- * outline is a fact about TOURS, which is this package's subject. It knows
- * nothing about BDCHM and would move with the package.
+ * It lives in the tour package rather than beside a host's panels because a
+ * tour outline is a fact about TOURS. It knows nothing about any host.
  */
 
 import { useEffect, useMemo, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { useHelp } from './helpContext';
-import { tourPositions } from './parseHelpContent';
+import { useTour } from './tourContext';
+import { tourPositions } from './content';
+import './tour.css';
 
 export interface TourMapProps {
   /** One tour's steps, or every tour's. */
@@ -97,7 +97,7 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
   const {
     content, tours, tourMeta, tourName, tourIndex, positions, position,
     goToStep, startTour,
-  } = useHelp();
+  } = useTour();
 
   /*
    * Escape closes the MAP, and only the map. Capture phase on window, and

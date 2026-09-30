@@ -838,7 +838,7 @@ render path itself. `FORMAT.md`'s param table lists it too.
 
 ### `goTo`'s silent no-op
 
-[`HelpProvider.tsx`](../src/help/HelpProvider.tsx): `goTo`, `goToStep` and
+[`TourProvider.tsx`](../../../packages/in-app-tour/src/TourProvider.tsx): `goTo`, `goToStep` and
 `startTour` each bail on a bad index or an empty tour with a bare `return` —
 no error, no warning, no retry.
 

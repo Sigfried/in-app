@@ -84,25 +84,25 @@ that is both explained and toured is written once.
 ## 3. The extraction is a disentangling, not a move
 
 The in-app code was written on the premise that help and tour are **one
-registry with two navigation modes** (header of
-[`HelpProvider.tsx`](../apps/dmvd/src/help/HelpProvider.tsx)). Splitting them reverses
-that, so most large files have to be cut apart:
+registry with two navigation modes**. Splitting them reversed that, so most
+large files were cut apart. Stages 1–3 of §3.1 are done (2026-09-30); the
+first column names the files as they were in `apps/dmvd/src/help/`.
 
-| current file | lines | goes to |
+| was | lines | went to |
 |---|---|---|
-| [`parseHelpContent.ts`](../apps/dmvd/src/help/parseHelpContent.ts) | 1447 | split: document structure + placeholders → markdown; `parseAnchor`, highlight/placement fields → anchor; tours, beats, positions → tour |
-| [`HelpLayer.tsx`](../apps/dmvd/src/help/HelpLayer.tsx) | 1389 | split: popover + placement → anchor; prev/next chrome, address readout → tour; hint dots → help |
-| [`HelpProvider.tsx`](../apps/dmvd/src/help/HelpProvider.tsx) | 694 | split: anchor resolution → anchor; tour state + the host callbacks (`onPushChange`, `onPopChange`, `onJumpChanges`, `onTourStart`, `onTourEnd`) → tour; help-mode toggle, `?` key → help |
-| [`helpContext.ts`](../apps/dmvd/src/help/helpContext.ts) | 182 | split per package; each gets its own context/hook |
-| [`help.css`](../apps/dmvd/src/help/help.css) | 1061 | split along the same lines |
-| [`FORMAT.md`](../apps/dmvd/src/help/FORMAT.md) | 1339 | split into one spec per package, **fully generic**: no dmvd or LinkML vocabulary, neutral examples. Expect it much shorter — 41 mentions are dmvd's, and whole tables list dmvd's resolver kinds, widgets, colors, anchor kinds and URL params. Those tables move to a dmvd authoring reference. What a vs-hub one contains: decide after seeing the generic spec. |
-| `HelpMarkdown.tsx`, `markdownParts.tsx`, `styleDirectives.ts`, `linkTarget.ts` | ~410 | markdown, whole. *Done: stage 1.* |
-| [`mountPoints.ts`](../packages/in-app-anchor/src/mountPoints.ts), [`useDragged.ts`](../packages/in-app-anchor/src/useDragged.ts) | ~200 | anchor, whole; `useDragged` is **exported** (dmvd's legend frame uses it). *Done: stage 2.* |
-| [`TourMap.tsx`](../apps/dmvd/src/help/TourMap.tsx) | 291 | tour, whole |
+| `parseHelpContent.ts` | 1447 | document structure + field readers → markdown ([`document.ts`](../packages/in-app-markdown/src/document.ts)), placeholders → markdown ([`placeholders.ts`](../packages/in-app-markdown/src/placeholders.ts)); `parseAnchor`, highlight/placement fields → anchor ([`anchor.ts`](../packages/in-app-anchor/src/anchor.ts), [`placement.ts`](../packages/in-app-anchor/src/placement.ts)); tours, beats, positions → tour ([`content.ts`](../packages/in-app-tour/src/content.ts)). dmvd keeps a wrapper naming its skipped sections ([`parseHelpContent.ts`](../apps/dmvd/src/help/parseHelpContent.ts)). |
+| `HelpLayer.tsx` | 1389 | popover + placement → anchor ([`AnchoredPopover.tsx`](../packages/in-app-anchor/src/AnchoredPopover.tsx)); tour chrome → tour ([`TourLayer.tsx`](../packages/in-app-tour/src/TourLayer.tsx)); hint dots and the help popover stay in dmvd ([`HelpLayer.tsx`](../apps/dmvd/src/help/HelpLayer.tsx)) |
+| `HelpProvider.tsx` | 694 | anchor resolution → anchor (`resolveAnchor`, a plain function); tour state + the host callbacks (`onPushChange`, `onPopChange`, `onJumpChanges`, `onTourStart`, `onTourEnd`) → tour ([`TourProvider.tsx`](../packages/in-app-tour/src/TourProvider.tsx)); help mode stays in dmvd ([`HelpProvider.tsx`](../apps/dmvd/src/help/HelpProvider.tsx)) |
+| `helpContext.ts` | 182 | one context per package: `ProseProvider`/`useProse`, `TourContext`/`useTour`, and dmvd's help-mode [`helpContext.ts`](../apps/dmvd/src/help/helpContext.ts) |
+| `help.css` | 1061 | [`prose.css`](../packages/in-app-markdown/src/prose.css), [`anchor.css`](../packages/in-app-anchor/src/anchor.css), [`tour.css`](../packages/in-app-tour/src/tour.css); dmvd keeps hint dots ([`help.css`](../apps/dmvd/src/help/help.css)) and `.help-inline-relation` ([`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css)) |
+| [`FORMAT.md`](../apps/dmvd/src/help/FORMAT.md) | 1339 | **Not done (stage 4).** Split into one spec per package, **fully generic**: no dmvd or LinkML vocabulary, neutral examples. Expect it much shorter — 41 mentions are dmvd's, and whole tables list dmvd's resolver kinds, widgets, colors, anchor kinds and URL params. Those tables move to a dmvd authoring reference. What a vs-hub one contains: decide after seeing the generic spec. |
+| `HelpMarkdown.tsx`, `markdownParts.tsx`, `styleDirectives.ts`, `linkTarget.ts` | ~410 | markdown, whole; `HelpMarkdown` is now [`<Prose>`](../packages/in-app-markdown/src/Prose.tsx) |
+| `mountPoints.ts`, `useDragged.ts` | ~200 | anchor, whole ([`mountPoints.ts`](../packages/in-app-anchor/src/mountPoints.ts), [`useDragged.ts`](../packages/in-app-anchor/src/useDragged.ts)); `useDragged` is **exported** (dmvd's legend frame uses it) |
+| `TourMap.tsx` | 291 | tour, whole ([`TourMap.tsx`](../packages/in-app-tour/src/TourMap.tsx)) |
 
-What already holds and makes this tractable: nothing under `src/help/` imports
-from dmvd, and dmvd's content, anchor tags, resolvers and style overrides all
-live in `src/explore/`.
+What made this tractable: nothing under `src/help/` imported from dmvd, and
+dmvd's content, anchor tags, resolvers and style overrides all live in
+`src/explore/`.
 
 **Order of work.** Because dmvd is absorbed into the monorepo, the split
 happens there with dmvd's app and tests to check against:
@@ -110,17 +110,20 @@ happens there with dmvd's app and tests to check against:
 1. Create the monorepo; absorb dmvd and vs-hub (§4). *Done 2026-09-29.*
 2. Carve `apps/dmvd/src/help/` into `packages/in-app-{markdown,anchor,tour}`;
    dmvd imports them by package name. dmvd's tests and build stay green at each
-   step. Stages and design: §3.1.
+   step. Stages and design: §3.1. *Stages 1–3 done 2026-09-30; stage 4
+   (FORMAT.md) not started.*
 3. vs-hub adopts `in-app-tour`, and its first tour gets written.
 4. `in-app-help` later (§6).
 
 ### 3.1 Design of the split
 
 Worked out by Claude on 2026-09-30, while Siggie had said to run unattended,
-after reading all of `src/help/`, its dmvd call sites and its tests.
-**Siggie has not reviewed it**, apart from the content-file decision it
-builds on (§2). Each stage is its own commit, so any of it can be
-revisited without unpicking the rest.
+after reading all of `src/help/`, its dmvd call sites and its tests, and
+**implemented the same day, also unattended** (stages 1–3). **Siggie has not
+reviewed the design or the code**, apart from the content-file decision it
+builds on (§2). Each stage is its own commit, so any of it can be revisited
+without unpicking the rest. Where the build differs from the design below,
+see "As built" at the end of this section.
 
 #### What goes where
 
@@ -213,15 +216,14 @@ revisited without unpicking the rest.
 
 #### CSS
 
-[`help.css`](../apps/dmvd/src/help/help.css) splits into one stylesheet per
-package, each imported by that package's components the way `HelpLayer`
-imports `help.css` today:
+dmvd's old `help.css` split into one stylesheet per package, each imported by
+that package's components:
 
 | file | rules |
 |---|---|
 | markdown | `.help-prose` output styles (headings, paragraphs, lists, code, links), the alert (`.help-popover-alert*`), `.help-inline-widget`, `.help-styled` |
-| anchor | the `anchor-name` rules, spotlight rings and scrim, the popover shell and its `@position-try` fallbacks, the title and drag handle, body scroll, popover links, the `Once:` checkbox |
-| tour | the inline beat title and tour label, action band, nav row, reveal dots, address tag, the map, `.help-popover-interactions`/`-shortcut`/`-context`, `.help-beat-past` |
+| anchor | the `anchor-name` rules, spotlight rings and scrim, the popover shell and its `@position-try` fallbacks, the title and drag handle, body scroll, popover links, the `Once:` checkbox, `.help-beat-past` |
+| tour | the inline beat title and tour label, action band, nav row, reveal dots, address tag, the map, `.help-popover-interactions`/`-shortcut`/`-context` |
 | dmvd `src/help/` | hint dots, `body.help-mode` |
 | dmvd `explore/` | `.help-inline-relation`, which styles a dmvd resolver's output |
 
@@ -279,6 +281,35 @@ green, run through nx.
   its tests.
 - A real build (`dist`, `.d.ts`, the CSS copied) and publishing.
 - Moving tests into the packages.
+- Linting the packages: they have no ESLint config yet (dmvd's lints only
+  `apps/dmvd`).
+
+#### As built
+
+Differences from the design above, each with its reason:
+
+- **`?` belongs to the tour**, not help. `TourProvider` handles it (open or
+  close the tours overview; end a running tour), with `isInputFocused`
+  inlined there, because what `?` does today is tour behaviour. §6 step 2
+  decides whether help mode takes it back.
+- **`.help-beat-past` is anchor's**, not tour's: `<AnchoredPopover>` renders
+  the body blocks and dims all but the last. The tour only decides whether
+  there are several.
+- **The popover body got `help-prose` in stage 1**, not stage 2: moving the
+  markdown CSS without it would have left popover-only selectors in the
+  markdown package.
+- **The popover body renders through `<Prose>`**, which also re-applies
+  `{{target:…}}` in a host with no resolvers (the old fill pass skipped
+  content entirely without resolvers).
+- **`TourProvider` takes `skipSections`** (default `['Format']`; dmvd passes
+  `['Format', 'TODO']` from its `parseHelpContent.ts` wrapper) and
+  **`addressesStorageKey`** (dmvd passes its old key, so a saved toggle
+  survives).
+- **`HelpApi` lost `resolveAnchor` and `centerRect`**; `TourApi` carries
+  `centerOn` and each popover measures the region itself.
+- **Packages are `"private": true`** as a guard against an accidental
+  publish, and export `./package.json`, which dmvd's source-reading tests use
+  to find package files by name ([`packageSource.ts`](../apps/dmvd/src/test/helpers/packageSource.ts)).
 
 
 ---
@@ -350,8 +381,9 @@ package is built, in this order:
 6. **`?` means three things** — hint glyph, shortcut, button label. Fixed by
    step 2.
 
-`isInputFocused` (4 lines, [`HelpProvider.tsx`](../apps/dmvd/src/help/HelpProvider.tsx))
-exists only for the `?` shortcut, so it goes with help, inlined.
+`isInputFocused` (4 lines, now in
+[`TourProvider.tsx`](../packages/in-app-tour/src/TourProvider.tsx)) exists only
+for the `?` shortcut, and moves with whichever package owns `?`.
 
 ---
 

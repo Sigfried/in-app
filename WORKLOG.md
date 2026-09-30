@@ -166,3 +166,33 @@ rule was skipped because Siggie was away and had said to proceed).
 - Verified: nx typecheck + build all projects, vitest 821 passed (unchanged),
   built CSS order prose → anchor → help.css → helpTheme.css. A targeted pass
   of the (broken) test tsconfig showed no missing-export errors from the move.
+
+### Stage 3: tour
+
+- `parseHelpContent.ts` was `git mv`'d to the tour package as `content.ts`
+  (HelpEntry/HelpSection/HelpContent → Tour*; `parseTourContent(md,
+  { skipSections })`); dmvd got a new 20-line `parseHelpContent.ts` wrapper so
+  the `TODO` section name stays on dmvd's side and tests keep one entry point.
+- `TourProvider` was generated from `HelpProvider` by scripted cuts (help mode,
+  `activeId`, click capture, blur, body class removed). One slip in the script:
+  a global `HelpContent`→`TourContent` rename also rewrote `parseHelpContent(`
+  before a later exact-match replacement looked for it; caught by the
+  replacement's own assert, not by a test.
+- Tour and help are now two popovers. `showEntry` ends a running tour; a tour
+  starting clears the help popover and help mode (effect on `tourIndex`). New
+  `helpTourSplit.test.tsx` pins both directions. Escape: the tour's handler
+  acts only during a tour; dmvd's only when a help popover or help mode is up.
+- `?` stayed with the TOUR (opens the overview / ends a tour) despite §6
+  assigning `isInputFocused` to help — what `?` does today is tour behaviour.
+  Recorded in PLAN §3.1 "As built".
+- Test stubs for `tourChooser`/`tourMap` now serve one combined
+  `TourApi & HelpApi` object through both contexts (`Both`). First version
+  OOM'd both files: the scripted `<HelpContext.Provider>`→`<Both>` rewrite also
+  hit `Both`'s own body, so it rendered itself forever.
+- `addressesStorageKey` prop exists so dmvd can keep `dmvd.help.showAddresses`
+  (the unset default is ON, so only an author who turned it off would notice a
+  new key — kept anyway).
+- Verified: nx typecheck + build all projects; vitest 823 passed (821 + 2
+  new); built CSS order prose → anchor → tour → help.css → helpTheme.css;
+  lint clean on `src/help` (the 6 old `HelpLayer` export errors are gone).
+  e2e still not run (sandbox).
