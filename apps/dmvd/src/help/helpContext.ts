@@ -4,16 +4,8 @@
  * mixes components with other exports.
  */
 
-import { createContext, useContext, type ReactNode } from 'react';
-import type { HelpAnchor, HelpContent, TextResolver, TourMeta, TourPosition } from './parseHelpContent';
-
-/**
- * Draws an inline widget the content embeds as `![alt](widget:<name>:<arg>)`.
- * Returning null falls back to the image's alt text. The package knows the
- * URL shape and nothing about what a widget draws — the same seam as text
- * resolvers and anchor kinds.
- */
-export type WidgetRenderer = (arg: string) => ReactNode;
+import { createContext, useContext } from 'react';
+import type { HelpAnchor, HelpContent, TourMeta, TourPosition } from './parseHelpContent';
 
 /**
  * Help MODE is off; the tour is not.
@@ -32,34 +24,6 @@ export type WidgetRenderer = (arg: string) => ReactNode;
 export const HELP_MODE_ENABLED = false;
 
 export interface HelpApi {
-  /**
-   * Register the host's `{{kind:arg}}` text resolvers once it can answer them.
-   *
-   * A prop would be simpler, and `textResolvers` on `<HelpProvider>` is still
-   * the way for a host that has its data up front. dmvd does not: the provider
-   * WRAPS the component that loads the model, so at the point the prop would
-   * be passed there is nothing to resolve against yet. Rather than move the
-   * provider inside (it also owns the tour, which outlives any one view) or
-   * load the model twice, the host calls this when its data arrives and the
-   * content is refilled.
-   *
-   * Pass a STABLE object — the content is reparsed and refilled whenever this
-   * identity changes, so a fresh object every render would reparse the help
-   * file every render.
-   */
-  setTextResolvers: (resolvers: Record<string, TextResolver> | undefined) => void;
-  /**
-   * The resolvers now in force — whichever of the prop and the registered set
-   * won. Exposed for `<HelpMarkdown>`, which fills placeholders at RENDER
-   * because its string comes from a caller rather than from the content file
-   * (the provider fills that once, at parse time). Nothing else should read
-   * these: content reaching the popover is already filled.
-   */
-  textResolvers?: Record<string, TextResolver>;
-  /** Host-provided inline widgets, by name. */
-  widgets?: Record<string, WidgetRenderer>;
-  /** Host-provided colour names for `:s[…]{color=…}` / `{bg=…}`. */
-  colors?: Record<string, string>;
   helpMode: boolean;
   toggleHelpMode: () => void;
   exitHelpMode: () => void;
@@ -163,20 +127,3 @@ export function useHelp(): HelpApi {
   return ctx;
 }
 
-/**
- * The help context if there is one, or undefined — for a component that can do
- * something useful without a provider.
- *
- * `useHelp` throws, and rightly: a tour control outside the provider is a bug,
- * and silently rendering nothing would hide it. But `<HelpMarkdown>` is not a
- * tour control. It renders a string the way the popover renders prose, and
- * every host-supplied part of that (resolvers, widgets, colours) is an
- * ENRICHMENT — without them the markdown still renders, placeholders stay
- * visible exactly as they do for an unresolved name, and a `widget:` image
- * falls back to its alt text. Throwing instead would make any component that
- * renders prose untestable without a provider, which is a real cost for no
- * safety: the legend needs the markdown, not the tour.
- */
-export function useHelpIfAny(): HelpApi | undefined {
-  return useContext(HelpContext) ?? undefined;
-}

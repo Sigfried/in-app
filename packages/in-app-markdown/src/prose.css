@@ -1,0 +1,122 @@
+/* Styles for authored prose rendered by `<Prose>`. Plain CSS, no build step.
+
+   `.help-prose` is the container class: a caller puts it on whatever wraps its
+   `<Prose>` (a tour popover's body does the same), and every selector that
+   styles markdown OUTPUT is scoped to it. Class names keep the `help-` prefix
+   they had before the package split; renaming them is deferred (PLAN §3.1). */
+
+/* An inline widget (`![alt](widget:...)`) sits in the line of prose like a
+   word, aligned to the text's middle. The host's widget renderer puts this
+   class on what it draws. */
+.help-inline-widget {
+  display: inline-block;
+  vertical-align: middle;
+  margin: 0 0.15em;
+}
+
+/* SUBTITLE inside a block: write `### text` in the markdown.
+
+   Every heading level collapses to one style deliberately. Authored prose is
+   a few short paragraphs, not a document -- a real heading hierarchy inside
+   it would be a second outline competing with the page's own, and an author
+   picking between `###` and `####` is choosing something the reader cannot
+   see. So any heading is "a subtitle", and the level is just how it reads in
+   the file. */
+.help-prose :is(h1, h2, h3, h4, h5, h6) {
+  margin: 10px 0 4px;
+  font-size: 1em;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #334155;
+}
+/* A subtitle opening the block has no preceding text to separate from. */
+.help-prose > :first-child :is(h1, h2, h3, h4, h5, h6),
+.help-prose > :is(h1, h2, h3, h4, h5, h6):first-child { margin-top: 0; }
+
+.help-prose p { margin: 0 0 6px; }
+
+.help-prose :is(ul, ol) {
+  margin: 0 0 6px;
+  /* `list-style` is restored explicitly: a host's CSS reset (Tailwind's
+     preflight, for one) sets `ul` to `list-style: none`, so a list rendered
+     as unmarked indented lines. This sheet cannot assume the host has or has
+     not reset anything. */
+  list-style: disc outside;
+  padding-left: 18px;
+}
+.help-prose ol { list-style: decimal outside; }
+.help-prose li {
+  margin: 2px 0;
+  /* Some resets also turn off `display: list-item`; naming it keeps the
+     marker whatever the host did. */
+  display: list-item;
+}
+.help-prose > :last-child { margin-bottom: 0; }
+.help-prose code {
+  padding: 1px 4px;
+  border-radius: 3px;
+  background: #f1f5f9;
+  font-size: 0.92em;
+}
+
+/* Links. They open in a new tab by default (see `MARKDOWN_COMPONENTS.a`). */
+.help-prose a {
+  color: #0369a1;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.help-prose a:hover { color: #0284c7; }
+
+/* The ALERT: something the reader needs to know, written as a markdown `>`
+   blockquote. Amber and `!`, so it cannot be mistaken for ordinary prose or
+   for a host's own tinted bands.
+
+   ⚠️ ORDER: after the `.help-prose p` rule above. `.help-popover-alert p` has
+   the same specificity and must win. */
+.help-popover-alert {
+  display: flex;
+  gap: 7px;
+  margin: 8px 0;
+  padding: 6px 8px;
+  border-left: 3px solid #d97706;
+  border-radius: 0 5px 5px 0;
+  background: #fffbeb;
+  font-size: 0.92em;
+  color: #92400e;
+}
+.help-popover-alert p { margin: 0; }
+.help-popover-alert p + p { margin-top: 4px; }
+.help-popover-alert-mark {
+  flex: none;
+  font-weight: 700;
+  line-height: 1.45;
+}
+.help-popover-alert kbd {
+  padding: 1px 5px;
+  border: 1px solid #fcd34d;
+  border-radius: 4px;
+  background: #fef3c7;
+  font-family: ui-monospace, monospace;
+  /* 0.92em of the 0.92em alert, NOT of the base. */
+  font-size: 0.92em;
+}
+
+/* PARKED dark mode, neutralised by a query that never matches. To restore real
+   dark support, change this line back to `prefers-color-scheme: dark` (and the
+   matching blocks in the other packages' sheets). */
+@media (min-width: 99999px) {
+  .help-popover-alert {
+    border-left-color: #f59e0b;
+    background: #38230a;
+    color: #fde68a;
+  }
+  .help-popover-alert kbd {
+    border-color: #78350f;
+    background: #451a03;
+  }
+  /* #0369a1 on a dark card fails contrast; the lighter end of the same
+     ramp keeps links reading as links in both themes. */
+  .help-prose a { color: #7dd3fc; }
+  .help-prose a:hover { color: #bae6fd; }
+  .help-prose code { background: #1e293b; }
+}

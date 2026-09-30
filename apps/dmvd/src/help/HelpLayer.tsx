@@ -47,14 +47,12 @@ import Markdown from 'react-markdown';
 import { useHelp } from './helpContext';
 import { mountFor } from './mountPoints';
 import { useDragged } from './useDragged';
-/* The markdown pipeline lives in `HelpMarkdown` so components outside the help
-   system can call it on their own strings (TASKS `markdown-everywhere`). The
-   popover still drives `<Markdown>` directly rather than using that component:
-   its content arrives already placeholder-filled from the provider, and a
-   `Once:` entry needs a per-entry component table. */
+/* The popover drives `<Markdown>` directly rather than through `<Prose>`: its
+   content arrives already placeholder-filled from the provider, and a `Once:`
+   entry needs a per-entry component table. */
 import {
-  MARKDOWN_COMPONENTS, remarkPluginsFor, urlTransform, widgetImg,
-} from './markdownParts';
+  MARKDOWN_COMPONENTS, remarkPluginsFor, urlTransform, useProse, widgetImg,
+} from '@sigfried/in-app-markdown';
 import type { Offset, PopoverSide } from './parseHelpContent';
 import { stepAddressOf } from './parseHelpContent';
 import TourMap from './TourMap';
@@ -202,8 +200,9 @@ export default function HelpLayer() {
   const {
     helpMode, tourIndex, position, positions, stepCount, content, activeId,
     dismissEntry, nextStep, prevStep, endTour, showEntry, resolveAnchor, centerRect,
-    showAddresses, tourName, tourMeta, widgets, colors,
+    showAddresses, tourName, tourMeta,
   } = useHelp();
+  const { widgets, colors } = useProse();
   const remarkPlugins = useMemo(() => remarkPluginsFor(colors), [colors]);
 
   /*
@@ -932,7 +931,9 @@ export default function HelpLayer() {
               block, nothing dimmed.
             */}
             {bodyBlocks.length > 0 && (
-              <div className="help-popover-body">
+              /* `help-prose`: the markdown package's block styles
+                 (paragraphs, lists, code, links, alerts). */
+              <div className="help-popover-body help-prose">
                 {/* Resolved above, next to the width that was measured from it:
                     alerts already stripped if `Once:` was dismissed, and empty
                     blocks already dropped — a block that was NOTHING BUT a

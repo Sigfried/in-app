@@ -29,14 +29,12 @@
 import {
   useCallback, useEffect, useMemo, useState, type ReactNode,
 } from 'react';
+import { fillPlaceholders, useProse, type TextResolver } from '@sigfried/in-app-markdown';
 import {
-  fillPlaceholders, parseAnchor, parseHelpContent, tourNames, tourPositions, tourSteps,
+  parseAnchor, parseHelpContent, tourNames, tourPositions, tourSteps,
 } from './parseHelpContent';
-import type { HelpAnchor, HelpContent, TextResolver } from './parseHelpContent';
-import {
-  HelpContext, HELP_MODE_ENABLED,
-  type HelpApi, type WidgetRenderer,
-} from './helpContext';
+import type { HelpAnchor, HelpContent } from './parseHelpContent';
+import { HelpContext, HELP_MODE_ENABLED, type HelpApi } from './helpContext';
 
 /** Where the TEMPORARY address toggle remembers itself. See `showAddresses`. */
 const ADDRESS_KEY = 'dmvd.help.showAddresses';
@@ -101,7 +99,7 @@ function resolveText(
 
 export function HelpProvider({
   markdown, onPushChange, onPopChange, onJumpChanges, onTourStart, onTourEnd,
-  textResolvers, widgets, colors, centerOn, authoringAids = false, children,
+  centerOn, authoringAids = false, children,
 }: {
   markdown: string;
   /**
@@ -118,15 +116,6 @@ export function HelpProvider({
    * furniture.
    */
   authoringAids?: boolean;
-  /** Inline widgets for `![alt](widget:<name>:<arg>)` images in content. */
-  widgets?: Record<string, WidgetRenderer>;
-  /**
-   * Colour names content may use in `:s[…]{color=<name>}` / `{bg=<name>}`,
-   * as `{name: css colour}`. The host's palette, so prose can wear the same
-   * colours the app draws with. Pass a STABLE object; a fresh one every
-   * render rebuilds the markdown plugin list every render.
-   */
-  colors?: Record<string, string>;
   /**
    * Push a position's `Change:` query onto the host's state stack.
    *
@@ -186,16 +175,6 @@ export function HelpProvider({
    */
   onTourEnd?: () => void;
   /**
-   * Resolvers for the host's own TEXT kinds: what a `{{kind:arg}}` placeholder
-   * in a description is replaced with. The same seam as the anchor kinds and
-   * for the same reason — `{{model-description:Participant}}` means knowing what
-   * a class is, which this package must not.
-   *
-   * An unregistered kind, or one returning undefined, leaves the placeholder
-   * visible rather than blanking it; see `fillPlaceholders`.
-   */
-  textResolvers?: Record<string, TextResolver>;
-  /**
    * Where an UNANCHORED popover (`Anchor: none`, or an anchor that did not
    * resolve) is centred. Written in the same `kind:arg` grammar as `Anchor:`,
    * so `graph-canvas` means the element tagged `data-help-id="graph-canvas"`.
@@ -213,17 +192,12 @@ export function HelpProvider({
   children: ReactNode;
 }) {
   /*
-   * Text resolvers can arrive either way: as a PROP, for a host whose data is
-   * ready before the provider mounts, or through `setTextResolvers` once it
-   * loads. dmvd needs the second — the provider wraps the component that loads
-   * the model — and the prop is kept because it is the simpler path and the
-   * one a test or a smaller host wants.
-   *
-   * The registered set wins when both are present, since it is by definition
-   * the later news.
+   * The host's `{{kind:arg}}` resolvers come from `<ProseProvider>`, which
+   * must enclose this one. They may arrive late — a host whose data loads
+   * below the providers registers them with `setTextResolvers` — and the
+   * content refills when they do.
    */
-  const [registered, setRegistered] = useState<Record<string, TextResolver>>();
-  const activeResolvers = registered ?? textResolvers;
+  const { textResolvers: activeResolvers } = useProse();
 
   /*
    * Parsed, then FILLED — `{{kind:arg}}` placeholders replaced with whatever
@@ -672,23 +646,17 @@ export function HelpProvider({
   }, [centerOn, resolveAnchor]);
 
   const api = useMemo<HelpApi>(() => ({
-    setTextResolvers: setRegistered,
     helpMode, toggleHelpMode, exitHelpMode,
     tourIndex, startTour, endTour, nextStep, prevStep, goToStep,
     positions, position: tourIndex === null ? undefined : positions[tourIndex],
     stepCount, tours, tourName, tourMeta: content.tourMeta,
     overviewOpen, setOverviewOpen,
-    ...(activeResolvers ? { textResolvers: activeResolvers } : {}),
-    ...(widgets ? { widgets } : {}),
-    ...(colors ? { colors } : {}),
     authoringAids, showAddresses: addressesOn, toggleAddresses,
     content, activeId, showEntry, dismissEntry, resolveAnchor, centerRect,
   }), [helpMode, toggleHelpMode, exitHelpMode, tourIndex, startTour, endTour,
        nextStep, prevStep, goToStep, positions, stepCount, tours, tourName,
-       overviewOpen, activeResolvers, widgets, colors, authoringAids, addressesOn, toggleAddresses,
+       overviewOpen, authoringAids, addressesOn, toggleAddresses,
        content, activeId, showEntry, dismissEntry, resolveAnchor, centerRect]);
-  /* `setRegistered` is a useState setter: React guarantees it stable, so it is
-     deliberately absent from the dependency list above. */
 
   return <HelpContext.Provider value={api}>{children}</HelpContext.Provider>;
 }

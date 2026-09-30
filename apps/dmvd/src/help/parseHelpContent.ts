@@ -1,11 +1,10 @@
 /**
  * Parse the structured help-content.md into typed data.
- * Pure function, no dependencies beyond types.
  *
- * Ported from icd11-playground (web/src/utils/parseHelpContent.ts). The
- * `change`, `tour`, `anchor`, `action` and `beats` fields are dmvd additions;
- * everything else is unchanged. Kept dependency-free so it can move into the
- * shared help package without edits (docs/HELP_PACKAGE_PLAN.md).
+ * The document STRUCTURE (sections, entries, field lines) is read by
+ * `@sigfried/in-app-markdown`'s `parseDocument` and field readers; this file
+ * says what each field MEANS. Being split between the anchor and tour
+ * packages (docs/PLAN.md §3.1).
  *
  * The authoring format is specified in FORMAT.md, beside this file — that doc
  * is the spec, this file is its implementation. The CONTENT written against it
@@ -13,7 +12,10 @@
  * `src/explore/help-content.md`.
  */
 
-import { applyLinkTargets } from './linkTarget';
+import {
+  dedent, fieldOf, isMarginField, parseDocument, readBlockField, readBulletList, readField,
+  unknownFieldMessage, unknownFields, type DocEntry, type DocSection,
+} from '@sigfried/in-app-markdown';
 
 /**
  * What a step points at. The parser deliberately does NOT interpret the
@@ -558,14 +560,6 @@ export function parseSpotlight(
   return parts.length ? parts.map(p => parseAnchor(p, fallbackId)) : undefined;
 }
 
-/**
- * dmvd's spec now lives in its own FORMAT.md (2026-08-29), so no content file
- * in this repo carries a `## Format` section any more. The name stays skipped
- * anyway: an app is free to keep its spec inline in the content file — which
- * is where it lived here until the split — and its `###` sub-headings would
- * otherwise parse as entries pointing at nothing.
- */
-const SPEC_SECTION = 'Format';
 
 /**
  * The tour a bare `- **Tour:**` joins. Named tours exist so one file can hold
@@ -576,153 +570,18 @@ export const DEFAULT_TOUR = 'Walkthrough';
 
 /**
  * Sections whose `###` headings are prose, not entries, and so are skipped by
- * name. `Format` is an inline spec (see above); `TODO` is the authoring
- * scratchpad at the top of dmvd's content file. An app adding a prose section
- * of its own adds its name here. Without this a heading like
- * `### Original unfinished draft text`
- * parses as an entry with an anchor pointing at nothing — which is exactly
- * what happened when the TODO section was added (Siggie, 2026-08-28: "Not sure
- * if parser will complain about it").
+ * name. `Format` is where an app may keep its spec inline in the content file
+ * (dmvd's lived there until it moved to FORMAT.md); `TODO` is the authoring
+ * scratchpad at the top of dmvd's content file. Without this a heading like
+ * `### Original unfinished draft text` parses as an entry with an anchor
+ * pointing at nothing.
  */
-const PROSE_SECTIONS = new Set([SPEC_SECTION, 'TODO']);
+const PROSE_SECTIONS = ['Format', 'TODO'];
 
 /**
- * Structural markup that ends a multi-line field: the `<details>`/`</details>`
- * wrappers that let each `## Section` fold when the file is read on GitHub,
- * and their `<summary>`. These sit in the file for the READER; they are never
- * part of an entry's content.
- */
-const SECTION_MARKUP = /^<\/?(?:details|summary)\b[^>]*>$/i;
-
-/**
- * Extract a field value like "**Title:** ..." from the lines.
- *
- * A field struck through is PARKED: still written down, but treated as absent.
- * `- ~~**Tour:** Walkthrough~~` drops the entry out of the tour while leaving
- * it available as help, which is how a step that is written but not ready
- * stays in the file without appearing. Strikethrough rather than the earlier
- * `_` prefix because a markdown editor reads `_Tour` as the start of italics
- * (Siggie, 2026-09-11); `~~` renders as exactly what it means.
- */
-/**
- * `- Field: value`, tolerantly.
- *
- * The line is normalised before anything is compared: `**` stripped, name
- * lower-cased. Two spellings of the same field used to mean two different
- * outcomes -- entries required `- **Width:** 500`, beats required
- * `- Width: 500`, and an entry field written the beat way parsed as NOTHING:
- * no error, the step simply rendered as if it were absent. That is how
- * `Width:` shipped broken on the intro step. Siggie: "the parser should just
- * strip ** from the field lines (can't imagine needing them for something
- * else)", and then, on case: the beat reader already lower-cased its field
- * names, so requiring capitals here was an inconsistency rather than a rule.
- *
- * A struck-through field (`~~Tour:~~ x`, `~~Tour~~: x`, `~~Tour: x~~`) is
- * parked: `fieldOf` still reads its name, so it ends a block like any field
- * and is not reported as a misspelling, but no lookup matches it.
- */
-function extractField(lines: string[], label: string): string | undefined {
-  /*
-   * Searched only ABOVE `- **Beats:**`, which is what now keeps an entry's
-   * fields apart from its beats'. The bold markers used to do that job by
-   * accident -- a beat's `- Change: x` could not match an entry's
-   * `- **Change:**` -- so dropping the distinction without scoping the search
-   * made a beat's `Change:` read as the entry's and the step push it twice
-   * (caught by "pushes its change exactly once").
-   *
-   * Beats are always last in an entry, so everything above the header is the
-   * entry's own field list.
-   */
-  const key = label.toLowerCase();
-  for (const line of lines) {
-    const field = fieldOf(line);
-    if (!field) continue;
-    // The beats header ends the entry's own field list, parked or not: the
-    // indented beat fields below it must not read as the entry's.
-    if (field.name === 'beats' && key !== 'beats') return undefined;
-    if (field.name === key && !field.parked) return field.value;
-  }
-  return undefined;
-}
-
-interface Field { name: string; value: string; parked: boolean }
-
-/**
- * Split `- **Field:** value` into a lower-cased name and its value, with the
- * `**` gone. Returns undefined for any line that is not a field bullet --
- * ordinary prose bullets inside a `Description:` block included.
- *
- * Strikethrough marks the field PARKED. Three spellings, all read the same:
- * `~~Field:~~ value`, `~~Field~~: value`, and the whole line after the bullet
- * `~~Field: value~~`. Bold may sit inside or outside the tildes.
- *
- * ⚠️ **The `**` strip applies to the NAME only, never the value.** It used to
- * run over the whole line, which silently ate an author's own bold: a
- * `- **Action:** Clicked **Participant**` reached the popover as plain text
- * while the identical `**` inside a `Description:` bolded fine, because a
- * description is extracted as a block by `extractBlockField` and never passes
- * through here (Siggie, 2026-09-18: "it looks like bold doesn't work, though
- * it does in warning text"). Markdown belongs to the value; the `**` this
- * removes is the FORMAT's own punctuation around the field name.
- */
-function fieldOf(line: string): Field | undefined {
-  const m = line.trimStart().match(/^-\s+(.*)$/);
-  if (!m) return undefined;
-  /*
-   * Two views of the same line: `rest` with every `**` gone, used ONLY to find
-   * the name and the colon that ends it, and `raw` untouched, which the value
-   * is sliced from. Detection needs the stripped form (the name may be written
-   * `**Field:**`, `**Field**:` or bare); the value needs the original.
-   */
-  const raw = m[1].trim();
-  let rest = raw.replace(/\*\*/g, '').trim();
-  let parked = false;
-  if (rest.startsWith('~~')) {
-    const close = rest.indexOf('~~', 2);
-    if (close === -1) return undefined;
-    parked = true;
-    rest = close === rest.length - 2
-      ? rest.slice(2, close)                                    // ~~Field: value~~
-      : `${rest.slice(2, close)}${rest.slice(close + 2)}`;     // ~~Field:~~ value, ~~Field~~: value
-  }
-  const colon = rest.indexOf(':');
-  if (colon === -1) return undefined;
-  const name = rest.slice(0, colon).trim();
-  // A field name is a single word; anything else is prose that has a colon in
-  // it, which is common in a description's bullet list.
-  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) return undefined;
-  return { name: name.toLowerCase(), value: valueOf(raw, name), parked };
-}
-
-/**
- * The text after `<name>:` in the ORIGINAL line, with the format's own `**` and
- * `~~` around the name removed but the author's markdown left alone.
- *
- * Finds the name in the raw line rather than counting characters, because the
- * stripped and raw forms are different lengths and an offset from one does not
- * land in the other.
- */
-function valueOf(raw: string, name: string): string {
-  const at = raw.toLowerCase().indexOf(name.toLowerCase());
-  if (at === -1) return raw.replace(/\*\*/g, '').trim();   // unreachable in practice
-  const after = raw.slice(at + name.length);
-  // Whatever punctuation closes the name -- `**`, `~~`, the colon -- then the
-  // value. A `~~Field: value~~` closes with tildes at the END of the line too,
-  // which is why the trailing pair is dropped as well.
-  const val = after.replace(/^(?:\*\*|~~)*\s*:\s*(?:\*\*|~~)*/, '');
-  return val.replace(/~~$/, '').trim();
-}
-
-/** The name of a LIVE (not parked) field on this line, for lookups by name. */
-const liveName = (line: string): string | undefined => {
-  const f = fieldOf(line);
-  return f && !f.parked ? f.name : undefined;
-};
-
-/**
- * Field names each level of the file may carry. A `- Name: value` line at
- * that level whose name is in none of these is a misspelling (`Anchr:`), and
- * until 2026-09-11 it was silently ignored, indistinguishable from a field
+ * Field names each level of the file may carry. A margin-level `- Name: value`
+ * line whose name is in none of these is a misspelling (`Anchr:`), and until
+ * 2026-09-11 it was silently ignored, indistinguishable from a field
  * deliberately parked. `parseHelpContent` reports every such line in
  * `HelpContent.problems`, and the content test fails on any.
  */
@@ -737,99 +596,18 @@ const BEAT_FIELDS = new Set([
 ]);
 const SECTION_FIELDS = new Set(['tourmetadata', 'tourabbr', 'description']);
 
-/** Report every margin-level field line in `lines` whose name is not known. */
-function checkFieldNames(lines: string[], known: Set<string>, where: string, problems: string[]): void {
-  for (const line of lines) {
-    if (!isEntryField(line)) continue;
-    const f = fieldOf(line)!;
-    if (!f.parked && !known.has(f.name)) {
-      problems.push(`${where}: unknown field "${f.name}" (a misspelling? to park a field, strike it through: ~~${f.name}:~~)`);
-    }
-  }
-}
-
 /**
- * Is this line an ENTRY-level field — one that ends whatever block is open?
+ * Split an entry's lines at its `Beats:` header, parked or not, into the
+ * entry's OWN field lines and the beats block.
  *
- * Decided by INDENT, not by the bold markers: an entry's fields sit at the
- * margin, while a block's continuation lines, a beat's own fields and a prose
- * bullet inside a description are all indented. `- **` was the test until the
- * markers became optional, at which point an unbolded `- Beats:` straight
- * after a `Description:` was swallowed into it and rendered as prose
- * (Siggie, 2026-09-10, from a screenshot). Every block extractor shares this
- * one rule so the same line cannot end one kind of block and not another.
+ * Done before any field reader sees the lines, so no reader has to know that
+ * beats exist: a beat's `- Change: x` must not read as the entry's (caught by
+ * "pushes its change exactly once"). Beats are always last in an entry, so
+ * everything above the header is the entry's own field list.
  */
-function isEntryField(line: string): boolean {
-  return line.length > 0 && !/^\s/.test(line) && fieldOf(line) !== undefined;
-}
-
-
-/**
- * Extract a field as a multi-line MARKDOWN BLOCK: the text after the colon,
- * plus every following line up to the next entry-level `- **Field:**`.
- *
- * **Why this exists.** `extractField` stops at the end of its own line, so an
- * authored `Description:` was one paragraph with no bullets, no line breaks and
- * no second paragraph — Siggie's "the format really does not capture my
- * intent": a draft written as one flowing block had to be split across
- * `Description:` / `Context:` / `Interactions:`, which reordered it. A field
- * read as a block can hold the draft as written.
- *
- * Continuation lines are DEDENTED by the common indent of the block, because
- * markdown reads four leading spaces as a code fence — the authored indent is
- * there to show the lines belong to the field, and must not survive into the
- * markdown.
- */
-function extractBlockField(lines: string[], label: string): string | undefined {
-  const key = label.toLowerCase();
-  const idx = lines.findIndex(l => liveName(l) === key);
-  if (idx === -1) return undefined;
-
-  const first = fieldOf(lines[idx])!.value;
-  const rest: string[] = [];
-  for (let i = idx + 1; i < lines.length; i++) {
-    // Any entry-level field ends the block. A blank line does NOT: a field can
-    // hold two paragraphs, and stopping at the blank would silently drop the
-    // second.
-    if (isEntryField(lines[i])) break;
-    // So does the structural markup around a section. `## Section` blocks are
-    // wrapped in `<details>` so the file folds when read on GitHub, which puts
-    // a `</details>` after the LAST entry of each section -- inside that
-    // entry's block, since nothing else ends it. Without this the closing tag
-    // is swallowed into the description and rendered as literal text in the
-    // popover.
-    if (SECTION_MARKUP.test(lines[i].trim())) break;
-    rest.push(lines[i]);
-  }
-  // Trailing blanks are the gap before the next field, not part of the value.
-  while (rest.length && rest[rest.length - 1].trim() === '') rest.pop();
-  if (rest.length === 0) return first;
-
-  const indents = rest.filter(l => l.trim() !== '')
-    .map(l => l.length - l.trimStart().length);
-  const dedent = Math.min(...indents);
-  const body = rest.map(l => l.slice(dedent)).join('\n');
-  // The first line is already dedented (it followed the colon), so it joins
-  // the block at column 0 whatever the continuation's indent was.
-  return first ? `${first}\n${body}` : body;
-}
-
-/** Extract bullet list items under a field header like "- **Interactions:**" */
-function extractBulletList(lines: string[], label: string): string[] {
-  const key = label.toLowerCase();
-  const headerIdx = lines.findIndex(l => liveName(l) === key);
-  if (headerIdx === -1) return [];
-
-  const results: string[] = [];
-  for (let i = headerIdx + 1; i < lines.length; i++) {
-    const trimmed = lines[i].trimStart();
-    // Stop at the next entry-level field or a blank line.
-    if (isEntryField(lines[i]) || trimmed === '') break;
-    if (trimmed.startsWith('- ')) {
-      results.push(trimmed.slice(2).trim());
-    }
-  }
-  return results;
+function cutAtBeats(lines: string[]): { own: string[]; beats?: string[] } {
+  const at = lines.findIndex(l => fieldOf(l)?.name === 'beats');
+  return at === -1 ? { own: lines } : { own: lines.slice(0, at), beats: lines.slice(at) };
 }
 
 /**
@@ -838,14 +616,17 @@ function extractBulletList(lines: string[], label: string): string[] {
  *
  * Beat fields follow the same spelling rules as entry fields (`fieldOf`):
  * bold optional, case-insensitive. What tells a beat's fields apart from the
- * entry fields after the block is indent alone — see `isEntryField`. Until
+ * entry fields after the block is indent alone — see `isMarginField`. Until
  * 2026-09-10 a beat's `- **Description:**` was silently ignored because this
  * reader matched the plain form only.
  */
 function extractBeats(lines: string[], entryId: string, problems: string[]): TourBeat[] | undefined {
   // `- Beats:` and `- **Beats:**` both open the block; see `fieldOf`. A
   // parked `~~Beats:~~` opens nothing, so its beats drop out with it.
-  const headerIdx = lines.findIndex(l => liveName(l) === 'beats');
+  const headerIdx = lines.findIndex(l => {
+    const f = fieldOf(l);
+    return f?.name === 'beats' && !f.parked;
+  });
   if (headerIdx === -1) return undefined;
 
   const beats: TourBeat[] = [];
@@ -855,7 +636,7 @@ function extractBeats(lines: string[], entryId: string, problems: string[]): Tou
   for (let i = headerIdx + 1; i < lines.length; i++) {
     const trimmed = lines[i].trimStart();
     // An entry-level field ends the block; blank lines are allowed inside it.
-    if (isEntryField(lines[i])) break;
+    if (isMarginField(lines[i])) break;
     /*
      * Raw HTML at the margin ends the block too. `help-content.md` wraps its
      * tours in `<details>`/`<div>` for readability in an editor, and those
@@ -880,7 +661,7 @@ function extractBeats(lines: string[], entryId: string, problems: string[]): Tou
     if (field && current) {
       const { name: key, value } = field;
       if (!BEAT_FIELDS.has(key)) {
-        problems.push(`${entryId} beat ${beats.length + 1}: unknown field "${key}" (a misspelling? to park a field, strike it through: ~~${key}:~~)`);
+        problems.push(unknownFieldMessage(`${entryId} beat ${beats.length + 1}`, key));
         continue;
       }
       /*
@@ -902,10 +683,7 @@ function extractBeats(lines: string[], entryId: string, problems: string[]): Tou
         }
         while (body.length && body[body.length - 1].trim() === '') body.pop();
         if (body.length) {
-          const indents = body.filter(l => l.trim() !== '')
-            .map(l => l.length - l.trimStart().length);
-          const dedent = Math.min(...indents);
-          const rest = body.map(l => l.slice(dedent)).join('\n');
+          const rest = dedent(body);
           current.description = value ? `${value}\n${rest}` : rest;
         } else {
           current.description = value;
@@ -941,42 +719,36 @@ function extractBeats(lines: string[], entryId: string, problems: string[]): Tou
   return beats.length > 0 ? beats : undefined;
 }
 
-function parseEntry(block: string, order: number, problems: string[]): HelpEntry | null {
-  const lines = block.split('\n');
-  const headerLine = lines[0];
-  const match = headerLine.match(/^###\s+(.+)$/);
-  if (!match) return null;
-
-  const id = match[1].trim();
-  checkFieldNames(lines, ENTRY_FIELDS, id, problems);
-  const title = extractField(lines, 'Title') ?? id;
+function parseEntry({ id, order, lines: all }: DocEntry, problems: string[]): HelpEntry {
+  problems.push(...unknownFields(all, ENTRY_FIELDS, id));
+  const { own: lines, beats: beatLines } = cutAtBeats(all);
+  const title = readField(lines, 'Title') ?? id;
   // Description is the one field read as a multi-line block, so a step can
-  // hold the prose as drafted. The rest stay single-line by design — see
-  // `extractBlockField`.
-  const description = extractBlockField(lines, 'Description') ?? '';
-  const interactions = extractBulletList(lines, 'Interactions');
-  const shortcut = extractField(lines, 'Shortcut');
-  const context = extractField(lines, 'Context');
-  const anchor = parseAnchor(extractField(lines, 'Anchor'), id);
-  const spotlight = parseSpotlight(extractField(lines, 'Spotlight'), id);
-  const action = extractField(lines, 'Action');
-  const once = extractField(lines, 'Once');
+  // hold the prose as drafted. The rest stay single-line by design.
+  const description = readBlockField(lines, 'Description') ?? '';
+  const interactions = readBulletList(lines, 'Interactions');
+  const shortcut = readField(lines, 'Shortcut');
+  const context = readField(lines, 'Context');
+  const anchor = parseAnchor(readField(lines, 'Anchor'), id);
+  const spotlight = parseSpotlight(readField(lines, 'Spotlight'), id);
+  const action = readField(lines, 'Action');
+  const once = readField(lines, 'Once');
   /*
    * `Only:` is `Change:` carrying a replace flag, so the two share one field.
    * `Change:` wins when both are written: an empty `Change:` is meaningful
    * (push an empty frame), so "which did the author write" cannot be decided
    * by truthiness — only by which field is PRESENT.
    */
-  const onlyRaw = extractField(lines, 'Only');
-  const changeRaw = extractField(lines, 'Change');
+  const onlyRaw = readField(lines, 'Only');
+  const changeRaw = readField(lines, 'Change');
   const change = changeRaw ?? onlyRaw;
   const replace = changeRaw === undefined && onlyRaw !== undefined ? true : undefined;
-  const highlight = parseHighlight(extractField(lines, 'Highlight'));
-  const width = parseWidth(extractField(lines, 'Width'));
-  const position = parsePosition(extractField(lines, 'Position'));
-  const offsetX = parseOffset(extractField(lines, 'OffsetX'));
-  const beats = extractBeats(lines, id, problems);
-  const tourRaw = extractField(lines, 'Tour');
+  const highlight = parseHighlight(readField(lines, 'Highlight'));
+  const width = parseWidth(readField(lines, 'Width'));
+  const position = parsePosition(readField(lines, 'Position'));
+  const offsetX = parseOffset(readField(lines, 'OffsetX'));
+  const beats = beatLines && extractBeats(beatLines, id, problems);
+  const tourRaw = readField(lines, 'Tour');
   // `Tour:` names a tour; a bare `- **Tour:**` with no value joins the default
   // one, so a file with a single tour never has to write its name. A parked
   // `~~Tour:~~` does not match at all and leaves this undefined, which is what
@@ -990,32 +762,8 @@ function parseEntry(block: string, order: number, problems: string[]): HelpEntry
   };
 }
 
-/**
- * @param nextOrder  running file-order counter; the tour is ordered by it, so
- *                   it has to keep counting ACROSS sections rather than
- *                   restarting per block.
- */
-function parseSection(block: string, nextOrder: () => number, problems: string[]): HelpSection {
-  const lines = block.split('\n');
-  // FIND the heading rather than assuming line 0. Each section is wrapped in
-  // `<details>`/`<summary>` so the file folds on GitHub, which puts two lines
-  // above the `## `. Reading line 0 gave every section the title 'Unknown' and
-  // swallowed the wrapper into `body`.
-  const headerIdx = lines.findIndex(l => /^##\s+/.test(l));
-  const titleMatch = headerIdx === -1 ? null : lines[headerIdx].match(/^##\s+(.+)$/);
-  const title = titleMatch ? titleMatch[1].trim() : 'Unknown';
-  const id = title.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
-  // Body = everything between the ## header and the first ### entry
-  const bodyLines: string[] = [];
-  for (let i = headerIdx + 1; i < lines.length; i++) {
-    if (lines[i].startsWith('### ')) break;
-    // The wrapper's own markup is not section prose.
-    if (SECTION_MARKUP.test(lines[i].trim())) continue;
-    bodyLines.push(lines[i]);
-  }
-  const body = bodyLines.join('\n').trim();
-
+function parseSection(doc: DocSection, problems: string[]): HelpSection {
+  const { id, title, body, bodyLines } = doc;
   /*
    * A section whose body names a tour describes that tour, for the chooser.
    * Reuses the entry field readers on the body's lines: the syntax is the same
@@ -1025,8 +773,8 @@ function parseSection(block: string, nextOrder: () => number, problems: string[]
    * `Description:` is read as a BLOCK, so a tour description can run to a
    * paragraph the way a step's can.
    */
-  checkFieldNames(bodyLines, SECTION_FIELDS, `section "${title}"`, problems);
-  const declared = extractField(bodyLines, 'TourMetadata');
+  problems.push(...unknownFields(bodyLines, SECTION_FIELDS, `section "${title}"`));
+  const declared = readField(bodyLines, 'TourMetadata');
   const tourMeta: TourMeta | undefined = declared === undefined
     ? undefined
     // A BARE `- **TourMetadata:**` takes the section's `## ` heading as the
@@ -1036,19 +784,11 @@ function parseSection(block: string, nextOrder: () => number, problems: string[]
     // that nothing else pins.
     : {
       name: declared || title,
-      description: extractBlockField(bodyLines, 'Description')?.trim() ?? '',
-      abbr: extractField(bodyLines, 'TourAbbr')?.trim() || undefined,
+      description: readBlockField(bodyLines, 'Description')?.trim() ?? '',
+      abbr: readField(bodyLines, 'TourAbbr')?.trim() || undefined,
     };
 
-  // Split remaining into ### entry blocks
-  const entries: HelpEntry[] = [];
-  const entryBlocks = block.split(/(?=^### )/m);
-  for (const entryBlock of entryBlocks) {
-    if (!entryBlock.startsWith('### ')) continue;
-    const entry = parseEntry(entryBlock.trim(), nextOrder(), problems);
-    if (entry) entries.push(entry);
-  }
-
+  const entries = doc.entries.map(e => parseEntry(e, problems));
   return { id, title, body, entries, tourMeta };
 }
 
@@ -1317,48 +1057,12 @@ export function positionOfStep(
 }
 
 export function parseHelpContent(markdown: string): HelpContent {
-  // Remove the HTML comment blocks (the format spec at the top, and the
-  // TODO(siggie) notes left beside entries during translation).
-  const cleaned = markdown.replace(/<!--[\s\S]*?-->/g, '').trim();
-
-  /*
-   * Sections are split on their own `## ` heading, the way entries split on
-   * `### ` — the heading IS the boundary.
-   *
-   * It used to split on `^---$`, so a `## ` heading with no separator above it
-   * was absorbed into the section before it. Nothing failed loudly: its entries
-   * still parsed and their tours still appeared (tours come from each entry's
-   * `Tour:` field, not from sections), but the section's own `TourMetadata:`
-   * description was silently dropped, so a tour lost its subtitle in the
-   * chooser. The tour now called `Using the Explorer` was in exactly that
-   * state (2026-09-08).
-   *
-   * A separator is invisible in rendered markdown and easy to leave out, and
-   * the failure was cosmetic enough to survive review. The heading cannot be
-   * left out — it is the thing being written — so this makes that class of bug
-   * impossible rather than catchable. `---` is now decorative everywhere.
-   */
-  const sectionBlocks = cleaned.split(/(?=^## )/m).map(b => b.trim()).filter(Boolean);
-
-  const sections: HelpSection[] = [];
-  const entries = new Map<string, HelpEntry>();
   const problems: string[] = [];
-  // File order, counted across sections — it is what orders the tour.
-  let order = 0;
-
-  for (const block of sectionBlocks) {
-    // Skip blocks that don't start with ## (e.g., the # title)
-    if (!block.match(/^## /m)) continue;
-    // Skip prose sections: their ### sub-headings are documentation and notes,
-    // not entries.
-    const heading = block.match(/^##\s+(.+)$/m)?.[1].trim();
-    if (heading && PROSE_SECTIONS.has(heading)) continue;
-
-    const section = parseSection(block, () => order++, problems);
-    sections.push(section);
-    for (const entry of section.entries) {
-      entries.set(entry.id, entry);
-    }
+  const sections = parseDocument(markdown, { skipSections: PROSE_SECTIONS })
+    .map(s => parseSection(s, problems));
+  const entries = new Map<string, HelpEntry>();
+  for (const section of sections) {
+    for (const entry of section.entries) entries.set(entry.id, entry);
   }
 
   // Tour descriptions, gathered across sections and keyed by the tour they
@@ -1372,76 +1076,4 @@ export function parseHelpContent(markdown: string): HelpContent {
   if (problems.length) console.warn(`[help-content] ${problems.length} problem(s):\n  ${problems.join('\n  ')}`);
 
   return { sections, entries, tourMeta, problems };
-}
-
-/**
- * Fills a `{{kind:arg}}` placeholder with text the HOST looks up.
- *
- * Returning `undefined` means "I do not handle this kind" and leaves the
- * placeholder standing, visibly, in the popover — see `fillPlaceholders`.
- */
-export type TextResolver = (arg: string) => string | undefined;
-
-/**
- * `{{kind:arg}}`. The arg runs to the closing brace, so it may contain dots
- * and colons (`{{model-description:Participant}}`, and a hypothetical
- * `{{slot-description:Visit.associated_participant}}` alike); only the FIRST
- * colon separates kind from arg. Whitespace inside the braces is tolerated
- * because it is invisible in a markdown file and would otherwise fail
- * mysteriously.
- *
- * **The arg is optional**, so a resolver that needs none is written `{{loop}}`
- * rather than `{{loop:}}`; it receives `''`. A resolver that requires an arg
- * is unaffected — it returns `undefined` for `''` and the placeholder stays
- * visible, exactly as for any other bad arg.
- */
-const PLACEHOLDER = /\{\{\s*([a-z][a-z0-9-]*)\s*(?::\s*([^}]*?)\s*)?\}\}/gi;
-
-/**
- * Substitute `{{kind:arg}}` placeholders in one markdown block.
- *
- * **Explicit, not implicit** (Siggie, 2026-09-08: "i prefer explicit"). The
- * alternative considered was deriving the text from the step's `Anchor:` — a
- * step anchored at `entity-row:Participant` silently gaining that class's
- * description. Less to type, but the author cannot see in the file that the
- * text comes from elsewhere, and a step with no anchor would have no rule.
- * A placeholder says where the text came from, at the place it lands, and
- * composes with authored prose around it — which the whole-field alternative
- * could not do.
- *
- * **An unresolved placeholder is left as written**, deliberately, rather than
- * being blanked. A class renamed by an upstream schema sync is exactly the
- * failure this has to survive (the hand-curated config rot problem), and a
- * silent empty popover hides it while a literal `{{model-description:Gone}}`
- * on screen names the missing thing. A test can assert every placeholder in
- * the content file resolves, which turns schema drift into a red test rather
- * than a hole in a tour.
- */
-export function fillPlaceholders(
-  block: string,
-  resolvers: Record<string, TextResolver> | undefined,
-): string {
-  if (!block.includes('{{')) return block;
-  /*
-   * `{{target:…}}` is handled here rather than by a resolver because it is not
-   * text: it annotates the LINK before it. Done ahead of the resolver pass,
-   * and ahead of the `!resolvers` bail-out, so it works in a host that
-   * registered none — it needs no host knowledge. See `linkTarget.ts` for why
-   * it cannot be a remark plugin.
-   */
-  const withTargets = applyLinkTargets(block);
-  if (!resolvers) return withTargets;
-  return withTargets.replace(PLACEHOLDER, (whole, kind: string, arg?: string) => {
-    const text = resolvers[kind.toLowerCase()]?.(arg ?? '');
-    return text ?? whole;
-  });
-}
-
-/**
- * Every `{{kind:arg}}` in a block, as `[kind, arg]` pairs. For tests that want
- * to assert the content file's placeholders all resolve against the live
- * schema; not used by the rendering path.
- */
-export function placeholdersIn(block: string): Array<[string, string]> {
-  return [...block.matchAll(PLACEHOLDER)].map(m => [m[1].toLowerCase(), m[2] ?? '']);
 }

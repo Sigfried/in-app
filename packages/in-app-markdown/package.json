@@ -1,0 +1,29 @@
+{
+  "name": "@sigfried/in-app-markdown",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Authored in-app prose: markdown with host-supplied placeholders, widgets and colours, plus the content-file document parser.",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "sideEffects": [
+    "*.css"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "peerDependencies": {
+    "react": "^19.1.1"
+  },
+  "dependencies": {
+    "react-markdown": "^10.1.0",
+    "remark-directive": "^4.0.0",
+    "unified": "^11.0.5"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.16",
+    "react": "^19.1.1",
+    "typescript": "~5.9.3"
+  }
+}

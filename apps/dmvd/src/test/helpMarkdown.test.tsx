@@ -1,6 +1,6 @@
 /**
- * `<HelpMarkdown>` — the help system's markdown, called on a string that never
- * came from the content file.
+ * `<Prose>` (formerly dmvd's `<HelpMarkdown>`) — authored markdown, called on
+ * a string that never came from the content file.
  *
  * The extraction it pins (TASKS `markdown-everywhere` item (a)) is what lets
  * the legend's `OWNERSHIP_RULES[].text` say what a tour step can say. Each
@@ -13,26 +13,23 @@
  */
 import { describe, test, expect, afterEach } from 'vitest';
 import { render, screen, cleanup } from '@testing-library/react';
-import { HelpProvider } from '../help/HelpProvider';
-import HelpMarkdown from '../help/HelpMarkdown';
+import { Prose, ProseProvider } from '@sigfried/in-app-markdown';
 
 afterEach(cleanup);
 
-/** A provider with no content file to speak of — only the host's enrichments. */
+/** A provider holding only the host's enrichments. */
 const wrap = (
   body: string,
-  opts: Parameters<typeof HelpProvider>[0] extends infer P
-    ? P extends { markdown: string } ? Omit<P, 'markdown' | 'children'> : never
-    : never,
+  opts: Omit<Parameters<typeof ProseProvider>[0], 'children'>,
 ) => render(
-  <HelpProvider markdown="" {...opts}>
-    <div data-testid="out"><HelpMarkdown>{body}</HelpMarkdown></div>
-  </HelpProvider>,
+  <ProseProvider {...opts}>
+    <div data-testid="out"><Prose>{body}</Prose></div>
+  </ProseProvider>,
 );
 
 const out = () => screen.getByTestId('out');
 
-describe('HelpMarkdown', () => {
+describe('Prose', () => {
   test('renders ordinary markdown', () => {
     wrap('Plain **bold** text.', {});
     expect(out().querySelector('strong')?.textContent).toBe('bold');
@@ -91,12 +88,12 @@ describe('HelpMarkdown', () => {
 
   /*
    * NOT an edge case: this is how a panel that renders prose gets tested
-   * without standing up a provider, and the reason `useHelpIfAny` exists. The
+   * without standing up a provider, and the reason `useProse` does not throw. The
    * markdown must still render; only the enrichments go missing.
    */
   describe('with no provider at all', () => {
     const bare = (body: string) => render(
-      <div data-testid="out"><HelpMarkdown>{body}</HelpMarkdown></div>,
+      <div data-testid="out"><Prose>{body}</Prose></div>,
     );
 
     test('still renders the markdown', () => {

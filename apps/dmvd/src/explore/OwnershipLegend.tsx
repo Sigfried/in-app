@@ -44,8 +44,7 @@ import {
 import './legendTable.css';
 import type { DataService, OwnershipPair, OwnershipPairGroup } from '../services/DataService';
 import { EDGE_COLORS, RANGE_COLORS, SIBLING_COLORS } from '../config/appConfig';
-import HelpMarkdown from '../help/HelpMarkdown';
-import { fillPlaceholders } from '../help/parseHelpContent';
+import { fillPlaceholders, Prose } from '@sigfried/in-app-markdown';
 import { helpTextResolvers } from './helpTextResolvers';
 import HelpPanel from './HelpPanel';
 import EdgeSample, { type DrawnKind } from './EdgeSample';
@@ -87,7 +86,7 @@ const NOTE = 'text-[11px] leading-snug text-gray-500 dark:text-gray-400 mb-2';
  * **Resolved HERE, against this panel's own `dataService`, rather than left to
  * the provider's resolvers.** The legend already holds the data these counts
  * come from, and its own numbers should not depend on a tour being mounted —
- * rendered without a `<HelpProvider>` (as the tests do) the placeholders would
+ * rendered without a `<ProseProvider>` (as the tests do) the placeholders would
  * otherwise stand visibly, which is the right behaviour for a NAME the schema
  * lost and the wrong one for a number this component can answer itself.
  */
@@ -555,7 +554,7 @@ export default function OwnershipLegend({
             that the two backward rules are EXCEPTIONS, not peers of the first.
           */}
           <div className="help-prose text-[11px] leading-snug text-gray-500 dark:text-gray-400 mb-2">
-            <HelpMarkdown>{intro}</HelpMarkdown>
+            <Prose>{intro}</Prose>
           </div>
           <ul className="space-y-2.5">
             {slotRules.map(g => {
@@ -613,7 +612,7 @@ export default function OwnershipLegend({
                       body of help prose in the app that could not say
                       `{{edge:own-fwd}}` or wear a verdict's colour. */}
                   <div className="help-prose text-[11px] leading-snug text-gray-600 dark:text-gray-400 mt-0.5">
-                    <HelpMarkdown>{g.ruleText}</HelpMarkdown>
+                    <Prose>{g.ruleText}</Prose>
                   </div>
                   {pivot && (() => {
                     const shape = shapeOf(pivot, forward);

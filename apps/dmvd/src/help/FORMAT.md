@@ -366,7 +366,7 @@ file does not become a general CSS surface. A directive of another name renders
 as plain content, so a typo loses the styling and not the text. Heading levels
 do NOT size text — every level renders as the one subtitle style; see
 [Subtitles](#subtitles-inside-a-description). The `s` directive gets its meaning
-in [`styleDirectives.ts`](styleDirectives.ts); a text resolver could not do this,
+in [`styleDirectives.ts`](../../../../packages/in-app-markdown/src/styleDirectives.ts); a text resolver could not do this,
 since it runs before markdown and could neither wrap formatted text nor know
 where a range ends.
 

@@ -52,7 +52,7 @@ const SAFE_VALUE = /^[\w.#%(),\s-]*$/;
 /**
  * Attributes whose value may be a NAME from the host's palette
  * (`color=own-fwd`, `bg=entity`) rather than a CSS colour. The package knows
- * no colours; the host hands a `{name: css}` map to `<HelpProvider colors>`,
+ * no colours; the host hands a `{name: css}` map to `<ProseProvider colors>`,
  * so content can wear the same colours the canvas and legend draw with and
  * follow them when they change. A name not in the map is passed through as
  * CSS, so `color=blue` still works.

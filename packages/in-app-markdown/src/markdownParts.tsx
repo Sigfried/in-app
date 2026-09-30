@@ -1,21 +1,22 @@
 /**
- * The pieces `<HelpMarkdown>` is built from — the component table, the widget
- * image renderer, the URL transform and the plugin list.
+ * The pieces `<Prose>` is built from — the component table, the widget image
+ * renderer, the URL transform and the plugin list.
  *
- * Split out of `HelpMarkdown.tsx` so that file exports ONLY a component, which
- * is what Fast Refresh needs to hot-reload it (`react-refresh/only-export-components`).
- * Most callers want `<HelpMarkdown>` and should not import from here; the one
- * real exception is `HelpLayer`, whose popover drives `<Markdown>` directly —
- * its content is already placeholder-filled by the provider, and a `Once:`
- * entry needs a per-entry component table.
+ * Split out of `Prose.tsx` so that file exports ONLY a component, which is
+ * what Fast Refresh needs to hot-reload it (`react-refresh/only-export-components`).
+ * Most callers want `<Prose>`; these are exported for a caller that drives
+ * react-markdown itself.
  */
 
 import { defaultUrlTransform } from 'react-markdown';
 import remarkDirective from 'remark-directive';
 import type { PluggableList } from 'unified';
-import type { WidgetRenderer } from './helpContext';
+import type { WidgetRenderer } from './proseContext';
 import { remarkStyleDirectives } from './styleDirectives';
 import { TARGET_TITLE_PREFIX } from './linkTarget';
+/* Imported here rather than by `<Prose>`: every renderer uses this table, and
+   a caller that drives react-markdown itself still needs the alert styles. */
+import './prose.css';
 
 /**
  * Markdown link handling for every popover.

@@ -6,7 +6,7 @@
  * `{{model-description:Participant}}` means knowing what a BDCHM class is,
  * which `src/help/` must not (docs/HELP_PACKAGE_PLAN.md); the package only
  * knows how to find `{{kind:arg}}` and hand `arg` to whoever registered
- * `kind`. These are handed to `<HelpProvider textResolvers={...}>`.
+ * `kind`. These are registered with `<ProseProvider>` through `setTextResolvers`.
  *
  * **Why placeholders rather than deriving text from the step's `Anchor:`.**
  * Siggie, 2026-09-08: "i prefer explicit". A step anchored at
@@ -189,7 +189,7 @@ export const helpWidgets = {
 
 /**
  * Colour names the tour's markdown can use in `:s[…]{color=<name>}` and
- * `{bg=<name>}` — handed to `<HelpProvider colors={...}>`, so prose about an
+ * `{bg=<name>}` — handed to `<ProseProvider colors={...}>`, so prose about an
  * edge or a range kind can wear the colour the canvas and legend draw it in,
  * and follow the palette when it changes (Siggie, 2026-09-11).
  *

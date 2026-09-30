@@ -402,14 +402,6 @@ body.help-mode {
   display: flex;
 }
 
-/* An inline widget (`![alt](widget:...)`) sits in the line of prose like a
-   word: an arrow sample mid-sentence, aligned to the text's middle. */
-.help-inline-widget {
-  display: inline-block;
-  vertical-align: middle;
-  margin: 0 0.15em;
-}
-
 /* `{{relation:kind:Left:Right}}`: a relation written like a popover row —
    code, arrow, code — as ONE unit that never breaks across lines, a little
    smaller than the prose so a long qualified name fits. */
@@ -544,80 +536,10 @@ body.help-mode {
   margin-bottom: 2px;
 }
 
-/* `.help-prose` — the same markdown block styles, for a caller OUTSIDE the
-   popover.
-
-   `<HelpMarkdown>` lets any component render a string the way a step's prose
-   renders (TASKS `markdown-everywhere`), and the legend is the first to use
-   it. Those callers need the paragraph, list and code styles below just as
-   much as the popover does, and duplicating the block into a second class is
-   how the two come to disagree. So every selector that styles markdown OUTPUT
-   names both; the ones that style the popover's own chrome (scrolling, the
-   dimmed past beat) stay on `.help-popover-body` alone, because they are about
-   the popover and not about markdown. */
-/* SUBTITLE inside a description: write `### text` in the markdown.
-   *
-   Every heading level collapses to one style deliberately. The popover is a
-   few short paragraphs, not a document -- a real heading hierarchy inside it
-   would be a second outline competing with the tour's own, and an author
-   picking between `###` and `####` is choosing something the reader cannot
-   see. So any heading is "a subtitle", and the level is just how it reads in
-   the file.
-
-   Below the title, above `**bold**`: smaller and lighter than the title so it
-   cannot be confused with it, but set apart from the body by weight and
-   colour so it does not read as another bold run. */
-.help-popover-body :is(h1, h2, h3, h4, h5, h6),
-.help-prose :is(h1, h2, h3, h4, h5, h6) {
-  margin: 10px 0 4px;
-  font-size: 1em;
-  font-weight: 600;
-  line-height: 1.3;
-  color: #334155;
-}
-/* A subtitle opening the block has no preceding text to separate from. */
-.help-popover-body > :first-child :is(h1, h2, h3, h4, h5, h6),
-.help-popover-body > :is(h1, h2, h3, h4, h5, h6):first-child,
-.help-prose > :first-child :is(h1, h2, h3, h4, h5, h6),
-.help-prose > :is(h1, h2, h3, h4, h5, h6):first-child { margin-top: 0; }
-
-.help-popover-body p,
-.help-prose p,
+/* Markdown OUTPUT styles (paragraphs, lists, code, links, the `>` alert)
+   are the markdown package's, scoped to `.help-prose`, which the popover
+   body also carries. See @sigfried/in-app-markdown's `prose.css`. */
 .help-popover-context p { margin: 0 0 6px; }
-
-/* Markdown BLOCK content in the body. `Description:` is read as a multi-line
-   markdown block (2026-08-28), so a step's prose can carry lists and several
-   paragraphs the way the draft was written -- these are the styles that block
-   needs and a one-line description never did. */
-.help-popover-body :is(ul, ol),
-.help-prose :is(ul, ol) {
-  margin: 0 0 6px;
-  /* `list-style` is restored explicitly: the app's Tailwind preflight resets
-     `ul` to `list-style: none`, so a list in a description rendered as
-     unmarked indented lines -- readable as prose, but not as a list. The
-     popover's CSS is meant to be self-contained (it moves into a package), so
-     it cannot assume the host has or has not reset anything. */
-  list-style: disc outside;
-  padding-left: 18px;
-}
-.help-popover-body ol,
-.help-prose ol { list-style: decimal outside; }
-.help-popover-body li,
-.help-prose li {
-  margin: 2px 0;
-  /* Preflight also sets `display: list-item` off in some resets; naming it
-     keeps the marker whatever the host did. */
-  display: list-item;
-}
-.help-popover-body > :last-child,
-.help-prose > :last-child { margin-bottom: 0; }
-.help-popover-body code,
-.help-prose code {
-  padding: 1px 4px;
-  border-radius: 3px;
-  background: #f1f5f9;
-  font-size: 0.92em;
-}
 
 /* A block kept from an earlier beat.
 
@@ -645,14 +567,12 @@ body.help-mode {
    underline and read as plain text -- Siggie, 2026-08-28: "links in `app-title`
    Description markdown are rendered as plain text". They open in a new tab
    because leaving the page mid-tour would throw away the tour's state. */
-.help-popover a,
-.help-prose a {
+.help-popover a {
   color: #0369a1;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.help-popover a:hover,
-.help-prose a:hover { color: #0284c7; }
+.help-popover a:hover { color: #0284c7; }
 
 /* The ACTION band: what the tour just DID.
 
@@ -679,40 +599,6 @@ body.help-mode {
   line-height: 1.45;
 }
 
-/* The ALERT: something the reader needs to know, written as a markdown `>`
-   blockquote in any description or beat.
-
-   Deliberately a sibling of the action band above and deliberately not the
-   same colour. Two bands that look alike would collapse back into the single
-   undifferentiated paragraph the action band exists to break up: blue-and-✓
-   is "the tour did this to your app", amber-and-! is "read this". */
-.help-popover-alert {
-  display: flex;
-  gap: 7px;
-  margin: 8px 0;
-  padding: 6px 8px;
-  border-left: 3px solid #d97706;
-  border-radius: 0 5px 5px 0;
-  background: #fffbeb;
-  font-size: 0.92em;
-  color: #92400e;
-}
-.help-popover-alert p { margin: 0; }
-.help-popover-alert p + p { margin-top: 4px; }
-.help-popover-alert-mark {
-  flex: none;
-  font-weight: 700;
-  line-height: 1.45;
-}
-.help-popover-alert kbd {
-  padding: 1px 5px;
-  border: 1px solid #fcd34d;
-  border-radius: 4px;
-  background: #fef3c7;
-  font-family: ui-monospace, monospace;
-  /* 0.92em of the 0.92em alert, NOT of the base: lands on 11px. */
-  font-size: 0.92em;
-}
 /* The `Once:` opt-out. Quieter than the note it sits under -- it is the
    footnote to the alert, not a second thing to read. */
 .help-popover-alert-once {
@@ -866,15 +752,6 @@ body.help-mode {
     background: #082f49;
     color: #bae6fd;
   }
-  .help-popover-alert {
-    border-left-color: #f59e0b;
-    background: #38230a;
-    color: #fde68a;
-  }
-  .help-popover-alert kbd {
-    border-color: #78350f;
-    background: #451a03;
-  }
   .help-popover-context,
   .help-tour-nav { border-top-color: #1e293b; }
   .help-popover-shortcut kbd {
@@ -896,7 +773,6 @@ body.help-mode {
      ramp keeps links reading as links in both themes. */
   .help-popover a { color: #7dd3fc; }
   .help-popover a:hover { color: #bae6fd; }
-  .help-popover-body code { background: #1e293b; }
   /* The dark card's body TEXT is #e2e8f0, so the fade has more room to work
      with than it does on white and does not need to go as deep. */
   .help-popover-body .help-beat-past { opacity: 0.45; }

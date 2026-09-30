@@ -65,7 +65,6 @@ function api(over: Partial<HelpApi>): HelpApi {
     centerRect: () => null,
     showAddresses: false,
     toggleAddresses: () => {},
-    setTextResolvers: () => {},
     ...over,
   };
 }

@@ -93,3 +93,48 @@
 - Siggie accepted the markdown-owns-the-document-structure answer (not the
   one-parser-per-package alternative). PLAN §1 lists it as decided; the §2
   box and the "provisional" wording in §3.1 were rewritten to state it.
+
+## 2026-09-30 — implementing PLAN §3.1 (unattended)
+
+Siggie said to implement the plan unattended and commit without asking. Worked
+on `main` (every earlier commit is on main; the global "ask about the branch"
+rule was skipped because Siggie was away and had said to proceed).
+
+### Stage 1: markdown
+
+- Baseline before any change: dmvd typecheck + build green, vitest 821 passed
+  / 3 skipped. Same after stage 1.
+- Packages point `exports` at `src/index.ts` and are marked `"private": true`
+  as a guard against an accidental publish; `publishConfig`/`dist` are
+  deferred with the real build. No `license` field yet (repo is GPL-3.0 but
+  -only vs -or-later is Siggie's call).
+- Root `tsconfig.base.json` is shared by `packages/*` only. Allowed because the
+  extractability rule is about apps; packages never leave the monorepo.
+- `import './x.css'` in a package needs `src/css.d.ts` (`declare module
+  '*.css'`) for the package's own `tsc` under `noUncheckedSideEffectImports`;
+  dmvd's build gets it from `vite/client` types.
+- `prose.css` is imported by `markdownParts.tsx`, NOT by `Prose.tsx`: the
+  popover uses `MARKDOWN_COMPONENTS` without `<Prose>`, and with
+  `sideEffects: ["*.css"]` a bundler may drop an unused `Prose` module and its
+  CSS import. Verified in the built bundle: prose rules precede `help.css`,
+  and `.help-popover-alert p` follows `.help-prose p`.
+- The popover body now carries `help-prose`, so the doubled
+  `.help-popover-body X, .help-prose X` selectors collapsed to `.help-prose X`
+  (planned for stage 2 in §3.1; done here because moving the CSS without it
+  would have left popover-only selectors in the markdown package).
+  `.help-popover a` stays in dmvd's `help.css`, since links also appear in the
+  action band and context outside the body.
+- `parseHelpContent` rebuilt on `parseDocument` + field readers + a `cutAtBeats`
+  split. `unknownFields` runs on the WHOLE entry (before the cut), so a margin
+  field after a Beats block is still reported, as before.
+- `useHelpIfAny` is gone; `useProse()` returns a no-op API outside a provider.
+  `HelpApi` lost `setTextResolvers`, `textResolvers`, `widgets`, `colors`.
+- dmvd's `tsconfig.test.json` does not typecheck at all (pre-existing: `--jsx`
+  unset, `import.meta.env`, etc.), so test files are checked only by vitest
+  running them.
+- The 6 `react-refresh/only-export-components` lint errors in `HelpLayer.tsx`
+  are pre-existing (`stripAlerts`, `autoWidth`, … exported beside a
+  component); they leave with those functions in stage 2.
+- **Playwright cannot run in the sandbox**: Chromium aborts on crashpad /
+  ProcessSingleton permission errors before any page loads. Tried once, not
+  retried. dmvd's e2e placement suite is the one check this work has not had.

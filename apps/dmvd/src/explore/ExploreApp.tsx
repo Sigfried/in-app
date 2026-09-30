@@ -28,6 +28,7 @@ import HelpMenu from './HelpMenu';
 import TourChooser from './TourChooser';
 import type { ExampleCase } from './exampleCases';
 import { DEV_EXTRAS } from '../devExtras';
+import { ProseProvider, useProse } from '@sigfried/in-app-markdown';
 import { HelpProvider } from '../help/HelpProvider';
 import { useHelp, HELP_MODE_ENABLED } from '../help/helpContext';
 import { tourBySlug, positionOfStep } from '../help/parseHelpContent';
@@ -65,8 +66,8 @@ function ExploreAppInner() {
   /*
    * What `{{model-description:Participant}}` and friends fill with.
    *
-   * REGISTERED rather than passed as a prop, because the provider wraps this
-   * component: at the point the prop would be set the model has not loaded and
+   * REGISTERED with `<ProseProvider>` rather than passed as its prop, because
+   * the provider wraps this component: at the point the prop would be set the model has not loaded and
    * there is nothing to resolve against. Memoised on the service, since the
    * provider refills the whole content whenever this identity changes — a new
    * object every render would reparse the help file every render.
@@ -74,7 +75,7 @@ function ExploreAppInner() {
    * Until the model loads this stays undefined, so a placeholder renders as
    * written instead of being filled with a wrong empty string.
    */
-  const { setTextResolvers } = useHelp();
+  const { setTextResolvers } = useProse();
   const textResolvers = useMemo(
     () => (dataService ? helpTextResolvers(dataService) : undefined),
     [dataService],
@@ -723,10 +724,12 @@ function jumpTourChanges(changes: { query: string; replace?: boolean }[], pops: 
 
 export default function ExploreApp() {
   return (
+    /* Prose enrichments for every `<Prose>` in the app and for the tour's
+       content; the text resolvers are registered by ExploreAppInner once the
+       model loads. */
+    <ProseProvider widgets={helpWidgets} colors={helpColors}>
     <HelpProvider
       markdown={helpMarkdown}
-      widgets={helpWidgets}
-      colors={helpColors}
       /* The HOST's call: `src/help/` ships as its own package and cannot
          read this app's build environment. See `DEV_EXTRAS`. */
       authoringAids={DEV_EXTRAS}
@@ -752,6 +755,7 @@ export default function ExploreApp() {
       <ExploreAppInner />
       <HelpLayer />
     </HelpProvider>
+    </ProseProvider>
   );
 }
 

@@ -58,13 +58,13 @@ These are the extensions dmvd's prose already uses. Each is specified in
 - Inline widgets — an image whose URL is `widget:name:arg` — drawn by **host-supplied widget
   renderers**.
 - `:s[text]{color=… size=…}` and `:::s{…} … :::` for styling a span or a block
-  ([`styleDirectives.ts`](../apps/dmvd/src/help/styleDirectives.ts)).
+  ([`styleDirectives.ts`](../packages/in-app-markdown/src/styleDirectives.ts)).
 - `{{target:replace}}` on a link: open in place instead of a new tab
-  ([`linkTarget.ts`](../apps/dmvd/src/help/linkTarget.ts)).
+  ([`linkTarget.ts`](../packages/in-app-markdown/src/linkTarget.ts)).
 - Alerts: `>` blockquotes, optionally dismiss-once.
 
-Today's entry point is `<HelpMarkdown>`
-([`HelpMarkdown.tsx`](../apps/dmvd/src/help/HelpMarkdown.tsx)); dmvd's legend already
+The entry point is `<Prose>`
+([`Prose.tsx`](../packages/in-app-markdown/src/Prose.tsx)); dmvd's legend already
 renders through it.
 
 ### Who owns the content-file format
@@ -96,7 +96,7 @@ that, so most large files have to be cut apart:
 | [`helpContext.ts`](../apps/dmvd/src/help/helpContext.ts) | 182 | split per package; each gets its own context/hook |
 | [`help.css`](../apps/dmvd/src/help/help.css) | 1061 | split along the same lines |
 | [`FORMAT.md`](../apps/dmvd/src/help/FORMAT.md) | 1339 | split into one spec per package, **fully generic**: no dmvd or LinkML vocabulary, neutral examples. Expect it much shorter — 41 mentions are dmvd's, and whole tables list dmvd's resolver kinds, widgets, colors, anchor kinds and URL params. Those tables move to a dmvd authoring reference. What a vs-hub one contains: decide after seeing the generic spec. |
-| [`HelpMarkdown.tsx`](../apps/dmvd/src/help/HelpMarkdown.tsx), [`markdownParts.tsx`](../apps/dmvd/src/help/markdownParts.tsx), [`styleDirectives.ts`](../apps/dmvd/src/help/styleDirectives.ts), [`linkTarget.ts`](../apps/dmvd/src/help/linkTarget.ts) | ~410 | markdown, whole |
+| `HelpMarkdown.tsx`, `markdownParts.tsx`, `styleDirectives.ts`, `linkTarget.ts` | ~410 | markdown, whole. *Done: stage 1.* |
 | [`mountPoints.ts`](../apps/dmvd/src/help/mountPoints.ts), [`useDragged.ts`](../apps/dmvd/src/help/useDragged.ts) | ~200 | anchor, whole; `useDragged` is **exported** (dmvd's legend frame uses it) |
 | [`TourMap.tsx`](../apps/dmvd/src/help/TourMap.tsx) | 291 | tour, whole |
 

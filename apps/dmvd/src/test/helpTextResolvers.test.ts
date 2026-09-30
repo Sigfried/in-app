@@ -9,7 +9,7 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { fillPlaceholders, placeholdersIn } from '../help/parseHelpContent';
+import { fillPlaceholders, placeholdersIn } from '@sigfried/in-app-markdown';
 import { loadModelData } from '../utils/dataLoader';
 import { DataService } from '../services/DataService';
 import { helpTextResolvers } from '../explore/helpTextResolvers';

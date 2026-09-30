@@ -3,7 +3,7 @@ import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { HelpProvider } from '../help/HelpProvider';
 import HelpLayer from '../help/HelpLayer';
 import { useHelp } from '../help/helpContext';
-import { styleOf } from '../help/styleDirectives';
+import { ProseProvider, styleOf } from '@sigfried/in-app-markdown';
 
 /**
  * `:s[text]{size=.7em bg=pink}` styles a span, `:::s{color=blue} … :::` a
@@ -24,10 +24,12 @@ const body = () => document.querySelector('[data-help-popover] .help-popover-bod
 
 const setup = (description: string, colors?: Record<string, string>) => {
   render(
-    <HelpProvider markdown={`\n## S\n\n### e\n\n- Title: T\n- Description:\n${description}\n`} colors={colors}>
-      <Open />
-      <HelpLayer />
-    </HelpProvider>,
+    <ProseProvider colors={colors}>
+      <HelpProvider markdown={`\n## S\n\n### e\n\n- Title: T\n- Description:\n${description}\n`}>
+        <Open />
+        <HelpLayer />
+      </HelpProvider>
+    </ProseProvider>,
   );
   fireEvent.click(screen.getByRole('button', { name: 'open' }));
 };
@@ -89,7 +91,7 @@ describe('style directives in help markdown', () => {
     expect(body().querySelector('div.help-styled')!.getAttribute('style')).toMatch(/text-align:\s*center/);
   });
 
-  test('a host colour name reaches the rendered style through <HelpProvider colors>', () => {
+  test('a host colour name reaches the rendered style through <ProseProvider colors>', () => {
     setup('  An :s[owner]{color=own-fwd} here.', { 'own-fwd': '#1d4ed8' });
     const span = body().querySelector('span.help-styled')!;
     // React serialises the hex as rgb().
