@@ -7,11 +7,12 @@
  * body. Now picking a help entry ENDS the tour, and starting a tour closes
  * the help popover.
  */
-import { describe, test, expect, vi } from 'vitest';
+import { describe, test, expect, vi, beforeAll } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
-import { TourProvider, useTour } from '@sigfried/in-app-tour';
+import { TourLayer, TourProvider, useTour } from '@sigfried/in-app-tour';
 import { HelpProvider } from '../help/HelpProvider';
 import { useHelp } from '../help/helpContext';
+import HelpLayer from '../help/HelpLayer';
 
 const MD = `
 ## Demo
@@ -19,6 +20,7 @@ const MD = `
 
 ### one
 - **Title:** One
+- **Anchor:** shared
 - **Tour:** Demo
 - **Description:** First.
 
@@ -31,6 +33,7 @@ const MD = `
 
 ### topic
 - **Title:** A help topic
+- **Anchor:** shared
 - **Description:** Not a step.
 `;
 
@@ -79,5 +82,34 @@ describe('tour and help popovers are exclusive', () => {
     click('tour');
     expect(read('tour')).toBe('0');
     expect(read('help')).toBe('none');
+  });
+});
+
+describe('one element anchored by both popovers', () => {
+  // jsdom has no scrollIntoView; the popover calls it when an anchor resolves.
+  beforeAll(() => { Element.prototype.scrollIntoView = () => {}; });
+
+  /*
+   * Found by review (2026-09-30): the help popover used to be cleared by an
+   * effect AFTER the tour popover had tagged the shared element, and the help
+   * popover's cleanup then removed the tour's tag. The tour popover never
+   * re-tagged it, so it had no anchor until the next step.
+   */
+  test('starting a tour from an open help popover leaves the element tagged', () => {
+    render(
+      <TourProvider markdown={MD}>
+        <HelpProvider>
+          <div data-help-id="shared" data-testid="shared" />
+          <Probe />
+          <TourLayer />
+          <HelpLayer />
+        </HelpProvider>
+      </TourProvider>,
+    );
+    click('help');
+    expect(screen.getByTestId('shared').hasAttribute('data-help-anchor')).toBe(true);
+    click('tour');
+    expect(read('tour')).toBe('0');
+    expect(screen.getByTestId('shared').hasAttribute('data-help-anchor')).toBe(true);
   });
 });

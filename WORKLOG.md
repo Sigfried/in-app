@@ -216,3 +216,21 @@ rule was skipped because Siggie was away and had said to proceed).
   not Change/Action; the `data-graph-direction="RIGHT"` "prefer below" hook
   (a dmvd attribute name read by the anchor package — documented as a host
   hook rather than renamed, since renaming touches dmvd).
+
+### Review of stages 1–3 (subagent), and the one regression it found
+
+- A read-only review agent diffed old vs new behaviour, including parsing the
+  real `help-content.md` with both parsers (identical: 34 entries, sections,
+  tourMeta, problems, positions for all 4 tours) and a rule-by-rule CSS
+  comparison (nothing dropped or duplicated).
+- **Regression, fixed:** a tour started while a help popover was open on the
+  SAME element lost its `data-help-anchor`. `HelpProvider` clears `activeId`
+  in an effect, so for one commit both popovers showed; the help popover's
+  tagging cleanup then ran after the tour's tag and removed it, and the tour's
+  `sync` short-circuits on `el === tagged`. Real path: Help menu "Choosing what
+  to look at", then jump to BDCHM step 2 from the overview. Fix:
+  `HelpLayer` passes `showing={null}` whenever a tour runs. Test in
+  `helpTourSplit.test.tsx` fails without it (needed a `scrollIntoView` stub).
+- Noted, not changed: two `.help-popover[data-help-popover]` elements are now
+  always in the DOM; e2e helpers use `[data-open]`, but a bare
+  `locator('.help-popover')` would trip Playwright strict mode.

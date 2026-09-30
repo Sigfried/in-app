@@ -119,7 +119,11 @@ export default function HelpLayer() {
       ))}
 
       <AnchoredPopover
-        showing={entry ? entry.id : null}
+        /* Not showing while a tour runs, even for the one commit before
+           HelpProvider's effect clears `activeId`: this popover's cleanup would
+           otherwise run AFTER the tour's popover tagged its anchor, and strip
+           the tag from an element both point at. */
+        showing={entry && !inTour ? entry.id : null}
         placementKey={activeId ?? 'none'}
         address={entry?.id}
         anchor={entry?.anchor}
