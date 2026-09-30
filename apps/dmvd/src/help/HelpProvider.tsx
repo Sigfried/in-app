@@ -31,9 +31,9 @@ import {
 } from 'react';
 import { fillPlaceholders, useProse, type TextResolver } from '@sigfried/in-app-markdown';
 import {
-  parseAnchor, parseHelpContent, tourNames, tourPositions, tourSteps,
+  parseHelpContent, tourNames, tourPositions, tourSteps,
 } from './parseHelpContent';
-import type { HelpAnchor, HelpContent } from './parseHelpContent';
+import type { HelpContent } from './parseHelpContent';
 import { HelpContext, HELP_MODE_ENABLED, type HelpApi } from './helpContext';
 
 /** Where the TEMPORARY address toggle remembers itself. See `showAddresses`. */
@@ -498,56 +498,6 @@ export function HelpProvider({
     setHelpMode(v => !v);
   }, [tourIndex, endTour]);
 
-  /**
-   * Resolve an anchor to its element: ONE `querySelector` for the whole anchor
-   * string, whatever kind it names.
-   *
-   * Every anchorable element carries its own anchor in `data-help-id` --
-   * `node-box:Participant`, `slot-row:MeasurementObservation.observation_type`
-   * -- written by the host at its render site. This REPLACED a table of host
-   * `resolvers`, one function per kind, and it keeps the seam exactly: the
-   * parser still splits `kind:arg` and stops, the host still decides what every
-   * kind means (by choosing what to interpolate), and this matches a string it
-   * never interprets. `help-id:<id>` is the degenerate case where the kind
-   * prefix is the anchor -- hence the shape below.
-   *
-   * Returning null is normal, not an error: the row may be collapsed, the box on
-   * a diagram the current selection does not include, or the element simply not
-   * rendered yet. The layer degrades to an unringed popover; nothing throws.
-   *
-   * `CSS.escape` because a hand-authored anchor is arbitrary text and must not
-   * be able to break out of the selector.
-   */
-  const resolveAnchor = useCallback((anchor: HelpAnchor | undefined): Element | null => {
-    // Destructured rather than narrowed on `anchor.kind`: the union's second
-    // member is `{ kind: string; arg: string }`, so `kind === 'none'` does not
-    // exclude it and TS keeps `arg` off the narrowed type.
-    if (!anchor) return null;
-    const { kind } = anchor;
-    if (kind === 'none') return null;
-    const { arg } = anchor as { kind: string; arg: string };
-    const tag = kind === 'help-id' ? arg : `${kind}:${arg}`;
-    const found = document.querySelectorAll(`[data-help-id="${CSS.escape(tag)}"]`);
-    /*
-     * `querySelectorAll`, not `querySelector`, because a tag is NOT unique.
-     *
-     * A host may legitimately render one thing twice: dmvd lists three classes
-     * in two categories each (`BodySite`, `SpecimenQualityObservation`,
-     * `SpecimenQuantityObservation`), so `entity-row:BodySite` matches two rows.
-     * Taking the first in document order picks whichever category sorts first,
-     * and if THAT one is inside a collapsed section it is a zero-height element
-     * -- the popover then anchors to a line with no height at an arbitrary place.
-     *
-     * So: the first match that is actually showing, falling back to the first
-     * match at all (every copy collapsed is still a better answer than null).
-     * The resolver this replaced did exactly this for its tree rows; flattening
-     * the tags dropped it, which was a regression, not a simplification.
-     */
-    if (found.length < 2) return found[0] ?? null;
-    return [...found].find(el => el.getBoundingClientRect().height > 0)
-      ?? found[0];
-  }, []);
-
   // Cursor affordance; also what the hint dots key off in CSS.
   useEffect(() => {
     document.body.classList.toggle('help-mode', helpMode);
@@ -632,19 +582,6 @@ export function HelpProvider({
   }, [helpMode, tourIndex, activeId, toggleHelpMode, dismissEntry, endTour,
       nextStep, prevStep]);
 
-  /**
-   * The centring region's rect, measured NOW.
-   *
-   * A function rather than a captured element for the same reason anchors are
-   * looked up live: the region can mount after the tour starts, and it resizes
-   * when the window does or the left panel is collapsed. A value read once would
-   * centre on a stale box.
-   */
-  const centerRect = useCallback((): DOMRect | null => {
-    if (!centerOn) return null;
-    return resolveAnchor(parseAnchor(centerOn, centerOn))?.getBoundingClientRect() ?? null;
-  }, [centerOn, resolveAnchor]);
-
   const api = useMemo<HelpApi>(() => ({
     helpMode, toggleHelpMode, exitHelpMode,
     tourIndex, startTour, endTour, nextStep, prevStep, goToStep,
@@ -652,11 +589,12 @@ export function HelpProvider({
     stepCount, tours, tourName, tourMeta: content.tourMeta,
     overviewOpen, setOverviewOpen,
     authoringAids, showAddresses: addressesOn, toggleAddresses,
-    content, activeId, showEntry, dismissEntry, resolveAnchor, centerRect,
+    content, activeId, showEntry, dismissEntry,
+    ...(centerOn ? { centerOn } : {}),
   }), [helpMode, toggleHelpMode, exitHelpMode, tourIndex, startTour, endTour,
        nextStep, prevStep, goToStep, positions, stepCount, tours, tourName,
        overviewOpen, authoringAids, addressesOn, toggleAddresses,
-       content, activeId, showEntry, dismissEntry, resolveAnchor, centerRect]);
+       content, activeId, showEntry, dismissEntry, centerOn]);
 
   return <HelpContext.Provider value={api}>{children}</HelpContext.Provider>;
 }

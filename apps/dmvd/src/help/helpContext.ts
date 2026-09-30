@@ -5,7 +5,7 @@
  */
 
 import { createContext, useContext } from 'react';
-import type { HelpAnchor, HelpContent, TourMeta, TourPosition } from './parseHelpContent';
+import type { HelpContent, TourMeta, TourPosition } from './parseHelpContent';
 
 /**
  * Help MODE is off; the tour is not.
@@ -108,15 +108,11 @@ export interface HelpApi {
   showEntry: (id: string) => void;
   dismissEntry: () => void;
   /**
-   * Resolve an anchor to the element it names: one `querySelector` for the
-   * `data-help-id` the host wrote at its own render site.
+   * Where an UNANCHORED popover centres, as an anchor string, or undefined for
+   * the viewport. Set by `<HelpProvider centerOn={...}>`; measured by
+   * `<AnchoredPopover>` at render.
    */
-  resolveAnchor: (anchor: HelpAnchor | undefined) => Element | null;
-  /**
-   * Rect of the region an UNANCHORED popover centres on, measured now, or null
-   * to centre on the viewport. Set by `<HelpProvider centerOn={...}>`.
-   */
-  centerRect: () => DOMRect | null;
+  centerOn?: string;
 }
 
 export const HelpContext = createContext<HelpApi | null>(null);

@@ -19,7 +19,7 @@
 
 import { describe, test, expect, beforeAll, vi } from 'vitest';
 import { render, fireEvent } from '@testing-library/react';
-import { useDragged } from '../help/useDragged';
+import { useDragged } from '@sigfried/in-app-anchor';
 
 const VW = 1400;
 const VH = 900;

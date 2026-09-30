@@ -5,7 +5,8 @@
   "description": "Authored in-app prose: markdown with host-supplied placeholders, widgets and colours, plus the content-file document parser.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
   },
   "sideEffects": [
     "*.css"

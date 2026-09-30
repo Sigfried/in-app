@@ -8,10 +8,11 @@
  */
 
 import { describe, test, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { packageSource } from './helpers/packageSource';
 
-const css = readFileSync(resolve(__dirname, '../help/help.css'), 'utf8');
+const css = packageSource('@sigfried/in-app-anchor', 'src/anchor.css');
+/** The component that owns the anchor machinery the CSS keys on. */
+const popoverTsx = packageSource('@sigfried/in-app-anchor', 'src/AnchoredPopover.tsx');
 
 /** `.help-popover { ... }` — the bare rule, not the `[data-anchored]` one. */
 function barePopoverRule(): string {
@@ -79,11 +80,9 @@ describe('the anchor machinery is scoped to an anchored step', () => {
    * test above exists for, one index at a time.
    */
   test('the spotlight anchor-name run matches SPOTLIGHT_MAX', () => {
-    const layer = readFileSync(
-      resolve(__dirname, '../help/HelpLayer.tsx'), 'utf8',
-    );
+    const layer = popoverTsx;
     const max = Number(/const SPOTLIGHT_MAX = (\d+)/.exec(layer)?.[1]);
-    expect(max, 'SPOTLIGHT_MAX not found in HelpLayer.tsx').toBeGreaterThan(0);
+    expect(max, 'SPOTLIGHT_MAX not found in AnchoredPopover.tsx').toBeGreaterThan(0);
     for (let i = 0; i < max; i++) {
       expect(css, `[data-help-spotlight="--help-spotlight-${i}"] rule is missing`)
         .toContain(`[data-help-spotlight="--help-spotlight-${i}"]`);
@@ -148,16 +147,16 @@ describe('the anchor machinery is scoped to an anchored step', () => {
      * Pinned structurally: the value must be published from the tagging effect,
      * which the MutationObserver re-runs, and must NOT be a `useMemo` again.
      */
-    const tsx = readFileSync(resolve(__dirname, '../help/HelpLayer.tsx'), 'utf8');
+    const tsx = popoverTsx;
     expect(tsx).toMatch(/setAnchorSide\(el\?\.closest\('\[data-graph-direction\]'\)/);
     expect(tsx, 'anchorSide must not go back to a step-keyed useMemo')
       .not.toMatch(/const anchorSide = useMemo/);
   });
 
-  test('HelpLayer sets the attribute the rule keys on', () => {
+  test('AnchoredPopover sets the attribute the rule keys on', () => {
     // The CSS and the component have to agree on the name, and nothing else
     // would catch them drifting apart.
-    const tsx = readFileSync(resolve(__dirname, '../help/HelpLayer.tsx'), 'utf8');
+    const tsx = popoverTsx;
     // `&& !drag.offset`: a dragged popover drops the machinery too (2026-09-10).
     expect(tsx).toMatch(/data-anchored=\{anchored && !drag\.offset \? '' : undefined\}/);
   });

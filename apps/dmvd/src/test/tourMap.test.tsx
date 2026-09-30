@@ -61,8 +61,6 @@ function api(over: Partial<HelpApi>): HelpApi {
     activeId: 'first',
     showEntry: () => {},
     dismissEntry: () => {},
-    resolveAnchor: () => null,
-    centerRect: () => null,
     showAddresses: false,
     toggleAddresses: () => {},
     ...over,

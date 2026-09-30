@@ -23,7 +23,7 @@
  */
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { useDragged } from '../help/useDragged';
+import { useDragged } from '@sigfried/in-app-anchor';
 import { PANEL_MIN_PX, PANEL_WIDTH_FRACTION, offsetRightPx } from './panelLayout';
 
 export interface HelpPanelProps {

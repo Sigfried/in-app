@@ -5,7 +5,8 @@
   "description": "In-app tours: steps and beats parsed from a content file, prev/next chrome, a tour map, and host callbacks that drive app state.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
   },
   "sideEffects": [
     "*.css"

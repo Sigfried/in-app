@@ -97,7 +97,7 @@ that, so most large files have to be cut apart:
 | [`help.css`](../apps/dmvd/src/help/help.css) | 1061 | split along the same lines |
 | [`FORMAT.md`](../apps/dmvd/src/help/FORMAT.md) | 1339 | split into one spec per package, **fully generic**: no dmvd or LinkML vocabulary, neutral examples. Expect it much shorter — 41 mentions are dmvd's, and whole tables list dmvd's resolver kinds, widgets, colors, anchor kinds and URL params. Those tables move to a dmvd authoring reference. What a vs-hub one contains: decide after seeing the generic spec. |
 | `HelpMarkdown.tsx`, `markdownParts.tsx`, `styleDirectives.ts`, `linkTarget.ts` | ~410 | markdown, whole. *Done: stage 1.* |
-| [`mountPoints.ts`](../apps/dmvd/src/help/mountPoints.ts), [`useDragged.ts`](../apps/dmvd/src/help/useDragged.ts) | ~200 | anchor, whole; `useDragged` is **exported** (dmvd's legend frame uses it) |
+| [`mountPoints.ts`](../packages/in-app-anchor/src/mountPoints.ts), [`useDragged.ts`](../packages/in-app-anchor/src/useDragged.ts) | ~200 | anchor, whole; `useDragged` is **exported** (dmvd's legend frame uses it). *Done: stage 2.* |
 | [`TourMap.tsx`](../apps/dmvd/src/help/TourMap.tsx) | 291 | tour, whole |
 
 What already holds and makes this tractable: nothing under `src/help/` imports

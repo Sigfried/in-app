@@ -2,10 +2,10 @@ import { describe, test, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import {
-  parseHelpContent, tourSteps, tourPositions, tourNames, parseAnchor,
+  parseHelpContent, tourSteps, tourPositions, tourNames,
   DEFAULT_TOUR, tourSlug, tourBySlug, positionOfStep,
 } from '../help/parseHelpContent';
-import { stripAlerts } from '../help/HelpLayer';
+import { parseAnchor, stripAlerts } from '@sigfried/in-app-anchor';
 import { DEFAULTS, INSTRUCTION_PARAMS } from '../explore/exploreState';
 import { loadModelData } from '../utils/dataLoader';
 import { DataService } from '../services/DataService';

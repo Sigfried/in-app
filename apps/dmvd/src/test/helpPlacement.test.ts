@@ -14,7 +14,9 @@
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { autoWidth, navMinWidth, popoverPosition } from '../help/HelpLayer';
+import { autoWidth, popoverPosition } from '@sigfried/in-app-anchor';
+import { navMinWidth } from '../help/HelpLayer';
+import { packageSource } from './helpers/packageSource';
 
 const VW = 1400;
 const VH = 900;
@@ -114,7 +116,7 @@ describe('unanchored popover placement', () => {
  * Asserted against the CSS text rather than a render: jsdom does no layout.
  */
 describe('a closed popover is not painted', () => {
-  const css = readFileSync(resolve(__dirname, '../help/help.css'), 'utf8');
+  const css = packageSource('@sigfried/in-app-anchor', 'src/anchor.css');
 
   /** The body of a rule, by exact selector. */
   const ruleFor = (selector: string) =>
@@ -147,7 +149,13 @@ describe('dmvd overrides the popover font size without touching the package', ()
      and show an example override, so matching raw text finds prose, not
      declarations -- which is exactly how these two assertions first failed. */
   const decomment = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, '');
-  const pkg = decomment(readFileSync(resolve(__dirname, '../help/help.css'), 'utf8'));
+  /* Every stylesheet the packages and dmvd's help layer ship: the popover's
+     knob is in the anchor package, the map's in dmvd's help.css. */
+  const pkg = decomment([
+    packageSource('@sigfried/in-app-anchor', 'src/anchor.css'),
+    packageSource('@sigfried/in-app-markdown', 'src/prose.css'),
+    readFileSync(resolve(__dirname, '../help/help.css'), 'utf8'),
+  ].join('\n'));
   const app = decomment(readFileSync(resolve(__dirname, '../explore/helpTheme.css'), 'utf8'));
   const explore = readFileSync(resolve(__dirname, '../explore/ExploreApp.tsx'), 'utf8');
 
@@ -164,7 +172,7 @@ describe('dmvd overrides the popover font size without touching the package', ()
     expect(pxSized).toEqual([]);
   });
 
-  it('keeps the package default in help.css', () => {
+  it('keeps the package default in the package CSS', () => {
     expect(pkg).toMatch(/--help-font-size:\s*13px/);
   });
 
@@ -376,7 +384,7 @@ describe('a tall popover is kept on screen', () => {
      EXPLAINS at length what each declaration replaced, so matching raw text
      finds prose rather than declarations — including a comment that names
      `position-visibility` in order to say it is deliberately absent. */
-  const css = readFileSync(resolve(__dirname, '../help/help.css'), 'utf8')
+  const css = packageSource('@sigfried/in-app-anchor', 'src/anchor.css')
     .replace(/\/\*[\s\S]*?\*\//g, '');
   const popover = css.match(/\n\.help-popover\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
   /*

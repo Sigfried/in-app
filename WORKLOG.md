@@ -138,3 +138,31 @@ rule was skipped because Siggie was away and had said to proceed).
 - **Playwright cannot run in the sandbox**: Chromium aborts on crashpad /
   ProcessSingleton permission errors before any page loads. Tried once, not
   retried. dmvd's e2e placement suite is the one check this work has not had.
+
+### Stage 2: anchor
+
+- `<AnchoredPopover>` is all props. Mapping from the old HelpLayer state:
+  `activeId` → `showing` (entry id or null); the per-position element key →
+  `placementKey`; `tourIndex` in the drag-reset and wait-timer deps →
+  `placementKey` (1:1 with position within a tour). NOT remounted per position
+  by keying the whole component: that would reset `scrolled` on every beat and
+  re-scroll a same-anchor beat, a behaviour change.
+- The body renders through `<Prose>` now (was raw `<Markdown>` with the same
+  table). Prose re-fills placeholders at render; on already-filled content that
+  is a no-op, EXCEPT that `{{target:…}}` now applies even when the host has
+  registered no resolvers (the provider's fill pass skipped everything
+  without resolvers). Harmless; arguably a fix.
+- `.help-beat-past` (dims earlier blocks) went to `anchor.css`, not tour as
+  §3.1 said: the component that renders the blocks applies the class, and
+  "several blocks, earlier ones dimmed" is generic. Tour decides only whether
+  there are several.
+- `resolveAnchor`/`centerRect` left `HelpApi`; `centerOn` joined it, and the
+  popover measures the region itself.
+- dmvd tests that read CSS/TSX as text (anchor scoping, placement, font-size
+  knob) now read package files through `helpers/packageSource.ts`, which
+  resolves `<pkg>/package.json` by NAME — a relative path out of `apps/dmvd`
+  would break when dmvd is split out. That needed `"./package.json"` in each
+  package's `exports`.
+- Verified: nx typecheck + build all projects, vitest 821 passed (unchanged),
+  built CSS order prose → anchor → help.css → helpTheme.css. A targeted pass
+  of the (broken) test tsconfig showed no missing-export errors from the move.

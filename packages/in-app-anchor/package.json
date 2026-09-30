@@ -5,7 +5,8 @@
   "description": "Finds the element a piece of in-app content points at, and draws a popover beside it.",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
   },
   "sideEffects": [
     "*.css"

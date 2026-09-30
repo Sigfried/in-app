@@ -62,7 +62,7 @@ import {
   groupSiblings, isMergedId, mergedIdFor, siblingColor, withChildHeaders,
 } from './siblingMerge';
 import type { MergedMember, SiblingColor } from './siblingMerge';
-import { registerMountPoint } from '../help/mountPoints';
+import { registerMountPoint } from '@sigfried/in-app-anchor';
 import { childHeaderTag, nodeBoxAnchor, relationBarAnchor, slotRowAnchor } from './helpAnchors';
 import { RelationBar, type RelationRowVM } from './RelationBar';
 import {

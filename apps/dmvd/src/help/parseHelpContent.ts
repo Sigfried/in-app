@@ -13,22 +13,13 @@
  */
 
 import {
+  parseAnchor, parseHighlight, parseOffset, parsePosition, parseSpotlight, parseWidth,
+  type Anchor, type Highlight, type Offset, type PopoverSide,
+} from '@sigfried/in-app-anchor';
+import {
   dedent, fieldOf, isMarginField, parseDocument, readBlockField, readBulletList, readField,
   unknownFieldMessage, unknownFields, type DocEntry, type DocSection,
 } from '@sigfried/in-app-markdown';
-
-/**
- * What a step points at. The parser deliberately does NOT interpret the
- * `kind:argument` form: knowing what an `entity-row` IS belongs to the host, and
- * this file has to stay host-agnostic for the package extraction. It splits the
- * pair and stops; the host decides what each kind means by choosing which
- * elements to tag with it. See `HelpEntry.anchor`.
- */
-export type HelpAnchor =
-  /** No anchor: centre the popover, ring nothing. Authored as `Anchor: none`. */
-  | { kind: 'none' }
-  /** `kind:argument`, matched at runtime against a host-written `data-help-id`. */
-  | { kind: string; arg: string };
 
 /**
  * One beat within a tour step: the step keeps its popover and advances
@@ -65,9 +56,9 @@ export interface TourBeat {
    */
   keep?: boolean;
   /** Overrides the step's anchor while this beat is showing. */
-  anchor?: HelpAnchor;
+  anchor?: Anchor;
   /** Overrides the step's `Spotlight:` while this beat is showing. */
-  spotlight?: HelpAnchor[];
+  spotlight?: Anchor[];
   /** What the tour DID on entering this beat; rendered in its own band. */
   action?: string;
   /** What this beat ADDS to the app state, as a URL query. See `HelpEntry.change`. */
@@ -97,7 +88,7 @@ export interface HelpEntry {
    * `{ kind: 'help-id', arg: id }` so consumers never special-case the
    * default. `Anchor: none` gives `{ kind: 'none' }`.
    */
-  anchor: HelpAnchor;
+  anchor: Anchor;
   /**
    * One sentence saying what the tour just did to the app, in the tour's own
    * voice. A step that changes the view without saying so reads as a
@@ -198,7 +189,7 @@ export interface HelpEntry {
    * change than this was (2026-09-16); `helpContent.test.ts` fails a
    * multi-target spotlight that does not ask for the ring.
    */
-  spotlight?: HelpAnchor[];
+  spotlight?: Anchor[];
   /**
    * How wide the popover is for this step, in CSS pixels. `Width: 480`.
    *
@@ -352,7 +343,7 @@ export interface TourPosition {
   /** The beat itself, if this step has any. */
   beat?: TourBeat;
   /** Elements to ring INSTEAD of the anchor; a beat's wins over its step's. */
-  spotlight?: HelpAnchor[];
+  spotlight?: Anchor[];
   /** Emphasis for this position; a beat's wins over its step's. */
   highlight?: Highlight;
   /** Popover width for this position; a beat's wins over its step's. */
@@ -411,7 +402,7 @@ export interface TourPosition {
    */
   searchFor: string;
   /** Beat's anchor if it overrides, else the step's. */
-  anchor: HelpAnchor;
+  anchor: Anchor;
   /** Beat's action if it has one, else the step's. */
   action?: string;
   /**
@@ -427,139 +418,6 @@ export interface TourPosition {
    */
   replace?: boolean;
 }
-
-/**
- * How much emphasis the anchor gets, as authored by `Highlight:`.
- *
- *  - `dim` (the default): the ring PLUS the scrim over everything else.
- *  - `ring`: the ring alone. For a step whose anchor is one control among
- *    several the reader is meant to compare, where dimming the rest hides the
- *    context the step is talking about.
- *  - `none`: draw nothing. The anchor still resolves, so it still POSITIONS
- *    the popover -- which is the point: a step can point the popover at
- *    something without visually seizing it.
- */
-export type Highlight = 'dim' | 'ring' | 'none';
-
-/**
- * Where the popover goes, as authored by `Position:` — a CSS `position-area`.
- *
- * `left`, `right`, `top` and `bottom` are this format's own shorthands, mapped
- * in `HelpLayer`; anything else is passed to CSS verbatim, so an author can
- * write any value the property takes (`center`, `span-all`, `block-end
- * span-inline-start`, …) without this package tracking the grammar. A string
- * rather than a union for that reason — there is no list to keep current.
- *
- * An invalid value is dropped by the browser and the popover falls back to its
- * automatic placement, so a typo costs the override rather than the tour. The
- * content test is what catches it: it checks every authored `Position:` with
- * `CSS.supports`, the browser's own grammar.
- */
-export type PopoverSide = string;
-
-/**
- * A parsed `OffsetX:` — pixels, or a multiple of one of the anchor's own
- * dimensions.
- *
- * Deliberately NOT a general expression. `anchor.width * 1.3` is the shape
- * Siggie asked for, and a closed grammar that covers it is a regex; anything
- * that would evaluate authored arithmetic is a code path taking input from a
- * markdown file, for no reader-visible gain.
- */
-export type Offset =
-  | { px: number }
-  | { of: 'width' | 'height'; times: number };
-
-/**
- * `Width: 480` — the popover's width in CSS pixels for this step.
- *
- * Clamped to a sane band rather than trusted: below ~240 the prose is a column
- * of single words, and a popover wider than the viewport is not a popover.
- * The upper bound is applied at render, where the viewport width is known.
- */
-function parseWidth(value: string | undefined): number | undefined {
-  const n = Number(value?.trim());
-  return Number.isFinite(n) && n >= 240 ? n : undefined;
-}
-
-/**
- * `Highlight: ring|dim|none`. Like `Position:`, an unrecognised value is
- * ignored rather than throwing, so a typo costs the override and not the tour.
- */
-function parseHighlight(value: string | undefined): Highlight | undefined {
-  const v = value?.trim().toLowerCase();
-  return v === 'dim' || v === 'ring' || v === 'none' ? v : undefined;
-}
-
-/**
- * `Position: left|right|top|bottom`, or any CSS `position-area` value.
- *
- * Passed through rather than checked against a keyword list: `position-area`
- * has a large grammar, a list of it would go stale, and the browser already
- * owns the real one. An unknown value reaches CSS, is dropped there, and the
- * popover falls back to automatic placement — a typo costs the override, not
- * the tour. `helpContent.test` validates the authored values with
- * `CSS.supports` so a typo fails a test rather than only looking wrong.
- */
-function parsePosition(value: string | undefined): PopoverSide | undefined {
-  const v = value?.trim().toLowerCase();
-  return v || undefined;
-}
-
-/**
- * `OffsetX: 260` | `OffsetX: anchor.width * 1.3` | `OffsetX: -anchor.height`.
- *
- * `parentBox` is accepted as a synonym for `anchor`: that is the word Siggie
- * used when asking for the field, and an author who writes it means the thing
- * the popover is anchored to.
- */
-function parseOffset(value: string | undefined): Offset | undefined {
-  const v = value?.trim();
-  if (!v) return undefined;
-
-  const num = Number(v);
-  if (Number.isFinite(num)) return { px: num };
-
-  const m = v.match(/^(-)?(?:anchor|parentBox)\.(width|height)(?:\s*\*\s*(-?[\d.]+))?$/i);
-  if (!m) return undefined;
-  const [, neg, dim, mult] = m;
-  const times = mult === undefined ? 1 : Number(mult);
-  if (!Number.isFinite(times)) return undefined;
-  return { of: dim.toLowerCase() as 'width' | 'height', times: neg ? -times : times };
-}
-
-/** Parse an `Anchor:` value into a HelpAnchor. `fallbackId` is the entry id. */
-export function parseAnchor(raw: string | undefined, fallbackId: string): HelpAnchor {
-  const value = raw?.trim();
-  // Omitted: point at the element tagged with this entry's own id. This is
-  // what every pre-Anchor help entry means, so they keep working untouched.
-  if (!value) return { kind: 'help-id', arg: fallbackId };
-  if (value === 'none') return { kind: 'none' };
-  const colon = value.indexOf(':');
-  // A bare id with no colon is shorthand for `help-id:<id>`.
-  if (colon === -1) return { kind: 'help-id', arg: value };
-  return { kind: value.slice(0, colon).trim(), arg: value.slice(colon + 1).trim() };
-}
-
-/**
- * Parse a `Spotlight:` value: one anchor, or several separated by `,` or `~`.
- *
- * An HTML comment is stripped first — authors leave notes beside the field
- * (`Spotlight: node-box:Visit <!-- and QuestionnaireItem -->`) and the comment
- * would otherwise become part of the last anchor's `arg`.
- *
- * Returns undefined for an absent or empty field, so "no spotlight" stays
- * distinct from "a spotlight that resolved to nothing".
- */
-export function parseSpotlight(
-  raw: string | undefined, fallbackId: string,
-): HelpAnchor[] | undefined {
-  const value = raw?.replace(/<!--[\s\S]*?-->/g, '').trim();
-  if (!value) return undefined;
-  const parts = value.split(/[,~]/).map(s => s.trim()).filter(Boolean);
-  return parts.length ? parts.map(p => parseAnchor(p, fallbackId)) : undefined;
-}
-
 
 /**
  * The tour a bare `- **Tour:**` joins. Named tours exist so one file can hold

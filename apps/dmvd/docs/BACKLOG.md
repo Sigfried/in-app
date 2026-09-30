@@ -722,7 +722,7 @@ alive and paid for the drag by adding one more piece of state to it.
 
 What remains of this item is the DRAWER: making it an overlay like the others,
 and giving the three of them one drag/resize model. The drag mechanism itself is
-built and shared — [`useDragged.ts`](../src/help/useDragged.ts) — so the work left
+built and shared — [`useDragged.ts`](../../../packages/in-app-anchor/src/useDragged.ts) — so the work left
 is the layout change, not the interaction.
 
 **Decided (Siggie, 2026-09-22): a dragged Legend does NOT snap back** on a

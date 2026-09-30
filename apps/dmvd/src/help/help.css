@@ -1,48 +1,9 @@
 /* Help mode + tour chrome. Plain CSS (not Tailwind) so the whole src/help
-   directory can move into a standalone package without a build dependency. */
+   directory can move into a standalone package without a build dependency.
 
-/* ── CSS anchor positioning ────────────────────────────────────────────────
-   Where everything in this file is placed. Nothing in HelpLayer.tsx reads a
-   screen position any more: it tags an element, and these rules do the rest.
-
-   Baseline "newly available", January 2026, and used unguarded — no `@supports`
-   and no measured fallback (Siggie, 2026-09-08: "i'm fine only supporting
-   current browsers"). That decision is what made the migration a simplification
-   instead of a second implementation living beside the first. Do NOT add a
-   fallback branch back "just in case": if support turns out to be a real
-   problem, that is a new decision with new evidence.
-
-   `--help-anchor` is ONE name that MOVES. HelpLayer puts `data-help-anchor` on
-   whichever element the current step resolves to, so the popover and the ring
-   can name a single anchor while the step's anchor is dynamic. It is deliberate
-   that no rule here keys on `[data-help-id]` itself: the element is looked up by
-   its own tag and then MARKED, so one rule covers every kind at once and this
-   file names none of the host's. */
-[data-help-anchor] {
-  anchor-name: --help-anchor;
-}
-
-/* A step's `Spotlight:` elements — what the rings surround when that is not the
-   anchor. A step may name several, all on screen at once, so each needs its own
-   name: HelpLayer writes the name it picked into the attribute and one rule per
-   index reads it back. Same shape as the hint dots below, and for the same
-   reason — `anchor-name` needs a literal `<dashed-ident>` and cannot be fed
-   from an attribute. `SPOTLIGHT_MAX` in HelpLayer.tsx is this run's length.
-
-   The name goes through a custom property so an element that is BOTH the
-   anchor and a spotlight carries both names. A plain `anchor-name` here would
-   replace `--help-anchor`, and the popover, anchored to nothing, would sit at
-   the canvas's top left. */
-[data-help-spotlight="--help-spotlight-0"] { --help-spotlight-name: --help-spotlight-0; }
-[data-help-spotlight="--help-spotlight-1"] { --help-spotlight-name: --help-spotlight-1; }
-[data-help-spotlight="--help-spotlight-2"] { --help-spotlight-name: --help-spotlight-2; }
-[data-help-spotlight="--help-spotlight-3"] { --help-spotlight-name: --help-spotlight-3; }
-[data-help-spotlight="--help-spotlight-4"] { --help-spotlight-name: --help-spotlight-4; }
-[data-help-spotlight="--help-spotlight-5"] { --help-spotlight-name: --help-spotlight-5; }
-[data-help-spotlight="--help-spotlight-6"] { --help-spotlight-name: --help-spotlight-6; }
-[data-help-spotlight="--help-spotlight-7"] { --help-spotlight-name: --help-spotlight-7; }
-[data-help-spotlight] { anchor-name: var(--help-spotlight-name); }
-[data-help-anchor][data-help-spotlight] { anchor-name: --help-anchor, var(--help-spotlight-name); }
+   The popover shell, anchoring, rings and placement are the anchor package's
+   (`@sigfried/in-app-anchor`'s `anchor.css`); markdown output styles are the
+   markdown package's (`prose.css`). Both load before this sheet. */
 
 body.help-mode {
   cursor: help;
@@ -132,276 +93,6 @@ body.help-mode {
   to   { opacity: 1; transform: scale(1); }
 }
 
-/* Ring around the element the current step is about. `pointer-events: none`
-   so it never intercepts a click meant for the app underneath.
-
-   Four calcs, and the ring tracks its anchor natively — which matters more
-   here than for the popover: a box dragged or relaid out must not slide out
-   from under its own highlight. The `0 0 0 9999px` scrim below needs nothing
-   of its own: it is painted relative to this box, so it follows for free. */
-.help-spotlight {
-  position: fixed;
-  /* The default anchor for the four anchor() calls below. Without it they are
-     invalid, every inset falls back to auto, and the ring collapses to a 4px
-     box at the page origin whose 9999px shadow dims the whole viewport with no
-     hole in it — which is what shipped between 4cd814d and 2026-09-09 evening.
-     That commit scoped the POPOVER's `position-anchor` to `[data-anchored]`
-     and took this one with it. The scoping is not needed here: the spotlight
-     is only rendered when the anchor resolved (`anchored &&` in HelpLayer). */
-  position-anchor: --help-anchor;
-  left: calc(anchor(left) - 4px);
-  top: calc(anchor(top) - 4px);
-  width: calc(anchor-size(width) + 8px);
-  height: calc(anchor-size(height) + 8px);
-  z-index: 2147482999;
-  border: 2px solid #0284c7;
-  border-radius: 6px;
-  pointer-events: none;
-  /* `--help-scrim`: the package default, overridable to `transparent` by a
-     host that dims its own content instead. See the note below this rule. */
-  --help-scrim: rgb(15 23 42 / 12%);
-  box-shadow: 0 0 0 3px rgb(2 132 199 / 25%), 0 0 0 9999px var(--help-scrim);
-  transition: left 160ms ease, top 160ms ease, width 160ms ease, height 160ms ease;
-}
-
-/* `Spotlight:` resolved: each ring surrounds its own element instead of the
-   anchor. The popover stays on the anchor; only the emphasis moves.
-
-   Several rings WITHOUT `Highlight: ring` stack their scrims: the default
-   `.help-spotlight` dims the page with a `0 0 0 9999px` shadow, so N of them
-   give N layers of dimming and each ring's hole is darkened by the others.
-
-   That was treated as a bug until Siggie looked at it (2026-09-17, the
-   `rows-and-dots` "an entity" beat): *"the dimming with two spotlights is a
-   little weird, but i actually like it better than the legal behavior"*. So
-   it is a LOOK an author may choose, and `helpContent.test.ts` only warns.
-   One scrim with several holes -- `clip-path` on a single overlay -- is
-   BACKLOG `multi-hole-scrim`, and would make this a choice between two good
-   renderings instead. */
-.help-spotlight[data-on-spotlight="0"] { position-anchor: --help-spotlight-0; }
-.help-spotlight[data-on-spotlight="1"] { position-anchor: --help-spotlight-1; }
-.help-spotlight[data-on-spotlight="2"] { position-anchor: --help-spotlight-2; }
-.help-spotlight[data-on-spotlight="3"] { position-anchor: --help-spotlight-3; }
-.help-spotlight[data-on-spotlight="4"] { position-anchor: --help-spotlight-4; }
-.help-spotlight[data-on-spotlight="5"] { position-anchor: --help-spotlight-5; }
-.help-spotlight[data-on-spotlight="6"] { position-anchor: --help-spotlight-6; }
-.help-spotlight[data-on-spotlight="7"] { position-anchor: --help-spotlight-7; }
-
-/* `Highlight: ring` — the ring and its glow, WITHOUT the 9999px scrim that
-   dims the rest of the page. For a step whose anchor is one control among
-   several the reader is meant to compare, where dimming the others hides the
-   context the step is talking about (Siggie, 2026-08-28). */
-.help-spotlight-ring {
-  box-shadow: 0 0 0 3px rgb(2 132 199 / 25%);
-}
-
-/* THE SCRIM'S COLOUR IS A KNOB, so a host that dims its own elements can turn
-   it off and keep the ring.
-
-   The `0 0 0 9999px` scrim dims a rectangle of the viewport with a hole at the
-   anchor, which is the only thing a package that knows nothing about the host's
-   content can do. A host that knows what its content IS can do better — dim the
-   six node boxes rather than the screen — and then two dimmings would stack.
-
-   It also stopped being free. While the popover was in the top layer it
-   outranked every z-index and the scrim could never touch it; as an ordinary
-   sibling inside the canvas it sits under the ring's z-index and the scrim
-   greys out the text the reader is there to read (Siggie, 2026-09-19).
-
-   Opting out is one declaration in the host's sheet, next to where it says what
-   its own dimming looks like:
-
-     .help-spotlight { --help-scrim: transparent; }   <- in the host's CSS
-
-   `:root[data-help-scrim]` is the companion: HelpLayer sets that attribute
-   while a scrim is up, so the host can scope its OWN dimming to the same
-   moments without knowing anything about rings. */
-
-/* The popover itself.
-
-   `position: absolute`, NOT `fixed`, and not in the top layer. It mounts
-   inside whatever container holds the element it points at (see
-   `mountPoints.ts`), so it shares that container's coordinate system: inside
-   the canvas it scales with the zoom transform and scrolls with the canvas,
-   which is the whole of docs/BACKLOG.md §Placement. Absolute resolves against
-   the nearest positioned ancestor, which is the mount point.
-
-   A host that registers no mount point gets `position: fixed` back — the
-   `:not([data-help-mount] *)` rule below — since with nothing to be absolute
-   INSIDE, viewport coordinates are the only meaning left. */
-.help-popover {
-  /* THE PACKAGE'S DEFAULT SIZE, and the hook a host resizes it through.
-     Every size inside the popover is `em` off this, so overriding it in the
-     HOST's own stylesheet scales the whole thing — prose, title, action band,
-     alert, context, tour nav — with one value:
-
-       .help-popover { --help-font-size: 15px; }   <- in the host's CSS
-
-     13px stays the package default. Do not retune it here for one app: this
-     file ships to every host, and an app's preferred reading size is the
-     app's, not the package's. dmvd's lives in `explore/helpTheme.css`.
-
-     Why `em` at all: each child used to re-declare an absolute px size, so the
-     `font-size` on this rule moved the body prose and nothing else. The sizes
-     were RELATIVE in intent (12px = chrome, one step down; 11px = two steps
-     down) but written absolutely, so the relationship existed only in
-     someone's head.
-
-     Careful with `em` on a nested element: it multiplies its PARENT's size,
-     not this base. `.help-popover-alert kbd` and `.help-popover-shortcut kbd`
-     sit inside 0.92em parents, so they carry 0.92em to land back on the same
-     11px, not the 0.85em their old px value suggests. Same for
-     `.help-popover-alert-once`. Each is commented at its rule. */
-  --help-font-size: 13px;
-
-  position: absolute;
-
-  /* Over the content it is mounted among — it is a sibling of that content
-     now, not an overlay above it, so it needs to say so. High enough to clear
-     a host's own layering without reaching for the 2147483000 the top-layer
-     era used. `pointer-events: auto` in case the host's mount point is an
-     overlay that switched them off; the popover has buttons. */
-  z-index: 100;
-  pointer-events: auto;
-
-  /* Lets a child raise the width past the inline `width` the layer sets.
-     `min-width` resolves OVER `width`, so `min-content` here means "at least
-     as wide as the widest thing inside that refuses to wrap". Today that is
-     the beat title row (`.help-popover-title-inline`); everything else in the
-     popover wraps, contributes a small min-content, and so changes nothing.
-     Without this the beat title row's `width: max-content` would overflow the
-     fixed-width box instead of growing it. */
-  min-width: min-content;
-
-  /* The gap between the popover and its anchor, on whichever side it lands —
-     stated once, and still right after a fallback flips it to another side.
-
-     An authored `OffsetX:` arrives as an inline `margin-left` and OVERRIDES
-     this on that one side, which is the right reading of the field: it is a
-     nudge along the inline axis, and the gap it displaces is the gap it was
-     chosen to replace. */
-  margin: 12px;
-
-
-  /* Never taller than the viewport; the BODY scrolls inside it (see the
-     `[data-open]` rule below). Unconditional, so no placement can be missing
-     it — which is the failure mode this guards (Siggie, 2026-09-08: "popover
-     getting cut off again").
-
-     ⚠️ `--help-vh`, not `100vh`, and the difference is the zoom. Inside the
-     canvas the popover is in CONTENT coordinates, which the wrapper's
-     `scale()` multiplies on the way to the screen — so a bare `100vh` here
-     would let a popover at zoom 0.5 be twice the viewport tall on screen.
-     `--help-vh` is `100vh` divided by the zoom, i.e. the viewport's height
-     expressed in the coordinates this box is actually laid out in. The
-     `, 1` fallback is the body-level case, where the two are the same. */
-  max-height: calc(var(--help-vh, 100vh) - 16px);
-
-  padding: 12px 14px;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  background: #fff;
-  color: #0f172a;
-  font-size: var(--help-font-size);
-  line-height: 1.45;
-  box-shadow: 0 8px 28px rgb(15 23 42 / 18%);
-  overflow: visible;
-  flex-direction: column;
-}
-
-/* The `display` MUST stay scoped to the open state — now `[data-open]`, set by
-   HelpLayer, where it was `:popover-open` while this was a top-layer popover.
-
-   The shell renders unconditionally and its contents are gated on `entry`, so
-   a `display: flex` on the bare class paints an empty bordered rectangle over
-   the canvas on every page load, before any entry exists (Siggie, 2026-08-29:
-   "what's that rectangle doing there?"). The UA stylesheet used to hide the
-   closed state for us; nothing does now, so the `display: none` below is
-   explicit and the scoping matters MORE than it did, not less.
-
-   Column so a popover taller than the viewport scrolls its BODY and keeps the
-   nav row (back / next / ✕) reachable, rather than pushing it off the bottom.
-   `maxHeight` is set inline by `popoverPosition`. */
-.help-popover {
-  display: none;
-}
-
-/* NO MOUNT POINT: the host registered none, or the step's anchor did not
-   resolve, so the popover is a child of the layer at body level. There is
-   nothing for `absolute` to resolve against but the page, and viewport
-   coordinates are what `popoverPosition`'s unanchored branch computes — so
-   `fixed` is still right there, and only there. */
-.help-popover:not([data-help-scope] *) {
-  position: fixed;
-}
-/* Last-resort fallback: an anchor with no room on any of the four sides.
-   SPANS the whole viewport across the anchor rather than picking a side, so the
-   popover still sits in the anchor's row/column and the anchor stays visible
-   beside it.
-
-   ⚠️ This used to be `position-area: none; inset: 8px auto auto 8px`, which
-   ABANDONED the anchor and pinned the popover to the viewport's top-left corner.
-   That is the one placement that can cover the very element the step is pointing
-   at, and it is what "misplacement at 3.2 / 8.2, persisting forwards and
-   backwards" was (Siggie, 2026-09-09). A tall box in an LR diagram leaves no room
-   on any side, every flip fails, and the popover landed on the corner — over the
-   header, over the panel, over its own anchor.
-
-   Siggie, on what this actually has to guarantee: *"all it really needs to do
-   (since we're not going to succeed at getting the popover to avoid everything)
-   is not go on top of what it's anchored on."* `position-area` gives exactly
-   that for free — as long as an area stays in effect. So the last resort keeps
-   one. Do not reintroduce a fallback that drops the anchor. */
-@position-try --help-shift {
-  position-area: inline-end span-all;
-}
-
-/* And if even that has no room: the other side, still spanning. Two spanning
-   fallbacks cover a narrow viewport where the anchor is hard against one edge,
-   without either of them giving up the anchor. */
-@position-try --help-shift-start {
-  position-area: inline-start span-all;
-}
-
-/* THE ANCHOR MACHINERY IS SCOPED TO AN ANCHORED STEP, and must stay scoped.
-   `HelpLayer` sets `data-anchored` when the step's anchor actually resolved.
-
-   ⚠️ These were once on the bare `.help-popover`, and that was the bug behind
-   "the popover ends up in the same wrong place from here on, forwards and
-   backwards" (Siggie, 2026-09-09). An UNANCHORED step is centred by an inline
-   `left`/`top`/`transform` from `popoverPosition` — but `position-anchor` still
-   named `--help-anchor`, which for that step resolves to NOTHING. With no anchor
-   the default `position-area` cannot resolve, so the browser walked the fallback
-   list to `--help-shift`, whose `inset: 8px auto auto 8px` then **beat the inline
-   style**: position-try declarations override inline, which is the whole point of
-   position-try and the one way an inline `top` can lose. So the popover pinned to
-   the top-left corner, and the tallest one (`why`) ran off the bottom and looked
-   invisible.
-
-   It stuck across steps because it is a property of the ELEMENT's placement
-   state, not of the step — hence "every popover after that", in both directions.
-
-   Do not move either declaration back onto the bare class "so the anchored case
-   is simpler". An unanchored popover must have no anchor machinery on it at all.
-
-   `position-visibility: no-overflow` is deliberately NOT set: a popover whose
-   anchor scrolls out of the viewport should stay readable, not vanish
-   mid-sentence. The tour scrolls the anchor into view when the step opens, and
-   the reader is free to scroll away from it afterwards. */
-.help-popover[data-anchored] {
-  position-anchor: --help-anchor;
-  /* Flip out of the preferred side rather than hang off the screen, against the
-     popover's REAL height. `flip-block` and `flip-inline` cover a popover placed
-     beside or below its anchor; `--help-shift` is the last resort when neither
-     flip has room. */
-  position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline,
-                          --help-shift, --help-shift-start;
-}
-
-.help-popover[data-open] {
-  display: flex;
-}
-
 /* `{{relation:kind:Left:Right}}`: a relation written like a popover row —
    code, arrow, code — as ONE unit that never breaks across lines, a little
    smaller than the prose so a long qualified name fits. */
@@ -409,23 +100,6 @@ body.help-mode {
   display: inline-block;
   white-space: nowrap;
   font-size: 0.85em;
-}
-
-/* Only the prose scrolls; the title and the nav row hold their place. */
-.help-popover-body {
-  min-height: 0;
-  overflow-y: auto;
-}
-
-.help-popover-title {
-  margin: 0 0 6px;
-  /* Larger than body text so the step title is not mistaken for `**bold**`
-     inside a description -- they were both 1em/700 and read as the same
-     thing (Siggie, 2026-09-08). The title is the reader's anchor across a
-     run of beats, so it should outrank anything the prose can produce. */
-  font-size: 1.15em;
-  font-weight: 700;
-  line-height: 1.25;
 }
 
 /* ON A BEAT the title joins the tour label on ONE line (Siggie, 2026-09-17).
@@ -541,39 +215,6 @@ body.help-mode {
    body also carries. See @sigfried/in-app-markdown's `prose.css`. */
 .help-popover-context p { margin: 0 0 6px; }
 
-/* A block kept from an earlier beat.
-
-   Only `Keep: true` beats produce these now -- beats REPLACE by default
-   (2026-08-28), so most positions have a single block and nothing to dim.
-
-   The fade is deep because it has to be: the popover's TEXT colour is #0f172a
-   (inherited from `.help-popover`), near-black, so the NEW block has nowhere
-   to go brighter and every bit of range is on the dim side.
-
-   **The blue rule and entrance animation that used to live here are gone.**
-   They were added to make the newest block findable at the bottom of an
-   accumulating stack, and they did not do it -- Siggie: "the blue line isn't
-   quite doing it", which is what prompted inverting the default. On a replacing
-   beat there is nothing to find: the popover holds one thought and it is the
-   new one. Keeping the mark would have put a rule down every popover in the
-   tour to distinguish a block from nothing. */
-.help-popover-body .help-beat-past {
-  opacity: 0.38;
-  transition: opacity 200ms ease;
-}
-
-/* Links. react-markdown has always rendered `[text](url)` as a real `<a>`, but
-   nothing here styled one, so it inherited the popover's body colour with no
-   underline and read as plain text -- Siggie, 2026-08-28: "links in `app-title`
-   Description markdown are rendered as plain text". They open in a new tab
-   because leaving the page mid-tour would throw away the tour's state. */
-.help-popover a {
-  color: #0369a1;
-  text-decoration: underline;
-  text-underline-offset: 2px;
-}
-.help-popover a:hover { color: #0284c7; }
-
 /* The ACTION band: what the tour just DID.
 
    Deliberately unlike the body — tinted, ruled down the left, checked, and in
@@ -598,20 +239,6 @@ body.help-mode {
   font-weight: 700;
   line-height: 1.45;
 }
-
-/* The `Once:` opt-out. Quieter than the note it sits under -- it is the
-   footnote to the alert, not a second thing to read. */
-.help-popover-alert-once {
-  display: flex;
-  gap: 5px;
-  align-items: center;
-  margin-top: 6px;
-  /* Nested in the 0.92em alert -- 0.92em of that is 11px. */
-  font-size: 0.92em;
-  opacity: 0.85;
-  cursor: pointer;
-}
-.help-popover-alert-once input { margin: 0; cursor: pointer; }
 
 
 .help-popover-interactions {
@@ -741,11 +368,6 @@ body.help-mode {
    terminate the outer one early. To restore real dark support, change this
    line back to `prefers-color-scheme: dark`. */
 @media (min-width: 99999px) {
-  .help-popover {
-    border-color: #334155;
-    background: #0f172a;
-    color: #e2e8f0;
-  }
   .help-popover-context,
   .help-popover-shortcut { color: #94a3b8; }
   .help-popover-action {
@@ -769,13 +391,6 @@ body.help-mode {
   .help-dot-on { background: #38bdf8; }
   .help-popover-address { color: #64748b; }
   .help-popover-address:hover { color: #38bdf8; }
-  /* #0369a1 on the dark card fails contrast; the lighter end of the same
-     ramp keeps links reading as links in both themes. */
-  .help-popover a { color: #7dd3fc; }
-  .help-popover a:hover { color: #bae6fd; }
-  /* The dark card's body TEXT is #e2e8f0, so the fade has more room to work
-     with than it does on white and does not need to go as deep. */
-  .help-popover-body .help-beat-past { opacity: 0.45; }
 }
 
 /* ── The tour map ────────────────────────────────────────────────────────
