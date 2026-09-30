@@ -581,7 +581,7 @@ describe('help content', () => {
      * (Person has `vital_status`; `race` is not in this schema at all).
      *
      * Inherited slots count, because a row an ancestor declared still renders
-     * on the child's box and `slot-row:<Child>.<slot>` is how FORMAT.md says to
+     * on the child's box and `slot-row:<Child>.<slot>` is how AUTHORING.md says to
      * address a merged child's copy of it.
      */
     const slotsOf = (classId: string) => new Set(
@@ -601,7 +601,7 @@ describe('help content', () => {
           a.kind === 'category-row' ? catIds.has(a.arg)
           : ['node-box', 'child-header', 'entity-row', 'entity-checkbox']
               .includes(a.kind) ? classes.has(a.arg)
-          // `slot-row:<Class>.<slot>` splits on the LAST dot (FORMAT.md).
+          // `slot-row:<Class>.<slot>` splits on the LAST dot (AUTHORING.md).
           : a.kind === 'slot-row' ? (() => {
             const cut = a.arg.lastIndexOf('.');
             const cls = a.arg.slice(0, cut);

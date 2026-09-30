@@ -11,7 +11,7 @@ import { parseTourContent, type TourContent } from '@sigfried/in-app-tour';
 
 /**
  * `## ` sections of `help-content.md` that are prose, not entries: `Format`
- * (an inline spec, where dmvd's lived until it moved to FORMAT.md) and `TODO`,
+ * (an inline spec, where dmvd's lived before it moved out of the content file) and `TODO`,
  * the authoring scratchpad at the top of the file.
  */
 export const HELP_SKIP_SECTIONS = ['Format', 'TODO'];

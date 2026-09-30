@@ -1,7 +1,7 @@
 /**
  * What a category's content view draws — the ⊞ control on each category
  * header in the Explore selector. Tours draw the same thing with `cat=<id>`
- * (src/help/FORMAT.md).
+ * (src/explore/AUTHORING.md).
  *
  * Its own module rather than a helper inside `SelectionTable.tsx` because a
  * component file may only export components (react-refresh/only-export-

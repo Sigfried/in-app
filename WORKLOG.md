@@ -196,3 +196,23 @@ rule was skipped because Siggie was away and had said to proceed).
   new); built CSS order prose → anchor → tour → help.css → helpTheme.css;
   lint clean on `src/help` (the 6 old `HelpLayer` export errors are gone).
   e2e still not run (sandbox).
+
+### Stage 4: FORMAT.md
+
+- Three package specs (`packages/*/FORMAT.md`) written fresh from the old
+  FORMAT.md's generic passages, with a made-up project tracker for examples
+  (projects, tasks, `project-card:`, `task-row:`, `{{project-summary:…}}`)
+  so no BDCHM/LinkML vocabulary remains in package docs.
+- dmvd's FORMAT.md was `git mv`'d to `src/explore/AUTHORING.md` and rebuilt
+  from its dmvd-specific passages, mostly verbatim (placeholder/widget/colour/
+  anchor-kind tables, per-kind caveats, the URL param vocabulary, `cat=`,
+  `panels=0`, `Only:` specifics, `?tour=`/`?step=`, testing). Chose
+  `src/explore/` because that is where dmvd's content, resolvers and anchor
+  tags live, and `src/help/` is on its way out of dmvd.
+- Corrected in passing: the old text said dmvd's tour chooser was "the `Tours`
+  submenu in `HelpMenu.tsx`"; it has been `TourChooser.tsx` since 2026-09-05.
+- Things the package specs now state that were implicit before: `Title:`
+  defaults to the id; a beat inherits Spotlight/Highlight/Position/OffsetX but
+  not Change/Action; the `data-graph-direction="RIGHT"` "prefer below" hook
+  (a dmvd attribute name read by the anchor package — documented as a host
+  hook rather than renamed, since renaming touches dmvd).

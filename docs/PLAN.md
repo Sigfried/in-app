@@ -51,7 +51,7 @@ Short names in this doc: **markdown**, **anchor**, **tour**, **help**.
 ### What the markdown dialect is
 
 These are the extensions dmvd's prose already uses. Each is specified in
-[`src/help/FORMAT.md`](../apps/dmvd/src/help/FORMAT.md):
+the markdown package's [`FORMAT.md`](../packages/in-app-markdown/FORMAT.md):
 
 - `{{kind:arg}}` placeholders, filled by **host-supplied text resolvers** (dmvd
   uses them for live counts and names from the model).
@@ -85,8 +85,8 @@ that is both explained and toured is written once.
 
 The in-app code was written on the premise that help and tour are **one
 registry with two navigation modes**. Splitting them reversed that, so most
-large files were cut apart. Stages 1–3 of §3.1 are done (2026-09-30); the
-first column names the files as they were in `apps/dmvd/src/help/`.
+large files were cut apart. All four stages of §3.1 are done (2026-09-30);
+the first column names the files as they were in `apps/dmvd/src/help/`.
 
 | was | lines | went to |
 |---|---|---|
@@ -95,7 +95,7 @@ first column names the files as they were in `apps/dmvd/src/help/`.
 | `HelpProvider.tsx` | 694 | anchor resolution → anchor (`resolveAnchor`, a plain function); tour state + the host callbacks (`onPushChange`, `onPopChange`, `onJumpChanges`, `onTourStart`, `onTourEnd`) → tour ([`TourProvider.tsx`](../packages/in-app-tour/src/TourProvider.tsx)); help mode stays in dmvd ([`HelpProvider.tsx`](../apps/dmvd/src/help/HelpProvider.tsx)) |
 | `helpContext.ts` | 182 | one context per package: `ProseProvider`/`useProse`, `TourContext`/`useTour`, and dmvd's help-mode [`helpContext.ts`](../apps/dmvd/src/help/helpContext.ts) |
 | `help.css` | 1061 | [`prose.css`](../packages/in-app-markdown/src/prose.css), [`anchor.css`](../packages/in-app-anchor/src/anchor.css), [`tour.css`](../packages/in-app-tour/src/tour.css); dmvd keeps hint dots ([`help.css`](../apps/dmvd/src/help/help.css)) and `.help-inline-relation` ([`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css)) |
-| [`FORMAT.md`](../apps/dmvd/src/help/FORMAT.md) | 1339 | **Not done (stage 4).** Split into one spec per package, **fully generic**: no dmvd or LinkML vocabulary, neutral examples. Expect it much shorter — 41 mentions are dmvd's, and whole tables list dmvd's resolver kinds, widgets, colors, anchor kinds and URL params. Those tables move to a dmvd authoring reference. What a vs-hub one contains: decide after seeing the generic spec. |
+| `FORMAT.md` | 1339 | one spec per package, generic, with neutral examples: [markdown](../packages/in-app-markdown/FORMAT.md), [anchor](../packages/in-app-anchor/FORMAT.md), [tour](../packages/in-app-tour/FORMAT.md). dmvd's resolver kinds, widgets, colours, anchor kinds and URL params went to its authoring reference, [`AUTHORING.md`](../apps/dmvd/src/explore/AUTHORING.md), beside its content file. What a vs-hub one contains: decide when its first tour is written. |
 | `HelpMarkdown.tsx`, `markdownParts.tsx`, `styleDirectives.ts`, `linkTarget.ts` | ~410 | markdown, whole; `HelpMarkdown` is now [`<Prose>`](../packages/in-app-markdown/src/Prose.tsx) |
 | `mountPoints.ts`, `useDragged.ts` | ~200 | anchor, whole ([`mountPoints.ts`](../packages/in-app-anchor/src/mountPoints.ts), [`useDragged.ts`](../packages/in-app-anchor/src/useDragged.ts)); `useDragged` is **exported** (dmvd's legend frame uses it) |
 | `TourMap.tsx` | 291 | tour, whole ([`TourMap.tsx`](../packages/in-app-tour/src/TourMap.tsx)) |
@@ -110,8 +110,7 @@ happens there with dmvd's app and tests to check against:
 1. Create the monorepo; absorb dmvd and vs-hub (§4). *Done 2026-09-29.*
 2. Carve `apps/dmvd/src/help/` into `packages/in-app-{markdown,anchor,tour}`;
    dmvd imports them by package name. dmvd's tests and build stay green at each
-   step. Stages and design: §3.1. *Stages 1–3 done 2026-09-30; stage 4
-   (FORMAT.md) not started.*
+   step. Stages and design: §3.1. *Done 2026-09-30.*
 3. vs-hub adopts `in-app-tour`, and its first tour gets written.
 4. `in-app-help` later (§6).
 
@@ -119,7 +118,7 @@ happens there with dmvd's app and tests to check against:
 
 Worked out by Claude on 2026-09-30, while Siggie had said to run unattended,
 after reading all of `src/help/`, its dmvd call sites and its tests, and
-**implemented the same day, also unattended** (stages 1–3). **Siggie has not
+**implemented the same day, also unattended** (all four stages). **Siggie has not
 reviewed the design or the code**, apart from the content-file decision it
 builds on (§2). Each stage is its own commit, so any of it can be revisited
 without unpicking the rest. Where the build differs from the design below,
@@ -307,6 +306,10 @@ Differences from the design above, each with its reason:
   survives).
 - **`HelpApi` lost `resolveAnchor` and `centerRect`**; `TourApi` carries
   `centerOn` and each popover measures the region itself.
+- **dmvd's authoring reference is `src/explore/AUTHORING.md`**, beside
+  `help-content.md`, not in `src/help/` (which is on its way to becoming the
+  help package). It keeps dmvd's tables and testing notes, largely verbatim
+  from the old FORMAT.md, and links to the three package specs for the rest.
 - **Packages are `"private": true`** as a guard against an accidental
   publish, and export `./package.json`, which dmvd's source-reading tests use
   to find package files by name ([`packageSource.ts`](../apps/dmvd/src/test/helpers/packageSource.ts)).

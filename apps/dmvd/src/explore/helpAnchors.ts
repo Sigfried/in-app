@@ -100,7 +100,7 @@ export const childHeaderTag = (classId: string) => `child-header:${classId}`;
  *  ring landed on whichever box ELK happened to lay out first and an author had
  *  no way to say which they meant (Siggie, 2026-09-18, reading the Explorer
  *  tour). Same failure as the `node-box`-for-a-merged-child fallback that was
- *  removed for looking like it worked — see FORMAT.md §Anchor kinds. */
+ *  removed for looking like it worked — see AUTHORING.md §Anchor kinds. */
 export const relationBarTag = (classId: string) => `relation-bar:${classId}`;
 
 /**

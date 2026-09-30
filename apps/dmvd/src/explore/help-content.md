@@ -1,13 +1,13 @@
 # BDCHM Explorer help
 
-Help + tour content for the dmvd Explorer. This file is dmvd's content; the
-authoring format it is written in is specified in
-[`src/help/FORMAT.md`](../help/FORMAT.md), which belongs to the help package
-and knows nothing about BDCHM.
+Help + tour content for the dmvd Explorer. How to write it is
+[`AUTHORING.md`](AUTHORING.md), beside this file, which links to the format
+specs of the packages that parse it.
 
-Parsed by [`parseHelpContent.ts`](../help/parseHelpContent.ts); pinned by
-`src/test/helpContent.test.ts`. Package-level design lives in
-[docs/HELP_PACKAGE_PLAN.md](../../docs/HELP_PACKAGE_PLAN.md).
+Parsed by [`parseHelpContent.ts`](../help/parseHelpContent.ts) (the tour
+package's parser, with dmvd's skipped sections); pinned by
+`src/test/helpContent.test.ts`. Package design lives in the monorepo's
+[docs/PLAN.md](../../../../docs/PLAN.md).
 
 **Terminology.** The things in the boxes are **entities**, and their rows are
 **attributes**. Say "class" only when talking about LinkML itself or about
@@ -18,7 +18,7 @@ hybrids ("entity class"): state the LinkML equivalence once where the term is
 introduced and then use one word.
 
 <!--
-Authoring notes for THIS file (the general ones are in FORMAT.md).
+Authoring notes for THIS file (the general ones are in AUTHORING.md).
 
 A category step (the BDCHM tour): `Only: cat=<id>` and an `Action:` saying it
 drew the category; then a beat per class — a `#####` subtitle with the class
