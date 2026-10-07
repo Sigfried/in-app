@@ -358,3 +358,14 @@ browsers.
 - `helpTourSplit.test.tsx` rewritten: the hand-off tests and the
   shared-anchor-tag regression test (4bb62e2) went, since neither situation
   can arise; it now tests the disabled entry points with real providers.
+
+### Step 2, `entry-points`
+
+- `overviewOpen`/`setOverviewOpen` left `TourApi` along with `?`: the only
+  reason they were provider state (2026-09-10) was so the package's `?`
+  could open the Overview. Both now live in dmvd's `TourChooser`, which is
+  dmvd's tour entry point anyway, so no new dmvd context was needed.
+- `?` during a tour still ends it (dmvd calls `endTour`), and is ignored
+  while a help popover is open — that closes the gap left by step 1.
+- The `tourStack.integration` tests for `?` passed unchanged, which is the
+  evidence the behaviour moved without changing.

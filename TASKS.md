@@ -12,7 +12,7 @@ this order:
 | Tag | Task |
 |---|---|
 | `exclusive` | **Done.** Help and tour never open together, **blocked rather than handed off**, enforced by the app. Delete dmvd's hand-off code (`HelpProvider`'s `endTour()` calls and tour-started effect, `HelpLayer`'s `!inTour` guard and its test). In dmvd, disable the tour entry points while a help popover is open, and the Help menu and help-mode toggle while a tour runs. |
-| `entry-points` | Move the `?` key (and `isInputFocused`) out of `TourProvider` to the app; the app opens `TourMap`. Escape/arrows during a tour stay in the package. |
+| `entry-points` | **Done.** Move the `?` key (and `isInputFocused`) out of `TourProvider` to the app; the app opens `TourMap`. Escape/arrows during a tour stay in the package. |
 | `target-attr` | The app names the target attribute (`targetAttr`); the anchor package builds the selector and watches that attribute in its `MutationObserver`. dmvd keeps `data-help-id`. |
 | `side-hint` | The app supplies the preferred-side hint the anchor package now reads from dmvd's `data-graph-direction`. |
 | `ia-rename` | Rename the rest to the `ia-` prefix; dmvd's own help names stay. Full scope in PLAN §3.2 step 5. Siggie reruns e2e afterwards (`cd apps/dmvd && pnpm exec playwright test`; the sandbox can't). |

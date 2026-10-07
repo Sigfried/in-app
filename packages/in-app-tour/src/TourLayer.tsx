@@ -40,7 +40,7 @@ export default function TourLayer() {
 
   /*
    * The map does not outlive the tour it maps. The layer stays mounted across
-   * tours, so without this a map left open at exit (the ✕, `?`, "done") came
+   * tours, so without this a map left open at exit (the ✕, Escape, "done") came
    * back up with the next tour (Siggie, 2026-09-10).
    */
   useEffect(() => { if (!inTour) setMapOpen(false); }, [inTour]);

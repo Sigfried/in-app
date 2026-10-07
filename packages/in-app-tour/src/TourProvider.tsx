@@ -11,8 +11,8 @@
  * frames and never interprets a query, so it never learns what a selection
  * is.
  *
- * Keys, while mounted: `?` opens the tours overview (or ends a running tour),
- * and during a tour Escape ends it and ←/→ step.
+ * Keys, during a tour only: Escape ends it and ←/→ step. They move within a
+ * tour; ways INTO a tour (a shortcut, a button, the Overview) are the host's.
  */
 
 import {
@@ -23,14 +23,6 @@ import {
   parseTourContent, tourNames, tourPositions, tourSteps, type TourContent,
 } from './content';
 import { TourContext, type TourApi } from './tourContext';
-
-/** True when focus is in a text field, so `?` types instead of toggling. */
-function isInputFocused(): boolean {
-  const el = document.activeElement;
-  return el instanceof HTMLInputElement
-    || el instanceof HTMLTextAreaElement
-    || el?.getAttribute('contenteditable') === 'true';
-}
 
 /**
  * Fill `{{kind:arg}}` placeholders everywhere PROSE can appear in the content.
@@ -160,7 +152,7 @@ export function TourProvider({
    */
   onTourStart?: () => void;
   /**
-   * A tour is over, by any exit (done, ✕, Escape, `?`). The host restores the
+   * A tour is over, by any exit (done, ✕, Escape, or the host's `endTour`). The host restores the
    * viewer's canvas in one move.
    *
    * This REPLACED unwinding by calling `onPopChange` once per pushed frame,
@@ -222,7 +214,6 @@ export function TourProvider({
    * to follow it.
    */
   const [tourName, setTourName] = useState<string | undefined>(undefined);
-  const [overviewOpen, setOverviewOpen] = useState(false);
 
   /** Every tour the content file declares, in file order. Drives the Help menu. */
   const tours = useMemo(() => tourNames(content), [content]);
@@ -379,10 +370,8 @@ export function TourProvider({
      * It used to be passed through as `undefined`: the steps still came out
      * right (the parser defaults to the first tour), but `tourName` stayed
      * undefined for the whole run, so anything keyed on it — the tour label
-     * above the popover title, the map's "current tour" — went missing for
-     * exactly the two ways a reader starts the first tour: `?` and `?tour=`.
-     * Noticed 2026-09-10: "when i invoke tour 1 using `?`, i don't get the
-     * abbreviation titles at top".
+     * above the popover title, the map's "current tour" — went missing
+     * whenever a host started the default tour.
      */
     setTourName(name);
     const all = tourPositions(content, name);
@@ -435,7 +424,7 @@ export function TourProvider({
    * apologising for. Unwinding removes only what the tour added, so a mid-tour
    * edit is simply still there afterwards.
    *
-   * Runs on every exit path (done, ✕, Escape, `?`): they are the same event
+   * Runs on every exit path (done, ✕, Escape, a host's own): they are the same event
    * from the viewer's side, and any one of them that skipped the unwind would
    * strand the tour's selections in their canvas.
    */
@@ -468,22 +457,6 @@ export function TourProvider({
 
   useEffect(() => {
     function onKeyDown(e: KeyboardEvent) {
-      /*
-       * `?` opens the tours Overview (Siggie, 2026-09-10: "instead of having
-       * ? bring up tour 1 have it bring up the tour overview"); a second `?`
-       * closes it. Until then it started the first tour (2026-08-28), which
-       * was right when there was one tour and wrong once there were five: the
-       * reader pressing `?` wants to see what walks exist, not be dropped
-       * into whichever is first in the file.
-       *
-       * During a tour `?` still ENDS it, matching Escape — a toggle, so the
-       * key never restarts a tour in progress.
-       */
-      if (e.key === '?' && !isInputFocused()) {
-        e.preventDefault();
-        if (tourIndex === null) setOverviewOpen(v => !v); else endTour();
-        return;
-      }
       if (tourIndex === null) return;
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -502,12 +475,11 @@ export function TourProvider({
     tourIndex, startTour, endTour, nextStep, prevStep, goToStep,
     positions, position: tourIndex === null ? undefined : positions[tourIndex],
     stepCount, tours, tourName, tourMeta: content.tourMeta,
-    overviewOpen, setOverviewOpen,
     authoringAids, showAddresses: addressesOn, toggleAddresses,
     content,
     ...(centerOn ? { centerOn } : {}),
   }), [tourIndex, startTour, endTour, nextStep, prevStep, goToStep, positions,
-       stepCount, tours, tourName, overviewOpen, authoringAids, addressesOn,
+       stepCount, tours, tourName, authoringAids, addressesOn,
        toggleAddresses, content, centerOn]);
 
   return <TourContext.Provider value={api}>{children}</TourContext.Provider>;

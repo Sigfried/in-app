@@ -16,14 +16,26 @@
  * **A popover rather than a menu** because each row carries a sentence of
  * description as well as a name — `TourMetadata:` in the content file — and a
  * hover menu is the wrong shape for text you are meant to read before choosing.
+ *
+ * **It also owns the `?` shortcut and the Overview.** Ways into a tour are the
+ * app's, not the tour package's (PLAN §3.2), and this is dmvd's tour entry
+ * point.
  */
 
 import { useEffect, useRef, useState } from 'react';
 import { TourMap, useTour } from '@sigfried/in-app-tour';
 import { useHelp } from '../help/helpContext';
 
+/** True when focus is in a text field, so `?` types instead of toggling. */
+function isInputFocused(): boolean {
+  const el = document.activeElement;
+  return el instanceof HTMLInputElement
+    || el instanceof HTMLTextAreaElement
+    || el?.getAttribute('contenteditable') === 'true';
+}
+
 export default function TourChooser() {
-  const { tours, tourMeta, startTour } = useTour();
+  const { tours, tourMeta, startTour, tourIndex, endTour } = useTour();
   const [open, setOpen] = useState(false);
   /*
    * The overview panel: every tour with its steps.
@@ -35,8 +47,7 @@ export default function TourChooser() {
    * menu"*. So the chooser stays a short list of names and the detail is one
    * click away.
    */
-  // Provider state, not local: `?` opens the same Overview (2026-09-10).
-  const { overviewOpen: overview, setOverviewOpen: setOverview } = useTour();
+  const [overview, setOverview] = useState(false);
   const boxRef = useRef<HTMLDivElement>(null);
   /*
    * Help and a tour are never open together, and the app enforces it by
@@ -44,6 +55,26 @@ export default function TourChooser() {
    * button neither opens the list nor the overview.
    */
   const blocked = useHelp().activeId !== null;
+
+  /*
+   * `?` opens the tours Overview (Siggie, 2026-09-10: "instead of having ?
+   * bring up tour 1 have it bring up the tour overview"); a second `?` closes
+   * it. During a tour `?` ENDS it, matching Escape -- a toggle, so the key
+   * never restarts a tour in progress. Off while a help popover is open, like
+   * the button.
+   */
+  useEffect(() => {
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key !== '?' || isInputFocused()) return;
+      if (tourIndex !== null) { e.preventDefault(); endTour(); return; }
+      if (blocked) return;
+      e.preventDefault();
+      setOpen(false);
+      setOverview(v => !v);
+    }
+    document.addEventListener('keydown', onKeyDown, true);
+    return () => document.removeEventListener('keydown', onKeyDown, true);
+  }, [tourIndex, endTour, blocked]);
 
   // Escape closes, and so does a click outside. Capture phase for the same
   // reason HelpMenu uses it: the canvas stops propagation on its own handlers.

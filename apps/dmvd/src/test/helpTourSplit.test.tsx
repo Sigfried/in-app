@@ -31,11 +31,12 @@ const MD = `
 /** Opens either popover through the providers, bypassing the app's gates. */
 function Probe() {
   const { startTour } = useTour();
-  const { showEntry } = useHelp();
+  const { showEntry, dismissEntry } = useHelp();
   return (
     <div>
       <button onClick={() => startTour('Demo')}>probe tour</button>
       <button onClick={() => showEntry('node-dismiss')}>probe help</button>
+      <button onClick={dismissEntry}>probe close help</button>
     </div>
   );
 }
@@ -68,6 +69,17 @@ describe('dmvd keeps help and tour apart by disabling entry points', () => {
     // Hover does not open the list either.
     fireEvent.mouseEnter(button(/guided tours/i));
     expect(screen.queryByRole('dialog', { name: /guided tours/i })).toBeNull();
+  });
+
+  test('? does not open the Overview while a help popover is open', () => {
+    setup();
+    fireEvent.click(button(/probe help/i));
+    fireEvent.keyDown(document, { key: '?' });
+    expect(document.querySelector('.help-map')).toBeNull();
+    // Control: with help closed, the same key opens it.
+    fireEvent.click(button(/probe close help/i));
+    fireEvent.keyDown(document, { key: '?' });
+    expect(document.querySelector('.help-map')).not.toBeNull();
   });
 
   test('the Help menu offers no help entries during a tour', () => {

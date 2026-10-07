@@ -274,16 +274,15 @@ popover in every build, for tests to navigate by.
 - **`useTour()`** gives `startTour(name?, at?)` (no name: the first tour in the
   file; `at` deep-links to a position, replaying every change up to it),
   `endTour`, `tours` (names in file order, for a chooser), `tourMeta`,
-  `overviewOpen`/`setOverviewOpen`, the running tour's `positions` and
+  the running tour's `positions` and
   `position`, and the parsed `content`. `positionOfStep(content, tour, n)`
   converts a 1-based step number to the position index `startTour` takes, and
   `tourBySlug(content, slug)` finds a tour from a URL slug (`tourSlug(name)`:
   lowercase, non-alphanumerics to `-`) — the pieces a host needs to support
   links like `?tour=onboarding&step=4`.
-- **Keys**, while the provider is mounted: `?` opens and closes the tours
-  overview, or ends a running tour; during a tour Escape ends it and ←/→ step.
-  `?` is ignored while focus is in a text field.
+- **Keys**, during a tour only: Escape ends it and ←/→ step. Ways into a
+  tour — a shortcut key, a button, the overview — are the host's.
 - **`<TourMap scope="tour" | "all">`** is the tour outline. `<TourLayer>`
   opens the running tour's from the ⊞ on the counter line; the all-tours
-  overview is the host's to render (`<TourMap scope="all">` while
-  `overviewOpen`), so `?` has something to open.
+  overview is the host's to open and render (`<TourMap scope="all"
+  onClose={…}>`), with its own open/closed state.
