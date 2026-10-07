@@ -69,8 +69,7 @@ export function registerMountPoint(
  *
  * `closest()` rather than comparing rects: the question is "is this element
  * inside that container", which the tree answers exactly, and which stays
- * right for a box scrolled out of view. The same reasoning is why
- * `anchorSide` asks `closest('[data-graph-direction]')`.
+ * right for a box scrolled out of view.
  */
 export function mountFor(anchorEl: Element | null | undefined): HTMLElement | null {
   if (!anchorEl) return null;

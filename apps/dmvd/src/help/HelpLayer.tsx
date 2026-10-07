@@ -15,7 +15,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { AnchoredPopover, resolveAnchor } from '@sigfried/in-app-anchor';
 import { AddressTag, EntryExtras, useTour } from '@sigfried/in-app-tour';
-import { HELP_TARGET_ATTR, useHelp } from './helpContext';
+import { HELP_TARGET_ATTR, preferBelow, useHelp } from './helpContext';
 import './help.css';
 
 /**
@@ -119,6 +119,7 @@ export default function HelpLayer() {
 
       <AnchoredPopover
         targetAttr={HELP_TARGET_ATTR}
+        preferBelow={preferBelow}
         showing={entry ? entry.id : null}
         placementKey={activeId ?? 'none'}
         address={entry?.id}

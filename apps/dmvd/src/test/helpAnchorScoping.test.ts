@@ -133,7 +133,8 @@ describe('the anchor machinery is scoped to an anchored step', () => {
      * forwards/backwards from there"*, at a step that differed between a warm
      * profile (3.2) and incognito (8.2).
      *
-     * `anchorSide` asks "is this element inside an LR canvas" -- a question
+     * `anchorSide` asks the host's `preferBelow` (dmvd's: "is this element
+     * inside an LR canvas") -- a question
      * about the ELEMENT, which often does not exist when the step opens (the box
      * arrives with the render the `Change:` causes) and is destroyed and rebuilt
      * on every ELK relayout. It was a `useMemo` keyed on the step, so it ran
@@ -148,7 +149,7 @@ describe('the anchor machinery is scoped to an anchored step', () => {
      * which the MutationObserver re-runs, and must NOT be a `useMemo` again.
      */
     const tsx = popoverTsx;
-    expect(tsx).toMatch(/setAnchorSide\(el\?\.closest\('\[data-graph-direction\]'\)/);
+    expect(tsx).toMatch(/setAnchorSide\(el && preferBelowRef\.current\?\.\(el\)/);
     expect(tsx, 'anchorSide must not go back to a step-keyed useMemo')
       .not.toMatch(/const anchorSide = useMemo/);
   });

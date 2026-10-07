@@ -218,7 +218,7 @@ export function popoverPosition(
   offsetX?: Offset,
   width?: number,
   region?: DOMRect | null,
-  /** `'below'` when the anchor is a box in an LR diagram; see `anchorSide`. */
+  /** `'below'` when the host prefers it for this anchor (`preferBelow`). */
   growth?: 'below',
 ): React.CSSProperties {
   const vw = window.innerWidth;

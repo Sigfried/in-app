@@ -87,6 +87,8 @@ export interface TourApi {
   centerOn?: string;
   /** The host's target attribute, from `<TourProvider targetAttr>`. */
   targetAttr: string;
+  /** The host's preferred-side hint, from `<TourProvider preferBelow>`. */
+  preferBelow?: (anchorEl: Element) => boolean;
 }
 
 /** Exported so a test can supply a stub API; hosts use `<TourProvider>`. */

@@ -33,7 +33,7 @@ import {
   TourLayer, TourProvider, positionOfStep, tourBySlug, useTour,
 } from '@sigfried/in-app-tour';
 import { HelpProvider } from '../help/HelpProvider';
-import { useHelp, HELP_MODE_ENABLED, HELP_TARGET_ATTR } from '../help/helpContext';
+import { useHelp, HELP_MODE_ENABLED, HELP_TARGET_ATTR, preferBelow } from '../help/helpContext';
 import { HELP_SKIP_SECTIONS } from '../help/parseHelpContent';
 import HelpLayer from '../help/HelpLayer';
 import { helpTextResolvers, helpWidgets, helpColors } from './helpTextResolvers';
@@ -734,6 +734,7 @@ export default function ExploreApp() {
       <TourProvider
         markdown={helpMarkdown}
         targetAttr={HELP_TARGET_ATTR}
+        preferBelow={preferBelow}
         skipSections={HELP_SKIP_SECTIONS}
         /* Kept from before the package split, so an author's saved toggle
            survives it. */

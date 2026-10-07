@@ -113,8 +113,9 @@ depth and is a legitimate look; `ring` is the choice for no dimming at all.
 
 With an anchor, the popover sits **beside** it, on whichever side has room,
 and flips rather than hanging off the screen. The host can prefer **below**
-for anchors inside a container marked `data-graph-direction="RIGHT"` — a
-diagram that grows rightwards, where "beside" is where the next box will go.
+for some anchors (`preferBelow`, a function of the anchor element) — say,
+boxes in a diagram that grows rightwards, where "beside" is where the next
+box will go.
 
 Two fields override it:
 
@@ -223,8 +224,8 @@ after the package's**; the package default is `13px`.
   inside it renders into `into` and shares its coordinate system. The host sets
   `--help-vh` on such a container to the viewport height in its own
   coordinates, so the popover's height cap survives a zoom.
-- Optionally, `data-graph-direction="RIGHT"` on a container whose anchors
-  should prefer a popover below.
+- Optionally, `preferBelow(anchorEl)`, true for anchors that should prefer a
+  popover below.
 - Optionally, its own dimming: while a dimming ring is up the package sets
   `data-help-scrim` on `<html>`; a host that dims its own content instead sets
   `.help-spotlight { --help-scrim: transparent }`.

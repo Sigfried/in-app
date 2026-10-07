@@ -69,6 +69,14 @@ export interface AnchoredPopoverProps {
    */
   targetAttr: string;
   /**
+   * The host's preferred-side hint: true to prefer a popover BELOW this
+   * anchor rather than beside it. dmvd says so for a box in a diagram that
+   * grows rightwards, where "beside" is where the next box goes. Asked each
+   * time the anchor resolves, since it is a question about the element. Only
+   * a preference: `anchor.css`'s fallbacks still keep the popover on screen.
+   */
+  preferBelow?: (anchorEl: Element) => boolean;
+  /**
    * Identity of what is showing — an entry id — or null for nothing. The
    * anchor is re-tagged and re-scrolled when this changes.
    */
@@ -156,7 +164,7 @@ function mountInto(mount: HTMLElement | null, node: ReactNode): ReactNode {
 }
 
 export default function AnchoredPopover({
-  targetAttr, showing, placementKey, address, anchor, spotlight, highlight: authoredHighlight,
+  targetAttr, preferBelow, showing, placementKey, address, anchor, spotlight, highlight: authoredHighlight,
   side, offsetX, width: authoredWidth, minWidth, centerOn, waitForAnchor, once,
   blocks, title, titleClassName, beforeBody, afterBody,
 }: AnchoredPopoverProps) {
@@ -174,9 +182,13 @@ export default function AnchoredPopover({
    */
   const [spotlitCount, setSpotlitCount] = useState(0);
   const spotlit = spotlitCount > 0;
-  /** Preferred side for an anchored popover: `'below'` in an LR diagram, where
-   *  the graph grows rightwards. Published by the tagging effect. */
+  /** Preferred side for an anchored popover, from the host's `preferBelow`.
+   *  Published by the tagging effect. */
   const [anchorSide, setAnchorSide] = useState<'below' | undefined>(undefined);
+  /* A ref, so a host passing an inline function does not re-run the tagging
+     effect (and reconnect its observer) on every render. */
+  const preferBelowRef = useRef(preferBelow);
+  useLayoutEffect(() => { preferBelowRef.current = preferBelow; });
   /**
    * The registered mount point enclosing the anchor, or null for body-level.
    * Resolved by the tagging effect rather than a memo: the anchor element
@@ -247,13 +259,10 @@ export default function AnchoredPopover({
       setAnchored(!!el);
       /*
        * The preferred side is published from here rather than computed in a
-       * memo, because it asks "is this element inside an LR canvas" -- a
-       * question about the ELEMENT, which may not exist yet. It is only a
-       * PREFERENCE; `anchor.css`'s fallbacks are where placement is
-       * guaranteed.
+       * memo, because the host's hint is a question about the ELEMENT, which
+       * may not exist yet.
        */
-      setAnchorSide(el?.closest('[data-graph-direction]')
-        ?.getAttribute('data-graph-direction') === 'RIGHT' ? 'below' : undefined);
+      setAnchorSide(el && preferBelowRef.current?.(el) ? 'below' : undefined);
       /* WHERE THE POPOVER MOUNTS, resolved from the same element at the same
          moment. Null means body-level. */
       setMount(mountFor(el));

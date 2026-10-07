@@ -32,6 +32,18 @@ export const HELP_MODE_ENABLED = false;
  */
 export const HELP_TARGET_ATTR = 'data-help-id';
 
+/**
+ * dmvd's preferred-side hint for the popovers: below a box in an LR diagram
+ * (`data-graph-direction="RIGHT"` on the canvas), where the graph grows
+ * rightwards and "beside" is where the next box will be laid out.
+ * `closest()` because the question is whether the element is INSIDE that
+ * canvas, which stays right for a box scrolled out of view.
+ */
+export function preferBelow(anchorEl: Element): boolean {
+  return anchorEl.closest('[data-graph-direction]')
+    ?.getAttribute('data-graph-direction') === 'RIGHT';
+}
+
 export interface HelpApi {
   helpMode: boolean;
   toggleHelpMode: () => void;

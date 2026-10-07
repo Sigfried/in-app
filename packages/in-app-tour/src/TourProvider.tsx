@@ -75,7 +75,7 @@ function resolveText(
 }
 
 export function TourProvider({
-  markdown, targetAttr, onPushChange, onPopChange, onJumpChanges, onTourStart, onTourEnd,
+  markdown, targetAttr, preferBelow, onPushChange, onPopChange, onJumpChanges, onTourStart, onTourEnd,
   centerOn, authoringAids = false, skipSections,
   addressesStorageKey = 'in-app-tour.showAddresses', children,
 }: {
@@ -87,6 +87,8 @@ export function TourProvider({
    * on to the tour's `<AnchoredPopover>`.
    */
   targetAttr: string;
+  /** The host's preferred-side hint, passed on to the popover (`<AnchoredPopover preferBelow>`). */
+  preferBelow?: (anchorEl: Element) => boolean;
   /**
    * `## ` sections whose `###` headings are prose, not steps. Default
    * `['Format']`. Pass a STABLE array: the content reparses when it changes.
@@ -484,10 +486,11 @@ export function TourProvider({
     authoringAids, showAddresses: addressesOn, toggleAddresses,
     content,
     targetAttr,
+    ...(preferBelow ? { preferBelow } : {}),
     ...(centerOn ? { centerOn } : {}),
   }), [tourIndex, startTour, endTour, nextStep, prevStep, goToStep, positions,
        stepCount, tours, tourName, authoringAids, addressesOn,
-       toggleAddresses, content, targetAttr, centerOn]);
+       toggleAddresses, content, targetAttr, preferBelow, centerOn]);
 
   return <TourContext.Provider value={api}>{children}</TourContext.Provider>;
 }

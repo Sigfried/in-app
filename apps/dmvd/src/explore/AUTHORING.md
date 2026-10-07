@@ -184,8 +184,9 @@ box on the diagram and the layout is LR, **beside** it (on whichever side has
 more room) otherwise. That rule is about the diagram's growth axis — in LR the
 graph grows rightwards, so a popover on the right is standing where the next
 box will be laid out.
-dmvd marks its canvas `data-graph-direction`, which is what the anchor
-package's "prefer below" keys on.
+dmvd marks its canvas `data-graph-direction`, and its `preferBelow`
+([helpContext.ts](../help/helpContext.ts)) reads that for the anchor
+package.
 
 Measured on a box anchored at the canvas's left, `span-right bottom` with
 `OffsetX: anchor.width * .5` lands halfway between where `bottom` and

@@ -148,7 +148,7 @@ unattended; Siggie reviewed the result in the app and at a high level on
 - **`<AnchoredPopover>`**, all props, no context. It owns anchor tagging with
   its `MutationObserver`, scroll-into-view, spotlight rings, the
   `data-help-scrim` attribute, mounting in a registered mount point
-  (`mountPoints.ts`), the wait-for-anchor delay, placement style, and
+  (`mountPoints.ts`), the wait-for-anchor delay, placement style (with the host's `preferBelow` hint), and
   rendering the body blocks with all but the last dimmed (`.help-beat-past`).
   The popover is not draggable.
 - **`Once:` handling** (`once.tsx`): any popover body can carry a once-alert,
@@ -167,8 +167,8 @@ unattended; Siggie reviewed the result in the app and at a high level on
   parsers, and its own fields. It cuts each entry's lines at the first
   `Beats:` header before any reader sees them, so nothing in markdown or
   anchor knows beats exist.
-- `<TourProvider>`: tour state, the host callbacks (§5), `targetAttr`
-  (passed on to the popover), Escape/arrows during a tour, the authoring-aid
+- `<TourProvider>`: tour state, the host callbacks (§5), `targetAttr` and
+  `preferBelow` (passed on to the popover), Escape/arrows during a tour, the authoring-aid
   toggle (`addressesStorageKey` lets a host keep an
   old storage key), and parse-then-fill of the content.
 - `<TourLayer>`: renders `<AnchoredPopover>` for the current position with
@@ -264,8 +264,8 @@ In this order, one commit each:
    because with a selector the observer would have to watch every attribute
    on the page. `data-help-id` stops being a package name; dmvd keeps its
    markup.
-4. **The app supplies the preferred-side hint** that the anchor package now
-   reads from dmvd's `data-graph-direction`.
+4. *Done.* **The app supplies the preferred-side hint** (`preferBelow`) that the anchor package used to
+   read from dmvd's `data-graph-direction`.
 5. **Rename what is left to the `ia-` prefix** ("in-app"): classes, CSS
    variables, `data-help-anchor`/`-spotlight`/`-scope`/`-scrim`/`-popover`,
    the markdown package's internal `data-help-target`. One shared prefix

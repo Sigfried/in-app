@@ -21,7 +21,7 @@ import './tour.css';
 export default function TourLayer() {
   const {
     tourIndex, position, positions, stepCount, nextStep, prevStep, endTour,
-    centerOn, targetAttr, showAddresses, tourName, tourMeta,
+    centerOn, targetAttr, preferBelow, showAddresses, tourName, tourMeta,
   } = useTour();
 
   /*
@@ -113,6 +113,7 @@ export default function TourLayer() {
         minWidth={navMinWidth()}
         centerOn={centerOn}
         targetAttr={targetAttr}
+        preferBelow={preferBelow}
         /* A position that pushes a `Change:` waits for the element the change
            creates, rather than appearing centred and then jumping to it
            (Siggie, 2026-08-28). */

@@ -387,3 +387,17 @@ browsers.
   name, not an attribute. Left for Siggie to decide with the step-5 renames.
 - §3.2's heading carried its status, so its anchor changed with the status;
   the heading is now just "3.2 Second pass" and the status is in the body.
+
+### Step 4, `side-hint`
+
+- Shape: `preferBelow?: (anchorEl: Element) => boolean`, not a side value.
+  It has to be a function of the element because the answer depends on
+  where the anchor is (inside an LR canvas or not) and is re-asked whenever
+  the anchor resolves; and `'below'` is the only preference `popoverPosition`
+  has. Kept in a ref (updated in a layout effect) so an inline host function
+  does not reconnect the tagging observer every render.
+- dmvd's `preferBelow` lives in `helpContext.ts` beside `HELP_TARGET_ATTR`.
+- `helpAnchorScoping`'s structural test (the 2026-09-09 "side computed once
+  per step" bug) now matches the new call. Behaviour checked with
+  `make e2e-probe` against Siggie's dmvd dev server: 6/6 placement specs
+  pass — that is the whole e2e suite (`e2e/placement.spec.ts`).
