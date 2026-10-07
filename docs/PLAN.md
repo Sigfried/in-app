@@ -1,8 +1,7 @@
 # Help/Tour packages — plan
 
-**How to read this.** Boxes marked **CHECK** are facts still to verify.
-Decisions are in §1, and §3.1 is Claude's design for the split, not yet
-reviewed. Everything else is a fact about the current code.
+**How to read this.** Decisions are in §1 and §3.2. §3.1 describes the
+packages as they are now.
 
 ---
 
@@ -34,6 +33,10 @@ Decided (Siggie, 2026-09-28):
 Decided (Siggie, 2026-09-30):
 
 - **The markdown package owns the content-file structure** (§2).
+
+Decided (Siggie, 2026-10-07): help and tour are never open together, and the
+packages leave entry points and that exclusion to the app; the next pass on
+the split is §3.2.
 
 ---
 
@@ -85,7 +88,7 @@ that is both explained and toured is written once.
 
 The in-app code was written on the premise that help and tour are **one
 registry with two navigation modes**. Splitting them reversed that, so most
-large files were cut apart. All four stages of §3.1 are done (2026-09-30);
+large files were cut apart. The split is done (2026-09-30; §3.1);
 the first column names the files as they were in `apps/dmvd/src/help/`.
 
 | was | lines | went to |
@@ -95,9 +98,9 @@ the first column names the files as they were in `apps/dmvd/src/help/`.
 | `HelpProvider.tsx` | 694 | anchor resolution → anchor (`resolveAnchor`, a plain function); tour state + the host callbacks (`onPushChange`, `onPopChange`, `onJumpChanges`, `onTourStart`, `onTourEnd`) → tour ([`TourProvider.tsx`](../packages/in-app-tour/src/TourProvider.tsx)); help mode stays in dmvd ([`HelpProvider.tsx`](../apps/dmvd/src/help/HelpProvider.tsx)) |
 | `helpContext.ts` | 182 | one context per package: `ProseProvider`/`useProse`, `TourContext`/`useTour`, and dmvd's help-mode [`helpContext.ts`](../apps/dmvd/src/help/helpContext.ts) |
 | `help.css` | 1061 | [`prose.css`](../packages/in-app-markdown/src/prose.css), [`anchor.css`](../packages/in-app-anchor/src/anchor.css), [`tour.css`](../packages/in-app-tour/src/tour.css); dmvd keeps hint dots ([`help.css`](../apps/dmvd/src/help/help.css)) and `.help-inline-relation` ([`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css)) |
-| `FORMAT.md` | 1339 | one spec per package, generic, with neutral examples: [markdown](../packages/in-app-markdown/FORMAT.md), [anchor](../packages/in-app-anchor/FORMAT.md), [tour](../packages/in-app-tour/FORMAT.md). dmvd's resolver kinds, widgets, colours, anchor kinds and URL params went to its authoring reference, [`AUTHORING.md`](../apps/dmvd/src/explore/AUTHORING.md), beside its content file. What a vs-hub one contains: decide when its first tour is written. |
+| `FORMAT.md` | 1339 | one spec per package, generic, with neutral examples: [markdown](../packages/in-app-markdown/FORMAT.md), [anchor](../packages/in-app-anchor/FORMAT.md), [tour](../packages/in-app-tour/FORMAT.md). dmvd's resolver kinds, widgets, colours, anchor kinds and URL params went to its authoring reference, [`AUTHORING.md`](../apps/dmvd/src/explore/AUTHORING.md), beside its content file (not in `src/help/`, which becomes the help package). What a vs-hub one contains: decide when its first tour is written. |
 | `HelpMarkdown.tsx`, `markdownParts.tsx`, `styleDirectives.ts`, `linkTarget.ts` | ~410 | markdown, whole; `HelpMarkdown` is now [`<Prose>`](../packages/in-app-markdown/src/Prose.tsx) |
-| `mountPoints.ts`, `useDragged.ts` | ~200 | anchor, whole ([`mountPoints.ts`](../packages/in-app-anchor/src/mountPoints.ts), [`useDragged.ts`](../packages/in-app-anchor/src/useDragged.ts)); `useDragged` is **exported** (dmvd's legend frame uses it) |
+| `mountPoints.ts`, `useDragged.ts` | ~200 | anchor, whole ([`mountPoints.ts`](../packages/in-app-anchor/src/mountPoints.ts), [`useDragged.ts`](../packages/in-app-anchor/src/useDragged.ts)) |
 | `TourMap.tsx` | 291 | tour, whole ([`TourMap.tsx`](../packages/in-app-tour/src/TourMap.tsx)) |
 
 What made this tractable: nothing under `src/help/` imported from dmvd, and
@@ -110,210 +113,177 @@ happens there with dmvd's app and tests to check against:
 1. Create the monorepo; absorb dmvd and vs-hub (§4). *Done 2026-09-29.*
 2. Carve `apps/dmvd/src/help/` into `packages/in-app-{markdown,anchor,tour}`;
    dmvd imports them by package name. dmvd's tests and build stay green at each
-   step. Stages and design: §3.1. *Done 2026-09-30.*
-3. vs-hub adopts `in-app-tour`, and its first tour gets written.
-4. `in-app-help` later (§6).
+   step. *Done 2026-09-30*; how it is built: §3.1.
+3. The second pass, §3.2.
+4. vs-hub adopts `in-app-tour`, and its first tour gets written.
+5. `in-app-help` later (§6).
 
-### 3.1 Design of the split
+### 3.1 How the split is built
 
-Worked out by Claude on 2026-09-30, while Siggie had said to run unattended,
-after reading all of `src/help/`, its dmvd call sites and its tests, and
-**implemented the same day, also unattended** (all four stages). **Siggie has not
-reviewed the design or the code**, apart from the content-file decision it
-builds on (§2). Each stage is its own commit, so any of it can be revisited
-without unpicking the rest. Where the build differs from the design below,
-see "As built" at the end of this section.
+Designed and built by Claude on 2026-09-30 while Siggie had said to run
+unattended; Siggie reviewed the result in the app and at a high level on
+2026-10-07, which produced §3.2. Each of the four stages is its own commit
+(`b7ef3d9`, `585484d`, `b17107e`, `227224c`).
 
-#### What goes where
+#### What is where
 
 **markdown** (`packages/in-app-markdown`)
 
-- Whole files: `styleDirectives.ts`, `linkTarget.ts`, `markdownParts.tsx`
-  (the component table, `widgetImg`, `urlTransform`, `remarkPluginsFor`).
-- From `parseHelpContent.ts`: `TextResolver`, `fillPlaceholders`,
-  `placeholdersIn`.
-- `WidgetRenderer` (now in `helpContext.ts`) and `ColorMap`.
-- `<HelpMarkdown>` becomes **`<Prose>`**. The package is no longer "help", and
-  `Markdown` would clash with react-markdown's default import in callers.
-- **The generic content-document parser** (§2): `parseDocument(markdown, { skipSections })` returns
-  sections with their body lines, and entries with `id`, file `order` and raw
-  `lines`. The field readers move with it: `fieldOf` (bold-optional,
-  case-insensitive, `~~parked~~`), `readField`, `readBlockField`,
-  `readBulletList`, `isMarginField`, and an `unknownFields` check. dmvd's
-  `TODO` section name becomes a host option rather than a constant.
+- `<Prose>` (was `<HelpMarkdown>`; not `Markdown`, which would clash with
+  react-markdown's default import in callers), the component table,
+  `styleDirectives.ts`, `linkTarget.ts`, `TextResolver`, `fillPlaceholders`,
+  `placeholdersIn`, `WidgetRenderer`, `ColorMap`.
+- **The generic content-document parser** (§2): `parseDocument(markdown, {
+  skipSections })` returns sections with their body lines, and entries with
+  `id`, file `order` and raw `lines`, plus the field readers (`fieldOf`,
+  `readField`, `readBlockField`, `readBulletList`, `isMarginField`,
+  `unknownFields`).
 
 **anchor** (`packages/in-app-anchor`)
 
-- Whole files: `mountPoints.ts`, `useDragged.ts` (still exported; dmvd's
-  legend frame uses it).
-- From `parseHelpContent.ts`: the anchor type (renamed `Anchor`),
-  `parseAnchor`, `parseSpotlight`, and the placement types and parsers
-  (`Highlight`, `PopoverSide`, `Offset`, `parseWidth`, `parseHighlight`,
-  `parsePosition`, `parseOffset`).
-- `resolveAnchor` becomes a plain function. It is a `querySelectorAll` on
-  `data-help-id`, and never needed to be on a context.
-- From `HelpLayer.tsx`: an **`<AnchoredPopover>`** component, driven by props.
-  It owns anchor tagging with its `MutationObserver`, the scroll-into-view,
-  spotlight tagging and rings, the `data-help-scrim` attribute, mounting in a
-  registered mount point, the wait-for-anchor delay, and the
-  placement style (`popoverPosition`, `offsetStyle`, `autoWidth`). It takes
-  `centerOn` as a prop and measures the region itself.
-- **`Once:` handling** (`stripAlerts`, the dismiss-once storage, the checkbox
-  alert) goes here. Any popover body can carry a once-alert, and the width
-  has to be computed from the text after stripping.
+- `Anchor`, `parseAnchor`, `parseSpotlight`, the placement types and parsers,
+  and `resolveAnchor`, a plain function: a `querySelectorAll` on the
+  host-written `data-help-id`.
+- **`<AnchoredPopover>`**, all props, no context. It owns anchor tagging with
+  its `MutationObserver`, scroll-into-view, spotlight rings, the
+  `data-help-scrim` attribute, mounting in a registered mount point
+  (`mountPoints.ts`), the wait-for-anchor delay, placement style, and
+  rendering the body blocks with all but the last dimmed (`.help-beat-past`).
+  The popover is not draggable.
+- **`Once:` handling** (`once.tsx`): any popover body can carry a once-alert,
+  and the width is computed from the text after stripping. dmvd's content no
+  longer uses it.
+- `useDragged`, exported for a host's `position: fixed` overlays (dmvd's
+  legend frame).
 
 **tour** (`packages/in-app-tour`)
 
-- The entry, beat, meta and position types; `DEFAULT_TOUR`, `tourNames`,
-  `tourSlug`, `tourBySlug`, `tourSteps`, `tourPositions`, `positionOfStep`,
-  `stepAddressOf`; `extractBeats`.
-- `parseTourContent(markdown, options)` composes the other packages:
+- The entry, beat, meta and position types and their helpers (`tourNames`,
+  `tourBySlug`, `tourSteps`, `tourPositions`, `positionOfStep`,
+  `stepAddressOf`, …).
+- `parseTourContent(markdown, { skipSections })` composes the other packages:
   `parseDocument`, then per entry the markdown field readers, anchor's
-  parsers, and its own tour fields.
-- **The `Beats:` cut.** Before any reader sees an entry's lines, tour splits
-  them at the first `Beats:` header, parked or not, into the entry's own
-  field lines and the beats block. Today `extractField` stops at `beats` by
-  name. Cutting first means no reader in markdown or anchor has to know that
-  beats exist, and the output is identical: beat fields are indented, and a
-  block field already ends at the next margin field.
-- `<TourProvider>`: the tour state (running tour, position index, the
-  overview), the host callbacks, the `?`/Escape/arrow keys during a tour, the
-  authoring-aid toggle, and parse-then-fill of the content.
-- `<TourLayer>`: renders `<AnchoredPopover>` for the current position, plus the
-  tour chrome (tour label, action band, counter, reveal dots, nav buttons,
-  address tag) and `navMinWidth`.
-- `TourMap.tsx`, whole.
-- A small `<EntryExtras>` component for the `Interactions:`, `Shortcut:` and
-  `Context:` fields, exported so dmvd's help popover can reuse it.
+  parsers, and its own fields. It cuts each entry's lines at the first
+  `Beats:` header before any reader sees them, so nothing in markdown or
+  anchor knows beats exist.
+- `<TourProvider>`: tour state, the host callbacks (§5), the `?` key (opens or
+  closes the tours Overview, ends a running tour) and Escape/arrows during a
+  tour, the authoring-aid toggle (`addressesStorageKey` lets a host keep an
+  old storage key), and parse-then-fill of the content.
+- `<TourLayer>`: renders `<AnchoredPopover>` for the current position with
+  the tour chrome. `TourMap`, the Overview. `<EntryExtras>` and
+  `<AddressTag>`, exported because dmvd's help popover reuses them.
 
-**Staying in dmvd's `src/help/` until the help package (§6)**
+**dmvd's `src/help/`, until the help package (§6)**
 
-- Help mode, hint dots, and the **single-entry popover the Help menu opens**
-  (`showEntry`). That popover is live code: with help mode off, the menu is
-  the only way into a help-only entry. It is context help, so it belongs to
-  the future help package, not to tour.
+- Help mode, hint dots, and the single-entry popover the Help menu opens
+  (`showEntry`). With help mode off, the menu is the only way into a
+  help-only entry.
 - It reads the parsed `content` from the tour context rather than parsing the
-  file a second time. That dependency is temporary and dmvd-internal.
-- **One behaviour change:** picking a help entry while a tour runs ends the
-  tour. Today the two share one `activeId`, which gives a popover with one
-  entry's title over another position's body. After the split they would be
-  two popovers.
+  file a second time. Siggie, 2026-10-07: acceptable while it lasts, as long
+  as the help package, once written, does not depend on the tour.
 
 #### Contexts
 
-- **`<ProseProvider textResolvers widgets colors>`**, from markdown, holds the
-  enrichments. It also owns the registered-resolvers state and exposes
-  `setTextResolvers`, which dmvd needs because its resolvers exist only once
-  the model has loaded. **`useProse()` returns empty options** outside a
-  provider rather than throwing: without enrichments, markdown still renders.
-- **`<TourProvider>` sits inside `<ProseProvider>`** and reads the effective
-  resolvers from it to fill the content. So `textResolvers`, `widgets` and
-  `colors` leave the tour provider's props.
-- anchor has no context: `<AnchoredPopover>` is all props.
-- dmvd's tree becomes `ProseProvider > TourProvider > HelpProvider (dmvd) >
-  app, TourLayer, HelpLayer (dmvd)`.
+- **`<ProseProvider textResolvers widgets colors>`** holds the enrichments and
+  exposes `setTextResolvers`, which dmvd needs because its resolvers exist
+  only once the model has loaded. **`useProse()` returns empty options**
+  outside a provider rather than throwing: without enrichments, markdown still
+  renders.
+- **`<TourProvider>` sits inside `<ProseProvider>`** and reads the resolvers
+  from it to fill the content.
+- dmvd's tree is `ProseProvider > TourProvider > HelpProvider (dmvd) > app,
+  TourLayer, HelpLayer (dmvd)`.
 
 #### CSS
 
-dmvd's old `help.css` split into one stylesheet per package, each imported by
-that package's components:
+One stylesheet per package, imported by that package's components:
 
 | file | rules |
 |---|---|
-| markdown | `.help-prose` output styles (headings, paragraphs, lists, code, links), the alert (`.help-popover-alert*`), `.help-inline-widget`, `.help-styled` |
+| markdown | `.help-prose` output styles, the alert (`.help-popover-alert*`), `.help-inline-widget`, `.help-styled` |
 | anchor | the `anchor-name` rules, spotlight rings and scrim, the popover shell and its `@position-try` fallbacks, the title, body scroll, popover links, the `Once:` checkbox, `.help-beat-past` |
 | tour | the inline beat title and tour label, action band, nav row, reveal dots, address tag, the map, `.help-popover-interactions`/`-shortcut`/`-context` |
 | dmvd `src/help/` | hint dots, `body.help-mode` |
 | dmvd `explore/` | `.help-inline-relation`, which styles a dmvd resolver's output |
 
-- The popover body gets the `help-prose` class, so the doubled
-  `.help-popover-body …, .help-prose …` selectors collapse to one.
-- **Order matters** where rules of equal specificity override each other,
-  for example `.help-popover-title-inline` over `.help-popover-title`, and
-  `.help-popover-alert p` over `.help-prose p`. Import order gives markdown,
-  then anchor, then tour, because each package's entry imports its
-  dependencies first. dmvd's `helpTheme.css` must still load last.
-- The parked dark-mode block splits along the same lines.
-- Class names keep their `help-` prefix for now (see Deferred).
+**Order matters** where rules of equal specificity override each other (e.g.
+`.help-popover-alert p` over `.help-prose p`). Each package's entry imports
+its dependencies first, so the order is markdown, anchor, tour; dmvd's
+`helpTheme.css` must load last.
 
 #### Workspace mechanics
 
-- Each package's `package.json` `exports` points at its **TypeScript source**
-  while in the workspace. Vite and vitest compile linked workspace packages
-  from source, and dmvd's `tsc -b` typechecks them through the imports.
-  `publishConfig` swaps in a built `dist` (JS plus `.d.ts`) at publish time,
-  which is what the vs-hub CHECK in §5 needs once it consumes a published
-  version.
+- Each package's `exports` points at its **TypeScript source**. Vite and
+  vitest compile linked workspace packages from source, and dmvd's `tsc -b`
+  typechecks them through the imports. A built `dist` is for publishing
+  (deferred).
 - `react`/`react-dom` are `peerDependencies`, and also `devDependencies` so a
-  package typechecks on its own. The lockfile has one React, 19.3.0, so pnpm
-  gives every importer the same copy.
-- Each package gets a `typecheck` script with its own `tsconfig.json`, at
-  least as strict as dmvd's (`noUnusedLocals`, `verbatimModuleSyntax`,
-  `erasableSyntaxOnly`), since dmvd's typecheck compiles the package source
-  under dmvd's options anyway.
-- **One `pnpm install`** after all three package skeletons and dmvd's
-  `workspace:*` dependencies exist, rather than one per stage.
-- **dmvd's tests stay in dmvd**, with imports updated. They are the evidence
-  that each stage changed nothing. Moving the pure-package tests (style
-  directives, link targets, placeholders, the parser) into the packages is
-  deferred.
+  package typechecks on its own.
+- Each package has a `typecheck` script and a `tsconfig.json` at least as
+  strict as dmvd's.
+- Packages are `"private": true` as a guard against an accidental publish,
+  and export `./package.json`, which dmvd's source-reading tests use to find
+  package files ([`packageSource.ts`](../apps/dmvd/src/test/helpers/packageSource.ts)).
+- **dmvd's tests stay in dmvd.** They are the evidence the split changed
+  nothing.
 
-#### Stages
+### 3.2 Second pass — decided 2026-10-07, not started
 
-Each stage is committed with dmvd's `typecheck`, `build` and `vitest run`
-green, run through nx.
+Siggie's test for whether the split was worth it: **shared + tour, and shared
++ help, should each be shorter than the code was before the split.** Measured
+2026-10-07 (code lines, no comments or blanks): before, 2,199; shared + tour,
+2,118, which passes only narrowly. Shared + help is judged once the help
+package exists.
 
-1. **markdown.** Includes `<ProseProvider>`, dmvd's switch to it, and dmvd's
-   `parseHelpContent` using the package's document parser and the `Beats:`
-   cut.
-2. **anchor.** Includes `<AnchoredPopover>` with dmvd's `HelpLayer` rendering
-   through it.
-3. **tour.** `TourProvider`, `TourLayer` and `TourMap` move; what is left in
-   dmvd's `src/help/` is the help-mode remainder described above.
-4. **FORMAT.md** split into one generic spec per package plus a dmvd authoring
-   reference (the §3 table's row).
+In this order, one commit each:
+
+1. **Help and tour are mutually exclusive, and the calling app enforces it.**
+   A tour cannot start while a help popover is open, and help cannot open
+   while a tour runs: blocked, not handed off. Neither package knows about
+   the other or about entry points; an app that wants both decides how to
+   keep them apart. dmvd's hand-off code goes (`HelpProvider`'s `endTour()`
+   calls and its "tour started, close help" effect, `HelpLayer`'s `!inTour`
+   guard).
+2. **Entry points belong to the app.** The `?` key moves out of
+   `TourProvider` to the app, and the app opens `TourMap` itself.
+   Escape/arrows during a tour stay in the package: they navigate within a
+   tour, they are not entry points. (`isInputFocused` goes with `?`.)
+3. **The app names the target attribute** (`targetAttr="data-help-id"` or
+   similar): the package builds the selector from it and watches it in its
+   `MutationObserver`. An attribute name rather than an arbitrary selector,
+   because with a selector the observer would have to watch every attribute
+   on the page. `data-help-id` stops being a package name; dmvd keeps its
+   markup.
+4. **The app supplies the preferred-side hint** that the anchor package now
+   reads from dmvd's `data-graph-direction`.
+5. **Rename what is left to the `ia-` prefix** ("in-app"): classes, CSS
+   variables, `data-help-anchor`/`-spotlight`/`-scope`/`-scrim`/`-popover`,
+   the markdown package's internal `data-help-target`. One shared prefix
+   because package classes must coexist with a host's CSS (bare `.prose`
+   collides with Tailwind typography). dmvd's own help names stay `help`:
+   `data-help-hint`, `.help-hint`, `body.help-mode`, `data-help-menu`.
+   The e2e suite selects by these names; Siggie reruns it afterwards.
+
+**Not doing now:**
+
+- **Handing popover rendering to the app** (tour exports its chrome and state;
+  the app puts them in whatever popover it likes, making the anchor package
+  optional). No host needs a different placement. It is a breaking API
+  change, so revisit **before the first npm publish** or when a host needs it.
+- **A dev-time check that makes an app unable to show both** (a registry in
+  the anchor package, throwing in dev). Siggie: with app-rendered popovers
+  this is close to unnecessary — an app would have to point both at the same
+  element.
 
 #### Deferred
 
-- Renaming `help-*` classes and `data-help-*` attributes to package-neutral
-  names. Wanted before publishing; it touches dmvd's theme, its e2e specs and
-  its tests.
 - A real build (`dist`, `.d.ts`, the CSS copied) and publishing.
-- Moving tests into the packages.
+- Moving the pure-package tests (style directives, link targets,
+  placeholders, the parser) into the packages.
 - Linting the packages: they have no ESLint config yet (dmvd's lints only
   `apps/dmvd`).
-
-#### As built
-
-Differences from the design above, each with its reason:
-
-- **`?` belongs to the tour**, not help. `TourProvider` handles it (open or
-  close the tours overview; end a running tour), with `isInputFocused`
-  inlined there, because what `?` does today is tour behaviour. §6 step 2
-  decides whether help mode takes it back.
-- **`.help-beat-past` is anchor's**, not tour's: `<AnchoredPopover>` renders
-  the body blocks and dims all but the last. The tour only decides whether
-  there are several.
-- **The popover body got `help-prose` in stage 1**, not stage 2: moving the
-  markdown CSS without it would have left popover-only selectors in the
-  markdown package.
-- **The popover body renders through `<Prose>`**, which also re-applies
-  `{{target:…}}` in a host with no resolvers (the old fill pass skipped
-  content entirely without resolvers).
-- **`TourProvider` takes `skipSections`** (default `['Format']`; dmvd passes
-  `['Format', 'TODO']` from its `parseHelpContent.ts` wrapper) and
-  **`addressesStorageKey`** (dmvd passes its old key, so a saved toggle
-  survives).
-- **`HelpApi` lost `resolveAnchor` and `centerRect`**; `TourApi` carries
-  `centerOn` and each popover measures the region itself.
-- **dmvd's authoring reference is `src/explore/AUTHORING.md`**, beside
-  `help-content.md`, not in `src/help/` (which is on its way to becoming the
-  help package). It keeps dmvd's tables and testing notes, largely verbatim
-  from the old FORMAT.md, and links to the three package specs for the rest.
-- **Packages are `"private": true`** as a guard against an accidental
-  publish, and export `./package.json`, which dmvd's source-reading tests use
-  to find package files by name ([`packageSource.ts`](../apps/dmvd/src/test/helpers/packageSource.ts)).
-
+- Package `license` field: GPL-3.0-only or -or-later (Siggie to decide).
 
 ---
 
@@ -332,11 +302,11 @@ the package something about dmvd.
 
 | seam | package | contract |
 |---|---|---|
-| **anchor kinds** | anchor | Content says `Anchor: kind:arg` (e.g. `entity-row:Specimen`). The package matches that string against a `data-help-id` the host wrote on the element, and never interprets it. The host decides what each kind means by choosing which elements to tag. So a checkbox inside a row gets its **own** tag rather than being found as "the input inside the row" — the latter would put knowledge of rows into the package. |
+| **anchor kinds** | anchor | Content says `Anchor: kind:arg` (e.g. `entity-row:Specimen`). The package matches that string against a `data-help-id` the host wrote on the element (the host will name that attribute, §3.2), and never interprets it. The host decides what each kind means by choosing which elements to tag. So a checkbox inside a row gets its **own** tag rather than being found as "the input inside the row" — the latter would put knowledge of rows into the package. |
 | **text resolvers, widgets, colors** | markdown | `{{kind:arg}}`, `widget:name:arg` and color names are all looked up in tables the host passes in. |
 | **`onPushChange` / `onPopChange` / `onJumpChanges` / `onTourStart` / `onTourEnd`** | tour | The tour hands the host each position's `Change:` query to push, asks it to pop one when going back, hands it a whole run for a jump, and says when a tour starts and ends. It counts frames and never interprets a query, so it never learns what a selection is. dmvd composes them against the URL. |
 | **`centerOn`** | anchor | Where a popover with no anchor is centred. dmvd passes nothing (viewport-centred). |
-| **`--help-font-size`** | anchor | Everything is sized in `em` off this one CSS custom property; a host overrides it. dmvd's override is [`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css). |
+| **`--help-font-size`** (`--ia-font-size` after §3.2) | anchor | Everything is sized in `em` off this one CSS custom property; a host overrides it. dmvd's override is [`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css). |
 
 > **vs-hub, checked 2026-09-30** (Claude, not yet reviewed): it already uses
 > React 19 and react-markdown 10, which matches. It is plain JSX, so once split
@@ -396,7 +366,7 @@ package is built, in this order:
 
 `isInputFocused` (4 lines, now in
 [`TourProvider.tsx`](../packages/in-app-tour/src/TourProvider.tsx)) exists only
-for the `?` shortcut, and moves with whichever package owns `?`.
+for the `?` shortcut, and moves to the app with `?` (§3.2).
 
 ---
 

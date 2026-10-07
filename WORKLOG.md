@@ -277,3 +277,51 @@ rule was skipped because Siggie was away and had said to proceed).
 - If dragging comes back: the popover needs `data-pan-ignore` (host attr --
   the package would need a neutral one), and coordinates converted into the
   mount point's space (divide by the wrapper's scale, subtract its origin).
+
+## 2026-10-07 — review of the split; decisions for a second pass
+
+Siggie asked at a high level whether the split made the code more complex.
+Their criterion: **shared + tour and shared + help should each be shorter
+than the code before the split** (total growing a little is expected).
+Measured with a throwaway comment-stripping counter over `dc2df54` (the
+commit before stage 1) vs. the working tree: before 2,199 code lines;
+shared (markdown + anchor) 974, tour 1,144, dmvd help remainder 243. Shared +
+tour 2,118 passes narrowly; shared + help isn't meaningful while help leans
+on the tour's parser and components.
+
+What I reported as costs of the split, and what Siggie did with each:
+- Help depends on tour (nested provider, `parseTourContent`, `EntryExtras`,
+  `AddressTag`). Siggie: fine for now; the help package must not.
+- Two popovers share one active-anchor tag, so a same-commit hand-off can
+  strip the new tag (the 4bb62e2 bug). I first said exclusivity wouldn't fix
+  it -- true for the existing hand-off model. Siggie's answer: make them
+  exclusive by BLOCKING (can't start one while the other is open), enforced
+  by the calling app; packages know nothing about each other or about entry
+  points. With no hand-off there is no same-commit swap.
+- I proposed a dev-time registry in the anchor package that throws if two
+  popover owners mount without the app acknowledging (Siggie wanted misuse to
+  be impossible to ship). Siggie's later view: if the app renders the
+  popovers itself, the app would have to be dumb to point both at one
+  element; not now.
+- Handing popover rendering to the app (tour exports chrome + state; anchor
+  package optional): I estimated the cost of NOT doing it as low (no host
+  needs other placement; both apps are Siggie's; nothing published).
+  Deferred to before the first npm publish.
+- dmvd's names in the packages: Siggie asked whether the app could pass the
+  target selector. Recommended an attribute NAME instead -- the
+  MutationObserver's `attributeFilter` needs it, and a free selector would
+  force watching all attributes on a busy canvas. Rest renamed to `ia-`
+  (Siggie chose it over per-package prefixes; reason for any prefix:
+  Tailwind typography owns `.prose`/`.prose-*`).
+- Siggie also said help in dmvd only survives so they can check help-only
+  entries for content the tours lack; then help gets turned off. That removes
+  most of the coupling from dmvd regardless of the packages.
+
+Siggie's notes in TASKS: `tour-help-exclusive` verified by eye; e2e run, all
+pass; `Once:` low priority; "make the calling app specify" for the `?` key
+and the `data-graph-direction` seam.
+
+The session was long by then; Siggie stopped implementation and asked for
+decisions logged and a cleanup pass. PLAN §3.1 was rewritten from "design +
+As built" into current state; the decisions became PLAN §3.2; TASKS "Start
+here" is §3.2's five steps.
