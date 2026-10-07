@@ -97,10 +97,20 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
 - **No work in the original clones while absorbed.** A commit in
   `~/github-repos/dynamic-model-var-docs` or `personal/vs-hub` would diverge
   from `apps/*`. The dmvd dev server moves too: run it from `apps/dmvd`.
+- **Driving vs-hub in a real browser**: there is no Playwright setup in
+  vs-hub, but dmvd's probe config can drive any URL. A throwaway spec in
+  `apps/dmvd/e2e/` that imports `./probe.fixture` and calls
+  `page.goto('http://localhost:3000/vs-hub/…')`, run with
+  `CDP_PORT=9222 USE_PROBE_BROWSER=1 npx playwright test -c playwright.probe.config.ts <name>`
+  from `apps/dmvd`, needs Siggie's `make probe-browser` and vs-hub dev
+  server. Delete the spec afterwards. vs-hub's own tests:
+  `cd apps/vs-hub/frontend && pnpm exec vitest run`.
 - **Playwright can't run in the sandbox.** Chromium aborts on crashpad and
-  ProcessSingleton permission errors before loading a page, so dmvd's e2e
-  suite (`cd apps/dmvd && pnpm exec playwright test`) is Siggie's to run.
-  Don't retry it with variations.
+  ProcessSingleton permission errors before loading a page, so dmvd's
+  hermetic e2e (`cd apps/dmvd && make e2e`) is Siggie's to run. Don't retry
+  it with variations. CONNECTING to a browser Siggie started does work:
+  with `make probe-browser` up, `cd apps/dmvd && make e2e-probe` runs the
+  same specs against the dev server on 5173.
 - **nx tries `cloud.nx.app`**, which the sandbox refuses; tasks still run
   locally. `NX_NO_CLOUD=true` in front of the command skips the attempt.
 - **dmvd's `tsconfig.test.json` does not typecheck** (`--jsx` unset and older

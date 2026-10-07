@@ -5,14 +5,29 @@ reasoning behind what was done is in [WORKLOG.md](WORKLOG.md).
 
 ## Start here
 
-**vs-hub adopts `in-app-tour`, and its first tour gets written** (PLAN §3
-step 4). Siggie's calls, 2026-10-07: state that is not in vs-hub's URL is
-reached through its tour callbacks, which map `Change:` params onto vs-hub's
-reducers and restore what they overwrote (PLAN §5); the first tour uses
-concept sets from the **N3C Recommended** bundle. Siggie runs vs-hub's dev
-server (`cd apps/vs-hub/frontend && pnpm dev`, http://localhost:3000/vs-hub/).
+**Nothing is queued.** PLAN §3 steps 1–4 are done: the packages exist, the
+second pass is in, and vs-hub has its first tour. What remains in the plan
+is under *Next in the plan*; what needs Siggie is the next section.
 
 ## Siggie's
+
+- **Try vs-hub's tour and edit its text.** Start the dev server
+  (`cd apps/vs-hub/frontend && pnpm dev`), open
+  http://localhost:3000/vs-hub/, click **Tours** at the right of the navbar.
+  The text is Claude's draft:
+  [tour-content.md](apps/vs-hub/frontend/src/tour/tour-content.md). Things
+  to check:
+  - Each step points at the right thing: the picker, the two tables, the
+    Casirivimab card, the column headers, the three concept rows, the
+    Records heading, the two *Show* buttons, the two new columns.
+  - Step 9 hides zero-record rows; **back** shows them again; if you click
+    the Records heading yourself mid-tour, back and exit leave your choice
+    alone.
+  - Leaving the tour at any step puts back the page and selection you
+    started with.
+  - The facts in the text: 43 concepts per set, 18 shared (counted from
+    `cset_members_items` membership), the Limitations quote, DRC described
+    as "a concept and everything under it".
 
 - **Eyeball the second pass (PLAN §3.2) in dmvd.** All five steps are in
   (`ee415b2`..`e4a8562`). Things to check:
@@ -46,6 +61,9 @@ server (`cd apps/vs-hub/frontend && pnpm dev`, http://localhost:3000/vs-hub/).
 - **Deferred** (PLAN §3.2): a real build and publishing; move pure tests into
   the packages; give the packages an ESLint config. Before the first publish,
   reconsider handing popover rendering to the app.
+- **vs-hub, possible next** (none decided): a `?tour=` link that opens a
+  tour on arrival, as dmvd has; more tours (adding concepts, drafting a new
+  version); whether the *Help / About* page's how-to should become tours.
 - **`in-app-help`** later (PLAN §6). It must not depend on the tour package,
   and must pass Siggie's "shared + help is shorter than before" test.
 - **`Once:` is unused by dmvd** (no `Once:` line in

@@ -98,7 +98,7 @@ the first column names the files as they were in `apps/dmvd/src/help/`.
 | `HelpProvider.tsx` | 694 | anchor resolution → anchor (`resolveAnchor`, a plain function); tour state + the host callbacks (`onPushChange`, `onPopChange`, `onJumpChanges`, `onTourStart`, `onTourEnd`) → tour ([`TourProvider.tsx`](../packages/in-app-tour/src/TourProvider.tsx)); help mode stays in dmvd ([`HelpProvider.tsx`](../apps/dmvd/src/help/HelpProvider.tsx)) |
 | `helpContext.ts` | 182 | one context per package: `ProseProvider`/`useProse`, `TourContext`/`useTour`, and dmvd's help-mode [`helpContext.ts`](../apps/dmvd/src/help/helpContext.ts) |
 | `help.css` | 1061 | [`prose.css`](../packages/in-app-markdown/src/prose.css), [`anchor.css`](../packages/in-app-anchor/src/anchor.css), [`tour.css`](../packages/in-app-tour/src/tour.css); dmvd keeps hint dots ([`help.css`](../apps/dmvd/src/help/help.css)) and `.help-inline-relation` ([`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css)) |
-| `FORMAT.md` | 1339 | one spec per package, generic, with neutral examples: [markdown](../packages/in-app-markdown/FORMAT.md), [anchor](../packages/in-app-anchor/FORMAT.md), [tour](../packages/in-app-tour/FORMAT.md). dmvd's resolver kinds, widgets, colours, anchor kinds and URL params went to its authoring reference, [`AUTHORING.md`](../apps/dmvd/src/explore/AUTHORING.md), beside its content file (not in `src/help/`, which becomes the help package). What a vs-hub one contains: decide when its first tour is written. |
+| `FORMAT.md` | 1339 | one spec per package, generic, with neutral examples: [markdown](../packages/in-app-markdown/FORMAT.md), [anchor](../packages/in-app-anchor/FORMAT.md), [tour](../packages/in-app-tour/FORMAT.md). dmvd's resolver kinds, widgets, colours, anchor kinds and URL params went to its authoring reference, [`AUTHORING.md`](../apps/dmvd/src/explore/AUTHORING.md), beside its content file (not in `src/help/`, which becomes the help package). vs-hub's equivalent is the header of its content file, [`tour-content.md`](../apps/vs-hub/frontend/src/tour/tour-content.md), and its `Change:` vocabulary in [`tourState.js`](../apps/vs-hub/frontend/src/tour/tourState.js). |
 | `HelpMarkdown.tsx`, `markdownParts.tsx`, `styleDirectives.ts`, `linkTarget.ts` | ~410 | markdown, whole; `HelpMarkdown` is now [`<Prose>`](../packages/in-app-markdown/src/Prose.tsx) |
 | `mountPoints.ts`, `useDragged.ts` | ~200 | anchor, whole ([`mountPoints.ts`](../packages/in-app-anchor/src/mountPoints.ts), [`useDragged.ts`](../packages/in-app-anchor/src/useDragged.ts)) |
 | `TourMap.tsx` | 291 | tour, whole ([`TourMap.tsx`](../packages/in-app-tour/src/TourMap.tsx)) |
@@ -115,7 +115,8 @@ happens there with dmvd's app and tests to check against:
    dmvd imports them by package name. dmvd's tests and build stay green at each
    step. *Done 2026-09-30*; how it is built: §3.1.
 3. The second pass, §3.2.
-4. vs-hub adopts `in-app-tour`, and its first tour gets written.
+4. vs-hub adopts `in-app-tour`, and its first tour gets written. *Done
+   2026-10-07*; how vs-hub drives it: §5.
 5. `in-app-help` later (§6).
 
 ### 3.1 How the split is built
@@ -313,26 +314,30 @@ the package something about dmvd.
 |---|---|---|
 | **anchor kinds** | anchor | Content says `Anchor: kind:arg` (e.g. `entity-row:Specimen`). The package matches that string against an attribute the host wrote on the element, under a name the host passes (`targetAttr`; dmvd's is `data-help-id`), and never interprets it. The host decides what each kind means by choosing which elements to tag. So a checkbox inside a row gets its **own** tag rather than being found as "the input inside the row" — the latter would put knowledge of rows into the package. |
 | **text resolvers, widgets, colors** | markdown | `{{kind:arg}}`, `widget:name:arg` and color names are all looked up in tables the host passes in. |
-| **`onPushChange` / `onPopChange` / `onJumpChanges` / `onTourStart` / `onTourEnd`** | tour | The tour hands the host each position's `Change:` query to push, asks it to pop one when going back, hands it a whole run for a jump, and says when a tour starts and ends. It counts frames and never interprets a query, so it never learns what a selection is. dmvd composes them against the URL. |
+| **`onPushChange` / `onPopChange` / `onJumpChanges` / `onTourStart` / `onTourEnd`** | tour | The tour hands the host each position's `Change:` query to push, asks it to pop one when going back, hands it a whole run for a jump, and says when a tour starts and ends. It counts frames and never interprets a query, so it never learns what a selection is. dmvd composes them against the URL; vs-hub against a snapshot of URL and sessionStorage state (below). |
+| **`preferBelow`** | anchor | The host's preferred-side hint, asked of each anchor element as it resolves. dmvd says yes inside an LR diagram (`data-graph-direction="RIGHT"`); vs-hub passes nothing. |
 | **`centerOn`** | anchor | Where a popover with no anchor is centred. dmvd passes nothing (viewport-centred). |
 | **`--ia-font-size`** | anchor | Everything is sized in `em` off this one CSS custom property; a host overrides it. dmvd's override is [`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css). |
 
-> **vs-hub, checked 2026-09-30** (Claude, not yet reviewed): it already uses
-> React 19 and react-markdown 10, which matches. It is plain JSX, so once split
-> out it needs the packages as compiled JS plus `.d.ts`; inside the monorepo
-> its Vite compiles the packages' TypeScript source like dmvd's does.
->
-> **Its app state is only partly in the URL**, which decides how much work the
-> push/pop callbacks are there. The page is the react-router path
-> (`/cset-comparison`, `/OMOPConceptSets`, …, in `App.jsx`); the selected
-> concept sets, `codeset_ids`, are a query param (`useSearchParamsState` in
-> `state/StorageProvider.jsx`); but `cids` (added concepts), `graphOptions`
-> and `newCset` are in **sessionStorage** (`state/AppState.jsx`). So a
-> `Change:` query can select concept sets and pick a page, but a step that
-> sets a graph option has no URL vocabulary to be written in until vs-hub
-> gives it one, or its callbacks interpret params that map onto those
-> reducers.
->
+**How vs-hub drives a tour** (built 2026-10-07; Siggie chose to keep
+vs-hub's state where it is rather than move it into the URL). Its page and
+`codeset_ids` are in the URL; `cids`, `graphOptions` and `newCset` are
+sessionStorage reducers. So a `Change:` query is not a URL to navigate to:
+[`tourState.js`](../apps/vs-hub/frontend/src/tour/tourState.js) reads it
+into a snapshot of everything a tour may touch (`page`, `codeset_ids`,
+`cids`, `hide`/`show` of concept groups, `nested`, `expandAll`; `Only:`
+replaces the selection, `Change:` adds to it), and
+[`VsHubTour.jsx`](../apps/vs-hub/frontend/src/tour/VsHubTour.jsx) writes the
+snapshot through the router and the reducers' `reset`/`set_all` actions.
+Back and exit unwind **per field**: a field returns to its value before the
+step only if it still holds what the step set, so a reader's own change
+mid-tour survives. vs-hub's anchors are `data-tour-id`; its entry point is a
+`Tours` button in the navbar that opens the overview.
+
+vs-hub is plain JSX with React 19 and react-markdown 10, matching the
+packages. Inside the monorepo its Vite compiles the packages' TypeScript
+source; once split out it needs them published as compiled JS plus `.d.ts`.
+
 > Possible later (Siggie): convert vs-hub to TypeScript, and move its app from
 > `frontend/` to the repo root — though a backend could come back someday,
 > which is the case for keeping `frontend/`.

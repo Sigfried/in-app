@@ -438,3 +438,39 @@ excluded), calibrated by reproducing 2,199 at `dc2df54`. Before §3.2
 tour 2,115; the earlier recorded 2,118 was a slightly different counter).
 After: 440, 535, 1,136, 240 — shared + tour 2,111. §3.2 moved seams; it
 was not expected to shrink anything much.
+
+## 2026-10-07 (later still) — vs-hub adopts in-app-tour
+
+- **Option (a), as Siggie chose**: state stays where vs-hub keeps it. The
+  bridge is a snapshot (`tourState.js`, pure, tested) plus a writer
+  (`VsHubTour.jsx`). Rejected along the way: navigating to a URL per step
+  (half the state is not in the URL), and snapshot-restore of the WHOLE
+  state on exit (the package's contract is that only what the tour added is
+  unwound). Per-field unwind does that cheaply: a field goes back only if it
+  still holds what the step set. Probed: the reader's own Records-heading
+  toggle survived `back` and exit.
+- Writing order matters: `codeset_ids` goes through the reducer's `set_all`
+  (it keeps a module-level copy that an empty URL param would NOT clear —
+  `getItem(...) ?? state` in `makeProvider`), then `navigate` reads the
+  query string from `window.location` because the dispatch has already
+  rewritten it this tick.
+- **vs-hub bug fixed on the way**: the comparison page's data effect did not
+  depend on `codeset_ids`, so changing the selection while on the page (a
+  tour step, or browser back/forward) showed stale columns.
+- **Package bug fixed on the way** (`745ff02`): a beatless step's
+  `data-step-address` was `id~1`.
+- Tour subject: N3C Recommended pairs with real overlap, found by a DuckDB
+  query over `data/public/*.parquet` (pairwise shared `csm` concepts).
+  Casirivimab/Imdevimab (43 each, 18 shared) and Cilgavimab/Tixagevimab (27
+  each, 10 shared); both are combination antibodies, and the cards'
+  *Limitations* text says why they overlap — that made the story.
+- Entry point: a `Tours` navbar button opening `TourMap scope="all"`. No `?`
+  key and no `?tour=` deep link yet (listed in TASKS as possible next).
+- `data-tour-id` on: the picker's TextField (the Autocomplete root made a
+  ring 170px tall), both cset tables, cards, column headers via a `tourId`
+  on the column def (rendered by `ColumnHeader`), concept-name spans,
+  FlexibleContainer show buttons (`show:<id>`), the nested toggle.
+- Verified by driving the dev server from the probe browser with a throwaway
+  spec in `apps/dmvd/e2e/` (noted in CLAUDE.md): all 15 positions anchor,
+  back/jump/exit states as designed. vs-hub's console errors seen there
+  (styled-components unknown props, React 19 `element.ref`) predate this.

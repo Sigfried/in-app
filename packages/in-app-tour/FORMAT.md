@@ -248,6 +248,7 @@ popover in every build, for tests to navigate by.
 <ProseProvider textResolvers={…} widgets={…} colors={…}>
   <TourProvider
     markdown={content}
+    targetAttr="data-tracker-id"
     onPushChange={(query, replace) => …}
     onPopChange={() => …}
     onJumpChanges={(changes, pops) => …}
@@ -267,6 +268,10 @@ popover in every build, for tests to navigate by.
   mid-way) — without it, jumps are disabled rather than done as a churn of
   single steps. `onTourStart` fires before the first push, so the host knows
   what on screen is the reader's; `onTourEnd` fires on every exit.
+- **`targetAttr`** (required) names the attribute the host writes on every
+  element an `Anchor:` may point at ([in-app-anchor](../in-app-anchor/FORMAT.md#anchors));
+  **`preferBelow(anchorEl)`** optionally says which anchors want the popover
+  below rather than beside them.
 - **Other props**: `centerOn` (see [in-app-anchor](../in-app-anchor/FORMAT.md#placement)),
   `authoringAids` (offer the address tag and its toggle — the host decides, since
   the package cannot tell a dev build from an e2e run), `addressesStorageKey`,
