@@ -103,7 +103,11 @@ export default function TourLayer() {
         /* Which authored position is on screen, for tests -- `rows-and-dots` or
            `rows-and-dots~4`. In every build, unlike the visible address tag:
            an e2e suite navigates by it. See `stepAddressOf`. */
-        address={position ? stepAddressOf(position.entry.id, position.beatIndex) : undefined}
+        /* A step with no beats has one position, and `beatIndex` 0 there:
+           its address is the bare id, like any step's opening position. */
+        address={position
+          ? stepAddressOf(position.entry.id, position.beatCount ? position.beatIndex : -1)
+          : undefined}
         anchor={position?.anchor}
         spotlight={position?.spotlight}
         highlight={position?.highlight}
