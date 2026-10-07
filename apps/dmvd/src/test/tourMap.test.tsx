@@ -90,7 +90,7 @@ const renderMap = (scope: 'tour' | 'all', over: Partial<Api> = {}) => {
 
 /** The step rows, by their visible title. */
 const stepTitles = () =>
-  [...document.querySelectorAll('.help-map-step')].map(b => b.textContent ?? '');
+  [...document.querySelectorAll('.ia-map-step')].map(b => b.textContent ?? '');
 
 describe('the tour map', () => {
   test('lists one row per STEP, not one per beat', () => {
@@ -109,7 +109,7 @@ describe('the tour map', () => {
     // 1 — an off-by-beats bug lands mid-reveal on step 1 and looks plausible.
     const goToStep = vi.fn();
     renderMap('tour', { goToStep });
-    fireEvent.click([...document.querySelectorAll('.help-map-step')][1]);
+    fireEvent.click([...document.querySelectorAll('.ia-map-step')][1]);
     expect(goToStep).toHaveBeenCalledWith(3);
   });
 
@@ -117,13 +117,13 @@ describe('the tour map', () => {
     // It opens over the diagram it is about to change; leaving it up would
     // hide the thing the jump just drew.
     const onClose = renderMap('tour', { goToStep: () => {} });
-    fireEvent.click([...document.querySelectorAll('.help-map-step')][0]);
+    fireEvent.click([...document.querySelectorAll('.ia-map-step')][0]);
     expect(onClose).toHaveBeenCalled();
   });
 
   test('the current step is marked, and only it', () => {
     renderMap('tour');
-    const here = document.querySelectorAll('.help-map-step-here');
+    const here = document.querySelectorAll('.ia-map-step-here');
     expect(here).toHaveLength(1);
     expect(here[0].textContent).toContain('The first step');
   });
@@ -138,9 +138,9 @@ describe('the tour map', () => {
     // 2026-09-08. A step with no beats has one screen and shows no badge,
     // since a badge reading `1` is noise.
     renderMap('tour');
-    const rows = [...document.querySelectorAll('.help-map-step')];
-    expect(rows[0].querySelector('.help-map-beats')?.textContent).toBe('3');
-    expect(rows[1].querySelector('.help-map-beats')).toBeNull();
+    const rows = [...document.querySelectorAll('.ia-map-step')];
+    expect(rows[0].querySelector('.ia-map-beats')?.textContent).toBe('3');
+    expect(rows[1].querySelector('.ia-map-beats')).toBeNull();
   });
 
   test('no viewer-facing text says "beat"', () => {
@@ -148,7 +148,7 @@ describe('the tour map', () => {
     // is the authoring format's field name; a viewer has no reason to meet it.
     // Checks `title` attributes too, which is where it actually leaked.
     renderMap('tour');
-    const panel = document.querySelector('.help-map')!;
+    const panel = document.querySelector('.ia-map')!;
     expect(panel.textContent?.toLowerCase()).not.toContain('beat');
     for (const el of panel.querySelectorAll('[title]')) {
       expect(el.getAttribute('title')?.toLowerCase()).not.toContain('beat');
@@ -176,7 +176,7 @@ describe('the tour map', () => {
         </div>
       </Both>,
     );
-    const panel = document.querySelector('.help-map')!;
+    const panel = document.querySelector('.ia-map')!;
     expect(panel).toBeTruthy();
     expect(panel.closest('[data-mounted-here]')).toBeNull();
   });
@@ -203,7 +203,7 @@ describe('the tour map', () => {
         <TourMap scope="tour" onClose={vi.fn()} />
       </Both>,
     );
-    const backdrop = document.querySelector('.help-map-backdrop')!;
+    const backdrop = document.querySelector('.ia-map-backdrop')!;
     expect(backdrop.getAttribute('popover')).toBe('manual');
   });
 
@@ -216,14 +216,14 @@ describe('the tour map', () => {
         <TourMap scope="tour" onClose={vi.fn()} />
       </Both>,
     )).not.toThrow();
-    expect(document.querySelector('.help-map')).toBeTruthy();
+    expect(document.querySelector('.ia-map')).toBeTruthy();
   });
 
   test('clicking the backdrop closes it, clicking the panel does not', () => {
     const onClose = renderMap('tour');
-    fireEvent.mouseDown(document.querySelector('.help-map')!);
+    fireEvent.mouseDown(document.querySelector('.ia-map')!);
     expect(onClose).not.toHaveBeenCalled();
-    fireEvent.mouseDown(document.querySelector('.help-map-backdrop')!);
+    fireEvent.mouseDown(document.querySelector('.ia-map-backdrop')!);
     expect(onClose).toHaveBeenCalled();
   });
 
@@ -251,7 +251,7 @@ describe('the tour map', () => {
     });
     // Step 2's POSITION index is 3, not 1: step 1 contributes an opening
     // position plus its two beats. Same off-by-beats trap the jump test pins.
-    fireEvent.click([...document.querySelectorAll('.help-map-step')][1]);
+    fireEvent.click([...document.querySelectorAll('.ia-map-step')][1]);
     expect(startTour).toHaveBeenCalledWith('Demo', 3);
     expect(goToStep).not.toHaveBeenCalled();
   });
@@ -275,7 +275,7 @@ describe('the tour map', () => {
       // The post-endTour state as it USED to be: index cleared, name lingering.
       tourName: 'Demo', tourIndex: null, position: undefined, startTour, goToStep,
     });
-    fireEvent.click([...document.querySelectorAll('.help-map-step')][1]);
+    fireEvent.click([...document.querySelectorAll('.ia-map-step')][1]);
     expect(startTour).toHaveBeenCalledWith('Demo', 3);
     expect(goToStep).not.toHaveBeenCalled();
   });
@@ -286,7 +286,7 @@ describe('the tour map', () => {
     const startTour = vi.fn();
     const goToStep = vi.fn();
     renderMap('all', { startTour, goToStep });
-    fireEvent.click([...document.querySelectorAll('.help-map-step')][1]);
+    fireEvent.click([...document.querySelectorAll('.ia-map-step')][1]);
     expect(goToStep).toHaveBeenCalledWith(3);
     expect(startTour).not.toHaveBeenCalled();
   });

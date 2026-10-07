@@ -586,7 +586,7 @@ Enums already surface `comments` through `getExtendedDescription`.
 ### `multi-hole-scrim` — one dimming layer with several holes
 
 **Low priority; there is a working answer today.** A `Spotlight:` naming
-several elements draws one `.help-spotlight` per target, and each carries its
+several elements draws one `.ia-spotlight` per target, and each carries its
 own `0 0 0 9999px` page-dimming shadow — so N rings give N layers of dimming,
 and each ring's hole is darkened by the others' shadows.
 
@@ -597,7 +597,7 @@ it better than the legal behavior"*. The content test warns rather than fails.
 
 So this task is not a fix, it is a THIRD rendering: one overlay element with a
 `clip-path` punched once per spotlight, giving even dimming with several clean
-holes. Roughly: render a single `<div class="help-scrim">` when there is more
+holes. Roughly: render a single `<div class="ia-scrim">` when there is more
 than one spotlight, build `clip-path: polygon(...)` or a `path()` from the
 spotlight rects, and drop the per-ring `9999px` shadow in that case.
 
@@ -989,7 +989,7 @@ but the naive binding misfires in two ways, and each needs a guard:
   one press. A focused checkbox in the left panel would toggle and advance.
   `isInputFocused` only covers inputs, textareas and contenteditable; it would
   have to widen to buttons, links, checkboxes and selects, and bail on those.
-- **Space is scroll.** The popover body (`.help-popover-body`) scrolls when a
+- **Space is scroll.** The popover body (`.ia-popover-body`) scrolls when a
   step's text is taller than the viewport allows, and that is exactly when a
   reader presses space hoping to scroll. Advancing would skip the text. The
   guard: advance only when the body has no hidden overflow or is already at the

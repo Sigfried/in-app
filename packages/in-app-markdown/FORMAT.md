@@ -174,7 +174,7 @@ Widgets are registered with `<ProseProvider widgets={{ status: arg => … }}>`.
 The package knows the URL shape and nothing about what a widget draws. The alt
 text is shown when the host has no such widget. Authors usually write a
 placeholder whose resolver produces the image, rather than hand-writing the
-URL. A widget element should carry the `help-inline-widget` class, which sits
+URL. A widget element should carry the `ia-inline-widget` class, which sits
 it in the line of text like a word.
 
 ### Styling a span or a block — `:s[…]{…}`
@@ -278,7 +278,7 @@ is removed line by line, so a lazily continued line would stay behind.
 ## Using it from code
 
 - `<Prose>{string}</Prose>` renders one string with everything above. It adds
-  no wrapper: put the `help-prose` class on the container to get the package's
+  no wrapper: put the `ia-prose` class on the container to get the package's
   block styles (paragraphs, lists, code, links, subtitles, alerts).
 - `<ProseProvider textResolvers widgets colors>` supplies the host's
   enrichments. Outside one, `<Prose>` still renders; placeholders stay visible

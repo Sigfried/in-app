@@ -63,7 +63,7 @@ describe('edgeStyle is the single source for how an edge looks', () => {
     expect(r.edge('own-bkwd')).toBe('![A belongs to B](widget:edge:own-bkwd)');
     expect(r.edge('nonsense')).toBeUndefined();   // placeholder stays visible
     const { container } = render(<>{helpWidgets.edge('association')}</>);
-    expect(container.querySelector('svg.help-inline-widget')).toBeTruthy();
+    expect(container.querySelector('svg.ia-inline-widget')).toBeTruthy();
     expect(helpWidgets.edge('nonsense')).toBeNull();
   });
 

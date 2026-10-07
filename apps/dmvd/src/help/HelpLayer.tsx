@@ -129,12 +129,12 @@ export default function HelpLayer() {
         centerOn={centerOn}
         once={entry?.once}
         blocks={[entry?.description ?? '']}
-        title={<span className="help-popover-title-text">{entry?.title}</span>}
+        title={<span className="ia-popover-title-text">{entry?.title}</span>}
         afterBody={entry && (
           <>
             <EntryExtras entry={entry} />
-            <div className="help-tour-nav">
-              <span className="help-tour-spacer" />
+            <div className="ia-tour-nav">
+              <span className="ia-tour-spacer" />
               <button onClick={() => { setPinned(false); dismissEntry(); }}>close</button>
             </div>
             {/* Authoring aid: the entry's own id, as the tour shows a step's

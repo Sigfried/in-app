@@ -481,7 +481,7 @@ the pattern to reach for rather than re-deriving it.
 How to run it is at the top of this file. Writing one:
 
 ⚠️ **Identify a beat by `data-step-address`** (`rows-and-dots~4`), not by the
-visible `.help-popover-address` tag — the tag is dev-only, so it is absent from
+visible `.ia-popover-address` tag — the tag is dev-only, so it is absent from
 the build `make e2e` serves. `?tour=&step=N` opens a step on its description,
 which is not a beat; one click in and you are on beat 1.
 

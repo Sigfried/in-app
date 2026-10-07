@@ -83,7 +83,7 @@ describe('Prose', () => {
 
   test('renders a blockquote as the alert box', () => {
     wrap('> careful', {});
-    expect(out().querySelector('.help-popover-alert')).not.toBeNull();
+    expect(out().querySelector('.ia-popover-alert')).not.toBeNull();
   });
 
   /*

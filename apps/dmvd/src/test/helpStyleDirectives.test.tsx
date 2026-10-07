@@ -21,7 +21,7 @@ function Open() {
   return <button onClick={() => showEntry('e')}>open</button>;
 }
 
-const body = () => document.querySelector('[data-help-popover] .help-popover-body')!;
+const body = () => document.querySelector('[data-ia-popover] .ia-popover-body')!;
 
 const setup = (description: string, colors?: Record<string, string>) => {
   render(
@@ -66,7 +66,7 @@ describe('style directives in help markdown', () => {
 
   test('inline: :s[…]{…} is a styled span with its markdown intact', () => {
     setup('  Plain :s[small **bold** `code`]{size=.7em bg=pink} plain again.');
-    const span = body().querySelector('span.help-styled')!;
+    const span = body().querySelector('span.ia-styled')!;
     expect(span).toBeTruthy();
     // React re-serialises the style: `0.7em`, spaces after colons.
     expect(span.getAttribute('style')).toMatch(/font-size:\s*0?\.7em/);
@@ -78,7 +78,7 @@ describe('style directives in help markdown', () => {
 
   test('block: :::s{…} … ::: wraps the paragraphs between in a styled div', () => {
     setup('  Before.\n\n  :::s{color=blue}\n  One.\n\n  Two.\n  :::\n\n  After.');
-    const div = body().querySelector('div.help-styled')!;
+    const div = body().querySelector('div.ia-styled')!;
     expect(div).toBeTruthy();
     expect(div.getAttribute('style')).toMatch(/color:\s*blue/);
     expect([...div.querySelectorAll('p')].map(p => p.textContent)).toEqual(['One.', 'Two.']);
@@ -88,22 +88,22 @@ describe('style directives in help markdown', () => {
 
   test('center: a block centres its paragraphs; on a span it is dropped and the span stays inline', () => {
     setup('  Before :s[middle]{center color=teal} after.\n\n  :::s{center}\n  One.\n  :::');
-    const span = body().querySelector('span.help-styled')!;
+    const span = body().querySelector('span.ia-styled')!;
     expect(span.getAttribute('style')).toMatch(/color:\s*teal/);
     expect(span.getAttribute('style')).not.toMatch(/text-align|display/);
-    expect(body().querySelector('div.help-styled')!.getAttribute('style')).toMatch(/text-align:\s*center/);
+    expect(body().querySelector('div.ia-styled')!.getAttribute('style')).toMatch(/text-align:\s*center/);
   });
 
   test('a host colour name reaches the rendered style through <ProseProvider colors>', () => {
     setup('  An :s[owner]{color=own-fwd} here.', { 'own-fwd': '#1d4ed8' });
-    const span = body().querySelector('span.help-styled')!;
+    const span = body().querySelector('span.ia-styled')!;
     // React serialises the hex as rgb().
     expect(span.getAttribute('style')).toMatch(/color:\s*(#1d4ed8|rgb\(29,\s*78,\s*216\))/);
   });
 
   test('a directive of another name, or with no usable attributes, keeps its text unstyled', () => {
     setup('  A :typo[kept]{size=.5em} and :s[plain]{position=fixed} here.');
-    expect(body().querySelector('.help-styled')).toBeNull();
+    expect(body().querySelector('.ia-styled')).toBeNull();
     expect(body().textContent).toBe('A kept and plain here.');
   });
 

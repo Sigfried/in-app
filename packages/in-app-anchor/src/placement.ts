@@ -133,7 +133,7 @@ const AUTO_MAX = 800;
  * Rough px of horizontal room one character of body text occupies, and the
  * line height that goes with it.
  *
- * Sized for the ~16px body dmvd actually renders (`--help-font-size` in
+ * Sized for the ~16px body dmvd actually renders (`--ia-font-size` in
  * `explore/helpTheme.css`), not the package's 13px default: a lowercase
  * average runs a bit over half the em. A host that sets a very different
  * font size gets a proportionally wrong estimate — acceptable, because these

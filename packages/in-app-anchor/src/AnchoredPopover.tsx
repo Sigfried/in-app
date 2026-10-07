@@ -12,9 +12,9 @@
  *
  * **How the active anchor is named.** `position-anchor` names ONE anchor, but
  * the anchor is dynamic — whichever element `resolveAnchor` returns. So the
- * ACTIVE element is tagged `data-help-anchor`, and one rule in `anchor.css`
- * gives that attribute `anchor-name: --help-anchor`; the popover and the ring
- * both point at `--help-anchor`. That is a WRITE to one element when the
+ * ACTIVE element is tagged `data-ia-anchor`, and one rule in `anchor.css`
+ * gives that attribute `anchor-name: --ia-anchor`; the popover and the ring
+ * both point at `--ia-anchor`. That is a WRITE to one element when the
  * anchor changes, not a per-frame read, and it is why there are no per-kind
  * `anchor-name` rules: any kind a host invents works the same way.
  *
@@ -42,16 +42,16 @@ import './anchor.css';
  * `anchor.css` gives it. One name, moved from element to element: nothing
  * needs two popovers anchored at once, so a name per element buys nothing.
  */
-const ANCHOR_ATTR = 'data-help-anchor';
+const ANCHOR_ATTR = 'data-ia-anchor';
 /**
  * Written on each `Spotlight:` element, carrying the anchor name `anchor.css`
- * gives it (`data-help-spotlight="--help-spotlight-0"`). Indexed because
+ * gives it (`data-ia-spotlight="--ia-spotlight-0"`). Indexed because
  * several may be ringed at once, all on screen together, so they cannot
  * share one name.
  */
-const SPOTLIGHT_ATTR = 'data-help-spotlight';
-const SPOTLIGHT_NAME = '--help-spotlight';
-/** Length of the `--help-spotlight-N` run in `anchor.css`; the two must agree. */
+const SPOTLIGHT_ATTR = 'data-ia-spotlight';
+const SPOTLIGHT_NAME = '--ia-spotlight';
+/** Length of the `--ia-spotlight-N` run in `anchor.css`; the two must agree. */
 const SPOTLIGHT_MAX = 8;
 
 /**
@@ -138,7 +138,7 @@ export interface AnchoredPopoverProps {
   once?: string;
   /**
    * The body's markdown blocks, oldest first. Every block but the last is
-   * rendered dimmed (`help-beat-past`), so a reveal reads as "and now this".
+   * rendered dimmed (`ia-beat-past`), so a reveal reads as "and now this".
    * Empty blocks are dropped.
    */
   blocks: string[];
@@ -299,9 +299,9 @@ export default function AnchoredPopover({
   }, [showing, anchor, targetAttr]);
 
   /*
-   * The `Spotlight:` elements, tagged `data-help-spotlight` the same way the
+   * The `Spotlight:` elements, tagged `data-ia-spotlight` the same way the
    * anchor is tagged, for the same reasons. The attribute VALUE is the anchor
-   * name (`--help-spotlight-2`), read back by a fixed run of rules in
+   * name (`--ia-spotlight-2`), read back by a fixed run of rules in
    * `anchor.css` — `anchor-name` is a CSS value and `attr()` cannot supply it.
    * More than `SPOTLIGHT_MAX` are silently dropped.
    */
@@ -357,19 +357,19 @@ export default function AnchoredPopover({
   /*
    * IS A SCRIM UP, published on the document so a host can dim its OWN
    * elements instead of being dimmed by the ring's shadow. A host that styles
-   * off this attribute sets `.help-spotlight { --help-scrim: transparent }`.
+   * off this attribute sets `.ia-spotlight { --ia-scrim: transparent }`.
    */
   const scrimUp = (spotlit || anchored) && !!showing && highlight === 'dim';
   useLayoutEffect(() => {
     if (!scrimUp) return;
-    document.documentElement.setAttribute('data-help-scrim', '');
-    return () => document.documentElement.removeAttribute('data-help-scrim');
+    document.documentElement.setAttribute('data-ia-scrim', '');
+    return () => document.documentElement.removeAttribute('data-ia-scrim');
   }, [scrimUp]);
 
   const centerRect = (): DOMRect | null =>
     centerOn ? resolveAnchor(parseAnchor(centerOn, centerOn), targetAttr)?.getBoundingClientRect() ?? null : null;
 
-  const ringClass = `help-spotlight${highlight === 'ring' ? ' help-spotlight-ring' : ''}`;
+  const ringClass = `ia-spotlight${highlight === 'ring' ? ' ia-spotlight-ring' : ''}`;
 
   return (
     <>
@@ -393,31 +393,31 @@ export default function AnchoredPopover({
         key={placementKey}
         ref={popRef}
         data-open={open ? '' : undefined}
-        data-help-popover=""
+        data-ia-popover=""
         data-step-address={address}
         /* Scopes the anchor machinery in `anchor.css` -- `position-anchor` and
            `position-try-fallbacks` apply ONLY here. An unanchored popover is
            placed by inline style, and a position-try fallback would beat that
            inline style outright. */
         data-anchored={anchored ? '' : undefined}
-        className="help-popover"
+        className="ia-popover"
         style={popoverPosition(anchored, side, offsetX, width,
                                anchored ? null : centerRect(),
                                anchorSide)}
       >
         {showing && (
           <>
-            <h4 className={titleClassName ? `help-popover-title ${titleClassName}` : 'help-popover-title'}>
+            <h4 className={titleClassName ? `ia-popover-title ${titleClassName}` : 'ia-popover-title'}>
               {title}
             </h4>
 
             {beforeBody}
 
             {bodyBlocks.length > 0 && (
-              /* `help-prose`: the markdown package's block styles. */
-              <div className="help-popover-body help-prose">
+              /* `ia-prose`: the markdown package's block styles. */
+              <div className="ia-popover-body ia-prose">
                 {bodyBlocks.map((block, i, all) => (
-                  <div key={i} className={i === all.length - 1 ? undefined : 'help-beat-past'}>
+                  <div key={i} className={i === all.length - 1 ? undefined : 'ia-beat-past'}>
                     <Prose components={components}>{block}</Prose>
                   </div>
                 ))}

@@ -66,8 +66,8 @@ export const MARKDOWN_COMPONENTS = {
    * `!` rather than a `✓`.
    */
   blockquote: ({ children }: { children?: React.ReactNode }) => (
-    <div className="help-popover-alert" role="note">
-      <span className="help-popover-alert-mark" aria-hidden="true">!</span>
+    <div className="ia-popover-alert" role="note">
+      <span className="ia-popover-alert-mark" aria-hidden="true">!</span>
       <div>{children}</div>
     </div>
   ),

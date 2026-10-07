@@ -12,7 +12,7 @@
 /* Base size for both of the package's reading surfaces. Everything inside is
    `em` off this, so one value moves prose, title, action band, alert, context
    and tour nav together. Package default is 13px; see the comment on
-   `.help-popover` in `../help/help.css` for the em-nesting caveat if you touch
+   `.ia-popover` in `../help/help.css` for the em-nesting caveat if you touch
    the children.
 
    16px is the size Siggie picked at 1:1 against a box's 11px attribute rows.
@@ -26,17 +26,17 @@
    mechanism is what moving into the transform removes; see docs/BACKLOG.md
    §Placement, where deleting it is the acceptance check rather than a
    side-benefit. */
-.help-popover {
-  --help-font-size: 16px;
+.ia-popover {
+  --ia-font-size: 16px;
 }
 
 /* The tour map is NOT in the canvas: it is a `fixed` sibling panel listed
-   beside the popover, so it neither inherits from `.help-popover` nor scales
+   beside the popover, so it neither inherits from `.ia-popover` nor scales
    with the diagram. It gets the same number, held separately on purpose —
    the popover's 16px is now a canvas-coordinate size and the map's is a
    screen one, and they only look like the same declaration. */
-.help-map {
-  --help-font-size: 16px;
+.ia-map {
+  --ia-font-size: 16px;
 }
 
 /* DIMMING: the node boxes, not the viewport.
@@ -53,12 +53,12 @@
  * asking for the unselected BOXES to be dimmed instead.
  *
  * dmvd can do that precisely, because a node box is a thing it knows about and
- * `data-help-anchor` / `data-help-spotlight` are already written on whichever
+ * `data-ia-anchor` / `data-ia-spotlight` are already written on whichever
  * boxes the step is pointing at. So: drop the package scrim, and fade every
  * node box that is not one of them.
  */
-.help-spotlight {
-  --help-scrim: transparent;
+.ia-spotlight {
+  --ia-scrim: transparent;
 }
 
 /* ⚠️ The dimming itself is NOT here, and cannot be. Node boxes are
@@ -66,7 +66,7 @@
  * inline beats a stylesheet rule — a selector here was tried first and
  * measured to lose, with every box sitting at 1. It lives in
  * `OwnershipGraphView.tsx` (`dimmed`, `TOUR_DIM_OPACITY`), which reads
- * `data-help-scrim` and the package's own anchor/spotlight tags off the DOM.
+ * `data-ia-scrim` and the package's own anchor/spotlight tags off the DOM.
  */
 
 /* `{{relation:kind:Left:Right}}`: a relation written like a popover row —

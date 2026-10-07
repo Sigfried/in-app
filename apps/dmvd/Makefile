@@ -204,7 +204,7 @@ sync-check:  ## Is upstream ahead? (no changes written)
 # are on beat 1, and counting the description as beat 1 puts every later
 # number one too high. The popover carries `data-step-address`:
 # "rows-and-dots" for the description, then "rows-and-dots~1", "~2", ... for
-# the beats. `.help-tour-count` ("3 / 8") is the STEP counter and reads the
+# the beats. `.ia-tour-count` ("3 / 8") is the STEP counter and reads the
 # same on every beat of a step.
 
 # `$(TMPDIR:%/=%)` strips a trailing slash if there is one. macOS sets TMPDIR

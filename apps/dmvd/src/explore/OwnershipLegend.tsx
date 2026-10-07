@@ -553,7 +553,7 @@ export default function OwnershipLegend({
             This prose also carries what the dropped rule indent used to say:
             that the two backward rules are EXCEPTIONS, not peers of the first.
           */}
-          <div className="help-prose text-[11px] leading-snug text-gray-500 dark:text-gray-400 mb-2">
+          <div className="ia-prose text-[11px] leading-snug text-gray-500 dark:text-gray-400 mb-2">
             <Prose>{intro}</Prose>
           </div>
           <ul className="space-y-2.5">
@@ -611,7 +611,7 @@ export default function OwnershipLegend({
                       beside drawn edge samples, and until now it was the one
                       body of help prose in the app that could not say
                       `{{edge:own-fwd}}` or wear a verdict's colour. */}
-                  <div className="help-prose text-[11px] leading-snug text-gray-600 dark:text-gray-400 mt-0.5">
+                  <div className="ia-prose text-[11px] leading-snug text-gray-600 dark:text-gray-400 mt-0.5">
                     <Prose>{g.ruleText}</Prose>
                   </div>
                   {pivot && (() => {

@@ -30,10 +30,10 @@ describe('targetAttr', () => {
       </>,
     );
     const el = screen.getByTestId('el');
-    expect(el.hasAttribute('data-help-anchor')).toBe(false);
+    expect(el.hasAttribute('data-ia-anchor')).toBe(false);
     // The MutationObserver filters on `targetAttr`, so a retag is noticed.
     await act(async () => { el.setAttribute('data-other', 'target'); });
-    expect(el.hasAttribute('data-help-anchor')).toBe(true);
+    expect(el.hasAttribute('data-ia-anchor')).toBe(true);
   });
 });
 

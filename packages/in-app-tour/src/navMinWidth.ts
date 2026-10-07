@@ -11,7 +11,7 @@
  * Measured at dmvd's 16px base, the CONTROLS come to roughly 295px — they
  * just fit at 320. **It was the dots that broke it**, and that is what decides
  * the design here: the dots are the one elastic part, they WRAP
- * (`.help-tour-dots` in tour.css), and the popover is not widened to keep them
+ * (`.ia-tour-dots` in tour.css), and the popover is not widened to keep them
  * on one line. A progress hint must not drive the layout — Siggie, same day:
  * *"i don't know about limiting the dot number. better might be to allow the
  * dots to wrap"*.

@@ -35,7 +35,7 @@
  * 2026-09-19: registering the help div itself resolved nothing, because
  * `closest()` from a node box walks straight past its sibling.
  */
-export const MOUNT_ATTR = 'data-help-scope';
+export const MOUNT_ATTR = 'data-ia-scope';
 
 /** Scope element → the child to render into. */
 const mounts = new Map<HTMLElement, HTMLElement>();

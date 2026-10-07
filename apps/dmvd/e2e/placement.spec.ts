@@ -69,7 +69,7 @@ test.describe('an authored Position: is obeyed', () => {
     await openStep(page, TOUR, 3);
     await goToAddress(page, 'rows-and-dots~4');
     const reachable = await page.evaluate(() => {
-      const nav = document.querySelector('.help-tour-nav');
+      const nav = document.querySelector('.ia-tour-nav');
       if (!nav) return { found: false, visible: false };
       const onScreen = () => {
         const r = nav.getBoundingClientRect();
@@ -126,10 +126,10 @@ test.describe('placement is stable across back-stepping', () => {
     await openStep(page, TOUR, 3);
     const first = await goToAddress(page, 'rows-and-dots~3');
 
-    await page.locator('.help-tour-next').first().click();
+    await page.locator('.ia-tour-next').first().click();
     await settle(page);
     // The back button carries no class; its title is the handle.
-    await page.locator('.help-tour-nav button[title^="Previous"]').first().click();
+    await page.locator('.ia-tour-nav button[title^="Previous"]').first().click();
     await settle(page);
 
     const again = await placement(page);

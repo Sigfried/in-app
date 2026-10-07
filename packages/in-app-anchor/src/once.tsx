@@ -26,7 +26,7 @@ function lsSet(key: string, value: string): void {
 
 /** Namespace for `Once:` keys, so a help preference is identifiable in a
  *  storage inspector and cannot collide with a host's own keys. */
-const ONCE_PREFIX = 'help-once-';
+const ONCE_PREFIX = 'ia-once-';
 
 export function isDismissedOnce(key: string): boolean {
   return lsGet(ONCE_PREFIX + key) === '1';
@@ -69,8 +69,8 @@ export function stripAlerts(block: string): string {
 export function onceComponents(onDismiss: () => void) {
   return {
     blockquote: ({ children }: { children?: React.ReactNode }) => (
-      <div className="help-popover-alert" role="note">
-        <span className="help-popover-alert-mark" aria-hidden="true">!</span>
+      <div className="ia-popover-alert" role="note">
+        <span className="ia-popover-alert-mark" aria-hidden="true">!</span>
         <div>
           {children}
           {/*
@@ -80,7 +80,7 @@ export function onceComponents(onDismiss: () => void) {
             their single showing. A checkbox says what is about to happen and
             leaves the choice with them.
           */}
-          <label className="help-popover-alert-once">
+          <label className="ia-popover-alert-once">
             <input type="checkbox" onChange={onDismiss} />
             Don't show this again
           </label>

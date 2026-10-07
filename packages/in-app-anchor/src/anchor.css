@@ -1,6 +1,6 @@
 /* The anchored popover: its shell, placement, rings and scrim. Plain CSS, no
    build step. Loaded by `AnchoredPopover.tsx`, after the markdown package's
-   `prose.css`. Class names keep their `help-` prefix (PLAN §3.1, Deferred). */
+   `prose.css`. Names carry the packages' shared `ia-` prefix. */
 
 /* ── CSS anchor positioning ────────────────────────────────────────────────
    Where everything in this file is placed. Nothing in AnchoredPopover.tsx reads
@@ -13,14 +13,14 @@
    fallback branch back "just in case": if support turns out to be a real
    problem, that is a new decision with new evidence.
 
-   `--help-anchor` is ONE name that MOVES. AnchoredPopover puts `data-help-anchor` on
+   `--ia-anchor` is ONE name that MOVES. AnchoredPopover puts `data-ia-anchor` on
    whichever element the current step resolves to, so the popover and the ring
    can name a single anchor while the step's anchor is dynamic. It is deliberate
    that no rule here keys on the host's target attribute itself: the element is looked up by
    its own tag and then MARKED, so one rule covers every kind at once and this
    file names none of the host's. */
-[data-help-anchor] {
-  anchor-name: --help-anchor;
+[data-ia-anchor] {
+  anchor-name: --ia-anchor;
 }
 
 /* A step's `Spotlight:` elements — what the rings surround when that is not the
@@ -32,18 +32,18 @@
 
    The name goes through a custom property so an element that is BOTH the
    anchor and a spotlight carries both names. A plain `anchor-name` here would
-   replace `--help-anchor`, and the popover, anchored to nothing, would sit at
+   replace `--ia-anchor`, and the popover, anchored to nothing, would sit at
    the canvas's top left. */
-[data-help-spotlight="--help-spotlight-0"] { --help-spotlight-name: --help-spotlight-0; }
-[data-help-spotlight="--help-spotlight-1"] { --help-spotlight-name: --help-spotlight-1; }
-[data-help-spotlight="--help-spotlight-2"] { --help-spotlight-name: --help-spotlight-2; }
-[data-help-spotlight="--help-spotlight-3"] { --help-spotlight-name: --help-spotlight-3; }
-[data-help-spotlight="--help-spotlight-4"] { --help-spotlight-name: --help-spotlight-4; }
-[data-help-spotlight="--help-spotlight-5"] { --help-spotlight-name: --help-spotlight-5; }
-[data-help-spotlight="--help-spotlight-6"] { --help-spotlight-name: --help-spotlight-6; }
-[data-help-spotlight="--help-spotlight-7"] { --help-spotlight-name: --help-spotlight-7; }
-[data-help-spotlight] { anchor-name: var(--help-spotlight-name); }
-[data-help-anchor][data-help-spotlight] { anchor-name: --help-anchor, var(--help-spotlight-name); }
+[data-ia-spotlight="--ia-spotlight-0"] { --ia-spotlight-name: --ia-spotlight-0; }
+[data-ia-spotlight="--ia-spotlight-1"] { --ia-spotlight-name: --ia-spotlight-1; }
+[data-ia-spotlight="--ia-spotlight-2"] { --ia-spotlight-name: --ia-spotlight-2; }
+[data-ia-spotlight="--ia-spotlight-3"] { --ia-spotlight-name: --ia-spotlight-3; }
+[data-ia-spotlight="--ia-spotlight-4"] { --ia-spotlight-name: --ia-spotlight-4; }
+[data-ia-spotlight="--ia-spotlight-5"] { --ia-spotlight-name: --ia-spotlight-5; }
+[data-ia-spotlight="--ia-spotlight-6"] { --ia-spotlight-name: --ia-spotlight-6; }
+[data-ia-spotlight="--ia-spotlight-7"] { --ia-spotlight-name: --ia-spotlight-7; }
+[data-ia-spotlight] { anchor-name: var(--ia-spotlight-name); }
+[data-ia-anchor][data-ia-spotlight] { anchor-name: --ia-anchor, var(--ia-spotlight-name); }
 
 /* Ring around the element the current step is about. `pointer-events: none`
    so it never intercepts a click meant for the app underneath.
@@ -52,7 +52,7 @@
    here than for the popover: a box dragged or relaid out must not slide out
    from under its own highlight. The `0 0 0 9999px` scrim below needs nothing
    of its own: it is painted relative to this box, so it follows for free. */
-.help-spotlight {
+.ia-spotlight {
   position: fixed;
   /* The default anchor for the four anchor() calls below. Without it they are
      invalid, every inset falls back to auto, and the ring collapses to a 4px
@@ -61,7 +61,7 @@
      That commit scoped the POPOVER's `position-anchor` to `[data-anchored]`
      and took this one with it. The scoping is not needed here: the spotlight
      is only rendered when the anchor resolved (`anchored &&` in AnchoredPopover). */
-  position-anchor: --help-anchor;
+  position-anchor: --ia-anchor;
   left: calc(anchor(left) - 4px);
   top: calc(anchor(top) - 4px);
   width: calc(anchor-size(width) + 8px);
@@ -70,10 +70,10 @@
   border: 2px solid #0284c7;
   border-radius: 6px;
   pointer-events: none;
-  /* `--help-scrim`: the package default, overridable to `transparent` by a
+  /* `--ia-scrim`: the package default, overridable to `transparent` by a
      host that dims its own content instead. See the note below this rule. */
-  --help-scrim: rgb(15 23 42 / 12%);
-  box-shadow: 0 0 0 3px rgb(2 132 199 / 25%), 0 0 0 9999px var(--help-scrim);
+  --ia-scrim: rgb(15 23 42 / 12%);
+  box-shadow: 0 0 0 3px rgb(2 132 199 / 25%), 0 0 0 9999px var(--ia-scrim);
   transition: left 160ms ease, top 160ms ease, width 160ms ease, height 160ms ease;
 }
 
@@ -81,7 +81,7 @@
    anchor. The popover stays on the anchor; only the emphasis moves.
 
    Several rings WITHOUT `Highlight: ring` stack their scrims: the default
-   `.help-spotlight` dims the page with a `0 0 0 9999px` shadow, so N of them
+   `.ia-spotlight` dims the page with a `0 0 0 9999px` shadow, so N of them
    give N layers of dimming and each ring's hole is darkened by the others.
 
    That was treated as a bug until Siggie looked at it (2026-09-17, the
@@ -91,20 +91,20 @@
    One scrim with several holes -- `clip-path` on a single overlay -- is
    BACKLOG `multi-hole-scrim`, and would make this a choice between two good
    renderings instead. */
-.help-spotlight[data-on-spotlight="0"] { position-anchor: --help-spotlight-0; }
-.help-spotlight[data-on-spotlight="1"] { position-anchor: --help-spotlight-1; }
-.help-spotlight[data-on-spotlight="2"] { position-anchor: --help-spotlight-2; }
-.help-spotlight[data-on-spotlight="3"] { position-anchor: --help-spotlight-3; }
-.help-spotlight[data-on-spotlight="4"] { position-anchor: --help-spotlight-4; }
-.help-spotlight[data-on-spotlight="5"] { position-anchor: --help-spotlight-5; }
-.help-spotlight[data-on-spotlight="6"] { position-anchor: --help-spotlight-6; }
-.help-spotlight[data-on-spotlight="7"] { position-anchor: --help-spotlight-7; }
+.ia-spotlight[data-on-spotlight="0"] { position-anchor: --ia-spotlight-0; }
+.ia-spotlight[data-on-spotlight="1"] { position-anchor: --ia-spotlight-1; }
+.ia-spotlight[data-on-spotlight="2"] { position-anchor: --ia-spotlight-2; }
+.ia-spotlight[data-on-spotlight="3"] { position-anchor: --ia-spotlight-3; }
+.ia-spotlight[data-on-spotlight="4"] { position-anchor: --ia-spotlight-4; }
+.ia-spotlight[data-on-spotlight="5"] { position-anchor: --ia-spotlight-5; }
+.ia-spotlight[data-on-spotlight="6"] { position-anchor: --ia-spotlight-6; }
+.ia-spotlight[data-on-spotlight="7"] { position-anchor: --ia-spotlight-7; }
 
 /* `Highlight: ring` — the ring and its glow, WITHOUT the 9999px scrim that
    dims the rest of the page. For a step whose anchor is one control among
    several the reader is meant to compare, where dimming the others hides the
    context the step is talking about (Siggie, 2026-08-28). */
-.help-spotlight-ring {
+.ia-spotlight-ring {
   box-shadow: 0 0 0 3px rgb(2 132 199 / 25%);
 }
 
@@ -124,9 +124,9 @@
    Opting out is one declaration in the host's sheet, next to where it says what
    its own dimming looks like:
 
-     .help-spotlight { --help-scrim: transparent; }   <- in the host's CSS
+     .ia-spotlight { --ia-scrim: transparent; }   <- in the host's CSS
 
-   `:root[data-help-scrim]` is the companion: AnchoredPopover sets that attribute
+   `:root[data-ia-scrim]` is the companion: AnchoredPopover sets that attribute
    while a scrim is up, so the host can scope its OWN dimming to the same
    moments without knowing anything about rings. */
 
@@ -140,15 +140,15 @@
    the nearest positioned ancestor, which is the mount point.
 
    A host that registers no mount point gets `position: fixed` back — the
-   `:not([data-help-mount] *)` rule below — since with nothing to be absolute
+   `:not([data-ia-scope] *)` rule below — since with nothing to be absolute
    INSIDE, viewport coordinates are the only meaning left. */
-.help-popover {
+.ia-popover {
   /* THE PACKAGE'S DEFAULT SIZE, and the hook a host resizes it through.
      Every size inside the popover is `em` off this, so overriding it in the
      HOST's own stylesheet scales the whole thing — prose, title, action band,
      alert, context, tour nav — with one value:
 
-       .help-popover { --help-font-size: 15px; }   <- in the host's CSS
+       .ia-popover { --ia-font-size: 15px; }   <- in the host's CSS
 
      13px stays the package default. Do not retune it here for one app: this
      file ships to every host, and an app's preferred reading size is the
@@ -161,11 +161,11 @@
      someone's head.
 
      Careful with `em` on a nested element: it multiplies its PARENT's size,
-     not this base. `.help-popover-alert kbd` and `.help-popover-shortcut kbd`
+     not this base. `.ia-popover-alert kbd` and `.ia-popover-shortcut kbd`
      sit inside 0.92em parents, so they carry 0.92em to land back on the same
      11px, not the 0.85em their old px value suggests. Same for
-     `.help-popover-alert-once`. Each is commented at its rule. */
-  --help-font-size: 13px;
+     `.ia-popover-alert-once`. Each is commented at its rule. */
+  --ia-font-size: 13px;
 
   position: absolute;
 
@@ -180,7 +180,7 @@
   /* Lets a child raise the width past the inline `width` the layer sets.
      `min-width` resolves OVER `width`, so `min-content` here means "at least
      as wide as the widest thing inside that refuses to wrap". Today that is
-     the beat title row (`.help-popover-title-inline`); everything else in the
+     the beat title row (`.ia-popover-title-inline`); everything else in the
      popover wraps, contributes a small min-content, and so changes nothing.
      Without this the beat title row's `width: max-content` would overflow the
      fixed-width box instead of growing it. */
@@ -201,21 +201,21 @@
      it — which is the failure mode this guards (Siggie, 2026-09-08: "popover
      getting cut off again").
 
-     ⚠️ `--help-vh`, not `100vh`, and the difference is the zoom. Inside the
+     ⚠️ `--ia-vh`, not `100vh`, and the difference is the zoom. Inside the
      canvas the popover is in CONTENT coordinates, which the wrapper's
      `scale()` multiplies on the way to the screen — so a bare `100vh` here
      would let a popover at zoom 0.5 be twice the viewport tall on screen.
-     `--help-vh` is `100vh` divided by the zoom, i.e. the viewport's height
+     `--ia-vh` is `100vh` divided by the zoom, i.e. the viewport's height
      expressed in the coordinates this box is actually laid out in. The
      `, 1` fallback is the body-level case, where the two are the same. */
-  max-height: calc(var(--help-vh, 100vh) - 16px);
+  max-height: calc(var(--ia-vh, 100vh) - 16px);
 
   padding: 12px 14px;
   border: 1px solid #cbd5e1;
   border-radius: 8px;
   background: #fff;
   color: #0f172a;
-  font-size: var(--help-font-size);
+  font-size: var(--ia-font-size);
   line-height: 1.45;
   box-shadow: 0 8px 28px rgb(15 23 42 / 18%);
   overflow: visible;
@@ -235,7 +235,7 @@
    Column so a popover taller than the viewport scrolls its BODY and keeps the
    nav row (back / next / ✕) reachable, rather than pushing it off the bottom.
    `maxHeight` is set inline by `popoverPosition`. */
-.help-popover {
+.ia-popover {
   display: none;
 }
 
@@ -244,7 +244,7 @@
    nothing for `absolute` to resolve against but the page, and viewport
    coordinates are what `popoverPosition`'s unanchored branch computes — so
    `fixed` is still right there, and only there. */
-.help-popover:not([data-help-scope] *) {
+.ia-popover:not([data-ia-scope] *) {
   position: fixed;
 }
 /* Last-resort fallback: an anchor with no room on any of the four sides.
@@ -265,27 +265,27 @@
    is not go on top of what it's anchored on."* `position-area` gives exactly
    that for free — as long as an area stays in effect. So the last resort keeps
    one. Do not reintroduce a fallback that drops the anchor. */
-@position-try --help-shift {
+@position-try --ia-shift {
   position-area: inline-end span-all;
 }
 
 /* And if even that has no room: the other side, still spanning. Two spanning
    fallbacks cover a narrow viewport where the anchor is hard against one edge,
    without either of them giving up the anchor. */
-@position-try --help-shift-start {
+@position-try --ia-shift-start {
   position-area: inline-start span-all;
 }
 
 /* THE ANCHOR MACHINERY IS SCOPED TO AN ANCHORED STEP, and must stay scoped.
    `AnchoredPopover` sets `data-anchored` when the step's anchor actually resolved.
 
-   ⚠️ These were once on the bare `.help-popover`, and that was the bug behind
+   ⚠️ These were once on the bare `.ia-popover`, and that was the bug behind
    "the popover ends up in the same wrong place from here on, forwards and
    backwards" (Siggie, 2026-09-09). An UNANCHORED step is centred by an inline
    `left`/`top`/`transform` from `popoverPosition` — but `position-anchor` still
-   named `--help-anchor`, which for that step resolves to NOTHING. With no anchor
+   named `--ia-anchor`, which for that step resolves to NOTHING. With no anchor
    the default `position-area` cannot resolve, so the browser walked the fallback
-   list to `--help-shift`, whose `inset: 8px auto auto 8px` then **beat the inline
+   list to `--ia-shift`, whose `inset: 8px auto auto 8px` then **beat the inline
    style**: position-try declarations override inline, which is the whole point of
    position-try and the one way an inline `top` can lose. So the popover pinned to
    the top-left corner, and the tallest one (`why`) ran off the bottom and looked
@@ -301,27 +301,27 @@
    anchor scrolls out of the viewport should stay readable, not vanish
    mid-sentence. The tour scrolls the anchor into view when the step opens, and
    the reader is free to scroll away from it afterwards. */
-.help-popover[data-anchored] {
-  position-anchor: --help-anchor;
+.ia-popover[data-anchored] {
+  position-anchor: --ia-anchor;
   /* Flip out of the preferred side rather than hang off the screen, against the
      popover's REAL height. `flip-block` and `flip-inline` cover a popover placed
-     beside or below its anchor; `--help-shift` is the last resort when neither
+     beside or below its anchor; `--ia-shift` is the last resort when neither
      flip has room. */
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline,
-                          --help-shift, --help-shift-start;
+                          --ia-shift, --ia-shift-start;
 }
 
-.help-popover[data-open] {
+.ia-popover[data-open] {
   display: flex;
 }
 
 /* Only the prose scrolls; the title and the nav row hold their place. */
-.help-popover-body {
+.ia-popover-body {
   min-height: 0;
   overflow-y: auto;
 }
 
-.help-popover-title {
+.ia-popover-title {
   margin: 0 0 6px;
   /* Larger than body text so the step title is not mistaken for `**bold**`
      inside a description -- they were both 1em/700 and read as the same
@@ -338,7 +338,7 @@
    (2026-08-28), so most positions have a single block and nothing to dim.
 
    The fade is deep because it has to be: the popover's TEXT colour is #0f172a
-   (inherited from `.help-popover`), near-black, so the NEW block has nowhere
+   (inherited from `.ia-popover`), near-black, so the NEW block has nowhere
    to go brighter and every bit of range is on the dim side.
 
    **The blue rule and entrance animation that used to live here are gone.**
@@ -348,7 +348,7 @@
    beat there is nothing to find: the popover holds one thought and it is the
    new one. Keeping the mark would have put a rule down every popover in the
    tour to distinguish a block from nothing. */
-.help-popover-body .help-beat-past {
+.ia-popover-body .ia-beat-past {
   opacity: 0.38;
   transition: opacity 200ms ease;
 }
@@ -358,16 +358,16 @@
    underline and read as plain text -- Siggie, 2026-08-28: "links in `app-title`
    Description markdown are rendered as plain text". They open in a new tab
    because leaving the page mid-tour would throw away the tour's state. */
-.help-popover a {
+.ia-popover a {
   color: #0369a1;
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.help-popover a:hover { color: #0284c7; }
+.ia-popover a:hover { color: #0284c7; }
 
 /* The `Once:` opt-out. Quieter than the note it sits under -- it is the
    footnote to the alert, not a second thing to read. */
-.help-popover-alert-once {
+.ia-popover-alert-once {
   display: flex;
   gap: 5px;
   align-items: center;
@@ -377,22 +377,22 @@
   opacity: 0.85;
   cursor: pointer;
 }
-.help-popover-alert-once input { margin: 0; cursor: pointer; }
+.ia-popover-alert-once input { margin: 0; cursor: pointer; }
 
 /* PARKED dark mode, neutralised by a query that never matches. To restore real
    dark support, change this line back to `prefers-color-scheme: dark` (and the
    matching blocks in the other packages' sheets). */
 @media (min-width: 99999px) {
-  .help-popover {
+  .ia-popover {
     border-color: #334155;
     background: #0f172a;
     color: #e2e8f0;
   }
   /* #0369a1 on the dark card fails contrast; the lighter end of the same
      ramp keeps links reading as links in both themes. */
-  .help-popover a { color: #7dd3fc; }
-  .help-popover a:hover { color: #bae6fd; }
+  .ia-popover a { color: #7dd3fc; }
+  .ia-popover a:hover { color: #bae6fd; }
   /* The dark card's body TEXT is #e2e8f0, so the fade has more room to work
      with than it does on white and does not need to go as deep. */
-  .help-popover-body .help-beat-past { opacity: 0.45; }
+  .ia-popover-body .ia-beat-past { opacity: 0.45; }
 }

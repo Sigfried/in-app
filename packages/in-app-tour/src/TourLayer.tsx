@@ -81,13 +81,13 @@ export default function TourLayer() {
        -- hence the +1, which also makes this agree with the map's badge. */
     return (
       <span
-        className="help-tour-dots"
+        className="ia-tour-dots"
         title={`Screen ${revealed + 1} of ${position.beatCount + 1} in this step`}
       >
         {Array.from({ length: position.beatCount }, (_, i) => (
           <span
             key={i}
-            className={i < revealed ? 'help-dot help-dot-on' : 'help-dot'}
+            className={i < revealed ? 'ia-dot ia-dot-on' : 'ia-dot'}
           />
         ))}
       </span>
@@ -125,14 +125,14 @@ export default function TourLayer() {
         blocks={position?.blocks ?? []}
         title={(
           <>
-            {tourLabel && <span className="help-popover-tour">{tourLabel}</span>}
+            {tourLabel && <span className="ia-popover-tour">{tourLabel}</span>}
             {/* Always wrapped, so the beat layout has something to style:
                 `-inline` in tour.css sizes and spaces this span against the
                 tour label beside it. */}
-            <span className="help-popover-title-text">{entry?.title}</span>
+            <span className="ia-popover-title-text">{entry?.title}</span>
           </>
         )}
-        titleClassName={onBeat ? 'help-popover-title-inline' : undefined}
+        titleClassName={onBeat ? 'ia-popover-title-inline' : undefined}
         beforeBody={
           /*
             The ACTION band: what the tour just did, in its own voice.
@@ -144,8 +144,8 @@ export default function TourLayer() {
             kinds of sentence.
           */
           position?.action && (
-            <div className="help-popover-action">
-              <span className="help-popover-action-mark" aria-hidden="true">✓</span>
+            <div className="ia-popover-action">
+              <span className="ia-popover-action-mark" aria-hidden="true">✓</span>
               <div><Markdown>{position.action}</Markdown></div>
             </div>
           )
@@ -153,8 +153,8 @@ export default function TourLayer() {
         afterBody={entry && (
           <>
             <EntryExtras entry={entry} />
-            <div className="help-tour-nav">
-              <span className="help-tour-count" title={`Position ${tourIndex! + 1} of ${positions.length}`}>
+            <div className="ia-tour-nav">
+              <span className="ia-tour-count" title={`Position ${tourIndex! + 1} of ${positions.length}`}>
                 {position?.step} / {stepCount}
               </span>
               {beatDots()}
@@ -165,12 +165,12 @@ export default function TourLayer() {
                 a step in the walk.
               */}
               <button
-                className="help-tour-map-btn"
+                className="ia-tour-map-btn"
                 onClick={() => setMapOpen(v => !v)}
                 aria-expanded={mapOpen}
                 title="Show the tour outline"
               >⊞</button>
-              <span className="help-tour-spacer" />
+              <span className="ia-tour-spacer" />
               {/*
                 The keyboard bindings are announced HERE because nothing else
                 announces them: `←` / `→` / `Esc` work (see the keydown handler
@@ -182,7 +182,7 @@ export default function TourLayer() {
                 disabled={tourIndex === 0}
                 title="Previous (← arrow key)"
               >← back</button>
-              <button onClick={nextStep} className="help-tour-next" title="Next (→ arrow key)">
+              <button onClick={nextStep} className="ia-tour-next" title="Next (→ arrow key)">
                 {tourIndex! + 1 === positions.length ? 'done' : 'next →'}
               </button>
               <button onClick={endTour} title="End the tour and undo what it added (Esc)">✕</button>

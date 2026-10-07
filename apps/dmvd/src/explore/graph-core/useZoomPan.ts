@@ -50,7 +50,7 @@ import { animMs } from './anim';
  * be reached*, and that is why a fitted diagram scrolls at all. Confirmed in
  * the comment below, which cites "anything floated over the canvas" — the
  * popover — as half its purpose. That half is now unnecessary: a popover is in
- * the canvas and bounded by `--help-vh`, so it cannot overflow the viewport
+ * the canvas and bounded by `--ia-vh`, so it cannot overflow the viewport
  * and be unreachable.
  *
  * What the slack still buys is the OTHER half, and it is why this is not zero:
@@ -217,7 +217,7 @@ export function useZoomPan(opts: { min?: number; max?: number } = {}): ZoomPan {
        * What it still cannot express for itself is the VIEWPORT: `100vh`
        * inside a scaled box means 100vh of screen applied to unscaled
        * content, so a `max-height: 100vh` at zoom 0.5 is two viewports tall
-       * on screen. `--help-vh` is that height pre-divided by the zoom.
+       * on screen. `--ia-vh` is that height pre-divided by the zoom.
        *
        * On the wrapper, not the documentElement: these are facts about this
        * canvas's coordinate system, and they inherit to exactly the subtree
@@ -225,7 +225,7 @@ export function useZoomPan(opts: { min?: number; max?: number } = {}): ZoomPan {
        * it is a general fact about the canvas and cheap to publish.
        */
       document.documentElement.style.setProperty('--graph-zoom', String(zoomRef.current));
-      wrapper.style.setProperty('--help-vh', `${window.innerHeight / zoomRef.current}px`);
+      wrapper.style.setProperty('--ia-vh', `${window.innerHeight / zoomRef.current}px`);
     });
 
     if (spacerTimerRef.current) {
@@ -389,7 +389,7 @@ export function useZoomPan(opts: { min?: number; max?: number } = {}): ZoomPan {
   }, [zoomToFit]);
 
   /*
-   * `--help-vh` tracks the WINDOW as well as the zoom, so a resize that does
+   * `--ia-vh` tracks the WINDOW as well as the zoom, so a resize that does
    * not change the zoom still has to republish it. Without this a popover
    * keeps the height bound from whatever the window was when the zoom last
    * moved, which on a shrink lets it run off the bottom.
@@ -398,7 +398,7 @@ export function useZoomPan(opts: { min?: number; max?: number } = {}): ZoomPan {
     const republish = () => {
       const wrapper = wrapperRef.current;
       if (wrapper) {
-        wrapper.style.setProperty('--help-vh', `${window.innerHeight / zoomRef.current}px`);
+        wrapper.style.setProperty('--ia-vh', `${window.innerHeight / zoomRef.current}px`);
       }
     };
     republish();

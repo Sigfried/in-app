@@ -21,15 +21,15 @@ export function EntryExtras({ entry }: { entry: TourEntry }) {
   return (
     <>
       {entry.interactions.length > 0 && (
-        <ul className="help-popover-interactions">
+        <ul className="ia-popover-interactions">
           {entry.interactions.map((it, i) => <li key={i}><Markdown components={MARKDOWN_COMPONENTS}>{it}</Markdown></li>)}
         </ul>
       )}
       {entry.shortcut && (
-        <p className="help-popover-shortcut">Shortcut: <kbd>{entry.shortcut}</kbd></p>
+        <p className="ia-popover-shortcut">Shortcut: <kbd>{entry.shortcut}</kbd></p>
       )}
       {entry.context && (
-        <div className="help-popover-context"><Markdown>{entry.context}</Markdown></div>
+        <div className="ia-popover-context"><Markdown>{entry.context}</Markdown></div>
       )}
     </>
   );
@@ -70,7 +70,7 @@ export function AddressTag({ address, searchFor }: {
   return (
     <button
       type="button"
-      className="help-popover-address"
+      className="ia-popover-address"
       title={`Copy \u201c${searchFor}\u201d \u2014 search the content file for it`}
       onClick={() => {
         navigator.clipboard?.writeText(searchFor).then(

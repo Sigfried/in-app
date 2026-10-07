@@ -124,20 +124,20 @@ describe('a closed popover is not painted', () => {
       `\\n${selector.replace(/[.[\]()*+?^$|\\]/g, '\\$&')}\\s*\\{([^}]*)\\}`,
     ))?.[1];
 
-  it('hides the bare .help-popover class', () => {
+  it('hides the bare .ia-popover class', () => {
     // The UA stylesheet no longer does this for us; see the block comment.
-    expect(css).toMatch(/\n\.help-popover\s*\{\s*display:\s*none;?\s*\}/);
+    expect(css).toMatch(/\n\.ia-popover\s*\{\s*display:\s*none;?\s*\}/);
   });
 
   it('shows it only under [data-open]', () => {
-    expect(ruleFor('.help-popover[data-open]')).toMatch(/display\s*:\s*flex/);
+    expect(ruleFor('.ia-popover[data-open]')).toMatch(/display\s*:\s*flex/);
   });
 });
 
 /**
  * The host restyles the popover through CSS custom properties, and its
  * override sheet must LOAD AFTER the package's. Both rules are a bare
- * `.help-popover`, so specificity cannot break the tie -- only source order
+ * `.ia-popover`, so specificity cannot break the tie -- only source order
  * can, and that order is an import line in `ExploreApp.tsx` that looks
  * incidental and reorders easily (an editor's organise-imports would do it).
  *
@@ -162,19 +162,20 @@ describe('dmvd overrides the popover font size without touching the package', ()
 
   it('sizes every popover child in em, not px', () => {
     // A px font-size on a child would ignore the base and silently opt out of
-    // the one knob. `.help-hint` is deliberately exempt: it is a fixed-position
-    // dot outside the popover, not popover text.
-    // `(?<!-)` so the CUSTOM PROPERTY `--help-font-size: 13px` -- which is the
+    // the one knob.
+    // `(?<!-)` so the CUSTOM PROPERTY `--ia-font-size: 13px` -- which is the
     // base and must be px -- is not read as a child opting out.
-    const pxSized = [...pkg.matchAll(/^(\.help-[^{]*)\{([^}]*)\}/gms)]
-      .filter(([, sel, body]) =>
-        /(?<!-)font-size:\s*[\d.]+px/.test(body) && !sel.includes('.help-hint'))
+    const rules = [...pkg.matchAll(/^(\.ia-[^{]*)\{([^}]*)\}/gms)];
+    // Not vacuous: a prefix rename that this pattern missed would match nothing.
+    expect(rules.length).toBeGreaterThan(10);
+    const pxSized = rules
+      .filter(([, , body]) => /(?<!-)font-size:\s*[\d.]+px/.test(body))
       .map(([, sel]) => sel.trim());
     expect(pxSized).toEqual([]);
   });
 
   it('keeps the package default in the package CSS', () => {
-    expect(pkg).toMatch(/--help-font-size:\s*13px/);
+    expect(pkg).toMatch(/--ia-font-size:\s*13px/);
   });
 
   it("puts dmvd's value in the app sheet, not the package", () => {
@@ -185,10 +186,10 @@ describe('dmvd overrides the popover font size without touching the package', ()
      * package half below still pins a bare `13px`, which is the half that
      * matters: a default has to be a length because it has nothing to track.
      */
-    expect(app).toMatch(/--help-font-size:\s*\S/);
+    expect(app).toMatch(/--ia-font-size:\s*\S/);
     /*
      * Every declaration in the PACKAGE is the package default, whichever
-     * surface it is on. There are two now — `.help-popover` and `.help-map`,
+     * surface it is on. There are two now — `.ia-popover` and `.ia-map`,
      * which is `fixed` and so cannot inherit the popover's — and there will be
      * one per surface that needs the knob.
      *
@@ -198,7 +199,7 @@ describe('dmvd overrides the popover font size without touching the package', ()
      * DEFAULT. The rule is checked directly now, so adding a surface does not
      * fail and an app value creeping back in still does.
      */
-    const inPackage = pkg.match(/--help-font-size:\s*(\d+)px/g) ?? [];
+    const inPackage = pkg.match(/--ia-font-size:\s*(\d+)px/g) ?? [];
     expect(inPackage.length).toBeGreaterThan(0);
     for (const decl of inPackage) expect(decl).toMatch(/13px/);
   });
@@ -220,7 +221,7 @@ describe('dmvd overrides the popover font size without touching the package', ()
      * land — which is why docs/BACKLOG.md §Placement makes deleting it the
      * check rather than a side-benefit.
      */
-    const decl = app.match(/--help-font-size:\s*([^;]+);/)?.[1] ?? '';
+    const decl = app.match(/--ia-font-size:\s*([^;]+);/)?.[1] ?? '';
     expect(decl, 'the dmvd override should still exist').toBeTruthy();
     expect(decl).not.toMatch(/clamp\(/);
     expect(decl).not.toMatch(/var\(--graph-zoom/);
@@ -231,13 +232,13 @@ describe('dmvd overrides the popover font size without touching the package', ()
      * What replaced it, and the one thing a box inside the transform still
      * cannot say for itself. `100vh` inside a scaled container is 100vh of
      * SCREEN applied to unscaled content, so at zoom 0.5 a `max-height: 100vh`
-     * is two viewports tall. `--help-vh` is that height pre-divided by the
+     * is two viewports tall. `--ia-vh` is that height pre-divided by the
      * zoom, published on the wrapper by the hook that owns the transform.
      */
     const zoomPan = readFileSync(
       resolve(__dirname, '../explore/graph-core/useZoomPan.ts'), 'utf8',
     );
-    expect(zoomPan).toMatch(/setProperty\(\s*'--help-vh'/);
+    expect(zoomPan).toMatch(/setProperty\(\s*'--ia-vh'/);
     // Republished on resize too: it tracks the WINDOW as well as the zoom.
     expect(zoomPan).toMatch(/addEventListener\('resize'/);
   });
@@ -336,11 +337,11 @@ describe('navMinWidth', () => {
      * bargain.
      */
     const css = packageSource('@sigfried/in-app-tour', 'src/tour.css');
-    const dots = css.match(/\.help-tour-dots\s*\{([^}]*)\}/)?.[1] ?? '';
+    const dots = css.match(/\.ia-tour-dots\s*\{([^}]*)\}/)?.[1] ?? '';
     expect(dots).toMatch(/flex-wrap:\s*wrap/);
     // ...and the controls beside them must NOT wrap or shrink, or the row
     // would break up instead of the dots giving way.
-    expect(css).toMatch(/\.help-tour-nav button,\s*\n\.help-tour-count\s*\{\s*flex:\s*none/);
+    expect(css).toMatch(/\.ia-tour-nav button,\s*\n\.ia-tour-count\s*\{\s*flex:\s*none/);
   });
 
   it('keeps a long popover from running absurdly tall', () => {
@@ -387,29 +388,29 @@ describe('a tall popover is kept on screen', () => {
      `position-visibility` in order to say it is deliberately absent. */
   const css = packageSource('@sigfried/in-app-anchor', 'src/anchor.css')
     .replace(/\/\*[\s\S]*?\*\//g, '');
-  const popover = css.match(/\n\.help-popover\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+  const popover = css.match(/\n\.ia-popover\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
   /*
    * The ANCHORED rule, separate since 2026-09-09: `position-anchor` and
    * `position-try-fallbacks` had to come off the bare class, because on an
-   * UNANCHORED step they resolved against no anchor and the `--help-shift`
+   * UNANCHORED step they resolved against no anchor and the `--ia-shift`
    * fallback then overrode that step's inline centring — position-try beats
    * inline. See `helpAnchorScoping.test.ts`, which pins the split itself.
    */
   const anchoredRule =
-    css.match(/\.help-popover\[data-anchored\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
+    css.match(/\.ia-popover\[data-anchored\]\s*\{([\s\S]*?)\n\}/)?.[1] ?? '';
 
   it('caps the popover at the viewport height, unconditionally', () => {
-    // `--help-vh`, not `100vh`: inside the canvas's zoom transform the popover
+    // `--ia-vh`, not `100vh`: inside the canvas's zoom transform the popover
     // is laid out in CONTENT coordinates, so the viewport's height has to be
     // divided by the zoom to mean anything here. `useZoomPan` publishes it.
-    expect(popover).toMatch(/max-height:\s*calc\(var\(--help-vh,\s*100vh\)/);
+    expect(popover).toMatch(/max-height:\s*calc\(var\(--ia-vh,\s*100vh\)/);
   });
 
   it('scrolls the BODY rather than growing past that cap', () => {
     // The cap is only survivable because the prose scrolls inside it and the
     // nav row keeps its place; a cap with no scroll just clips the text.
-    expect(css).toMatch(/\.help-popover-body\s*\{[^}]*overflow-y:\s*auto/);
-    expect(css).toMatch(/\.help-popover\[data-open\]\s*\{[^}]*display:\s*flex/);
+    expect(css).toMatch(/\.ia-popover-body\s*\{[^}]*overflow-y:\s*auto/);
+    expect(css).toMatch(/\.ia-popover\[data-open\]\s*\{[^}]*display:\s*flex/);
   });
 
   it('flips out of a side that does not fit instead of hanging off it', () => {
@@ -418,7 +419,7 @@ describe('a tall popover is kept on screen', () => {
     // ANCHORED rule: there is no side to flip out of without an anchor.
     expect(anchoredRule).toMatch(/position-try-fallbacks:[^;]*flip-block/);
     expect(anchoredRule).toMatch(/position-try-fallbacks:[^;]*flip-inline/);
-    expect(css).toMatch(/@position-try\s+--help-shift\s*\{/);
+    expect(css).toMatch(/@position-try\s+--ia-shift\s*\{/);
   });
 
   it('does not hide itself when the anchor scrolls away', () => {

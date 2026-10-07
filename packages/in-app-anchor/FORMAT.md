@@ -196,7 +196,7 @@ give the entry a `Once:` key:
 ```
 
 Every alert in that entry then carries a **Don't show this again** checkbox;
-ticking it stores `help-once-first-visit` in `localStorage`, and on later
+ticking it stores `ia-once-first-visit` in `localStorage`, and on later
 visits those alerts are stripped before the popover renders.
 
 An explicit checkbox rather than a silent show-once counter: with a counter a
@@ -207,12 +207,12 @@ resurrect a dismissed note.
 
 ## Font size is CSS, not a field
 
-Everything inside the popover is sized in `em` off `--help-font-size`, so one
+Everything inside the popover is sized in `em` off `--ia-font-size`, so one
 value scales the whole popover. **Set it in the host's stylesheet, loaded
 after the package's**; the package default is `13px`.
 
 ```css
-.help-popover { --help-font-size: 15px; }
+.ia-popover { --ia-font-size: 15px; }
 ```
 
 ## What the host provides
@@ -222,10 +222,10 @@ after the package's**; the package default is `13px`.
 - Optionally, **mount points**: `registerMountPoint(scope, into)` marks a
   container (a zoomable, scrollable canvas, say) so that a popover anchored
   inside it renders into `into` and shares its coordinate system. The host sets
-  `--help-vh` on such a container to the viewport height in its own
+  `--ia-vh` on such a container to the viewport height in its own
   coordinates, so the popover's height cap survives a zoom.
 - Optionally, `preferBelow(anchorEl)`, true for anchors that should prefer a
   popover below.
 - Optionally, its own dimming: while a dimming ring is up the package sets
-  `data-help-scrim` on `<html>`; a host that dims its own content instead sets
-  `.help-spotlight { --help-scrim: transparent }`.
+  `data-ia-scrim` on `<html>`; a host that dims its own content instead sets
+  `.ia-spotlight { --ia-scrim: transparent }`.

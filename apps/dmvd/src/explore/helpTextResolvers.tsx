@@ -172,19 +172,19 @@ function parseRelationArg(arg: string) {
 export const helpWidgets = {
   edge: (kind: string) =>
     kind in EDGE_STYLE.kinds
-      ? <EdgeSample kind={kind as DrawnKind} width={40} className="help-inline-widget" />
+      ? <EdgeSample kind={kind as DrawnKind} width={40} className="ia-inline-widget" />
       : null,
   relation: (arg: string) => {
     const r = parseRelationArg(arg);
     return r ? (
       <span className="help-inline-relation">
         <code>{r.left}</code>
-        <EdgeSample kind={r.kind} width={40} className="help-inline-widget" />
+        <EdgeSample kind={r.kind} width={40} className="ia-inline-widget" />
         <code>{r.right}</code>
       </span>
     ) : null;
   },
-  loop: () => <LoopIcon title={LOOP_TITLE} className="help-inline-widget" />,
+  loop: () => <LoopIcon title={LOOP_TITLE} className="ia-inline-widget" />,
 };
 
 /**

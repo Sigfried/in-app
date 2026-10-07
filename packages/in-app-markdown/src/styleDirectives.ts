@@ -132,7 +132,7 @@ function visit(node: Node, colors: ColorMap | undefined): void {
     node.data = {
       ...node.data,
       hName: inline ? 'span' : 'div',
-      hProperties: style ? { style, className: 'help-styled' } : {},
+      hProperties: style ? { style, className: 'ia-styled' } : {},
     };
   }
   for (const c of node.children ?? []) visit(c, colors);

@@ -1625,8 +1625,8 @@ export default function OwnershipGraphView({
    *
    * Read from the DOM rather than passed down, and that is the same seam every
    * other help integration here uses: `src/help/` tags whichever elements the
-   * step resolved to (`data-help-anchor`, `data-help-spotlight`) and publishes
-   * `data-help-scrim` on the documentElement while a step is actually dimming
+   * step resolved to (`data-ia-anchor`, `data-ia-spotlight`) and publishes
+   * `data-ia-scrim` on the documentElement while a step is actually dimming
    * — `Highlight: ring` and `none` set nothing, so honouring the field costs
    * nothing here. Nothing is imported from the package and no prop crosses.
    *
@@ -1638,12 +1638,12 @@ export default function OwnershipGraphView({
   const [dimmed, setDimmed] = useState<Set<string> | null>(null);
   useEffect(() => {
     const sync = () => {
-      if (!document.documentElement.hasAttribute('data-help-scrim')) {
+      if (!document.documentElement.hasAttribute('data-ia-scrim')) {
         setDimmed(d => (d === null ? d : null));
         return;
       }
       const lit = new Set<string>();
-      for (const el of document.querySelectorAll('[data-help-anchor], [data-help-spotlight]')) {
+      for (const el of document.querySelectorAll('[data-ia-anchor], [data-ia-spotlight]')) {
         // The tagged element may BE the box or be a row inside it; a merged
         // box whose child row is ringed must not be dimmed.
         const box = el.closest('[data-node-id]')?.getAttribute('data-node-id');
@@ -1656,7 +1656,7 @@ export default function OwnershipGraphView({
     sync();
     const obs = new MutationObserver(sync);
     obs.observe(document.documentElement, {
-      attributes: true, attributeFilter: ['data-help-scrim', 'data-help-anchor', 'data-help-spotlight'],
+      attributes: true, attributeFilter: ['data-ia-scrim', 'data-ia-anchor', 'data-ia-spotlight'],
       childList: true, subtree: true,
     });
     return () => obs.disconnect();

@@ -182,10 +182,10 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
       key={r.index}
       onClick={onClick}
       aria-current={current ? 'step' : undefined}
-      className={`help-map-step${current ? ' help-map-step-here' : ''}`}
+      className={`ia-map-step${current ? ' ia-map-step-here' : ''}`}
     >
-      <span className="help-map-num">{r.step}</span>
-      <span className="help-map-title">{r.title}</span>
+      <span className="ia-map-num">{r.step}</span>
+      <span className="ia-map-title">{r.title}</span>
       {/* How many screens this step runs to. A step with several is the
           thing that makes a tour feel longer than its step count suggests,
           so the number is the honest warning.
@@ -195,7 +195,7 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
           2026-09-08: "don't use the term 'beats' in the title text". */}
       {r.beatCount > 0 && (
         <span
-          className="help-map-beats"
+          className="ia-map-beats"
           title={`${r.beatCount + 1} screens in this step`}
         >
           {r.beatCount + 1}
@@ -218,18 +218,18 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
     <div
       ref={backdropRef}
       popover="manual"
-      className="help-map-backdrop"
+      className="ia-map-backdrop"
       onMouseDown={onClose}
     >
       <div
         role="dialog"
         aria-label={scope === 'all' ? 'All tours' : 'Tour outline'}
-        className="help-map"
+        className="ia-map"
         /* The backdrop closes on mousedown; the panel must not, or every click
            inside it would close the thing being clicked. */
         onMouseDown={e => e.stopPropagation()}
       >
-        <div className="help-map-head">
+        <div className="ia-map-head">
           <div>
             <h2>{scope === 'all' ? 'Tours' : (running ?? 'This tour')}</h2>
             <p>
@@ -238,10 +238,10 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
                 : 'Click any step to jump to it.'}
             </p>
           </div>
-          <button onClick={onClose} title="Close (Esc)" className="help-map-close">✕</button>
+          <button onClick={onClose} title="Close (Esc)" className="ia-map-close">✕</button>
         </div>
 
-        <div className="help-map-body">
+        <div className="ia-map-body">
           {scope === 'tour'
             ? rowsFor(positions).map(r => stepButton(
               r,
@@ -249,15 +249,15 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
               () => { goToStep(r.index); onClose(); },
             ))
             : allRows.map(({ name, rows }) => (
-              <section key={name} className="help-map-tour">
+              <section key={name} className="ia-map-tour">
                 <button
-                  className="help-map-tourname"
+                  className="ia-map-tourname"
                   onClick={() => { startTour(name); onClose(); }}
                 >
                   {name}
                 </button>
                 {tourMeta.get(name)?.description && (
-                  <p className="help-map-blurb">{tourMeta.get(name)!.description}</p>
+                  <p className="ia-map-blurb">{tourMeta.get(name)!.description}</p>
                 )}
                 {rows.map(r => stepButton(
                   r,

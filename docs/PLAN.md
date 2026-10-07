@@ -147,9 +147,9 @@ unattended; Siggie reviewed the result in the app and at a high level on
   its `HELP_TARGET_ATTR`).
 - **`<AnchoredPopover>`**, all props, no context. It owns anchor tagging with
   its `MutationObserver`, scroll-into-view, spotlight rings, the
-  `data-help-scrim` attribute, mounting in a registered mount point
+  `data-ia-scrim` attribute, mounting in a registered mount point
   (`mountPoints.ts`), the wait-for-anchor delay, placement style (with the host's `preferBelow` hint), and
-  rendering the body blocks with all but the last dimmed (`.help-beat-past`).
+  rendering the body blocks with all but the last dimmed (`.ia-beat-past`).
   The popover is not draggable.
 - **`Once:` handling** (`once.tsx`): any popover body can carry a once-alert,
   and the width is computed from the text after stripping. dmvd's content no
@@ -208,14 +208,14 @@ One stylesheet per package, imported by that package's components:
 
 | file | rules |
 |---|---|
-| markdown | `.help-prose` output styles, the alert (`.help-popover-alert*`), `.help-inline-widget`, `.help-styled` |
-| anchor | the `anchor-name` rules, spotlight rings and scrim, the popover shell and its `@position-try` fallbacks, the title, body scroll, popover links, the `Once:` checkbox, `.help-beat-past` |
-| tour | the inline beat title and tour label, action band, nav row, reveal dots, address tag, the map, `.help-popover-interactions`/`-shortcut`/`-context` |
+| markdown | `.ia-prose` output styles, the alert (`.ia-popover-alert*`), `.ia-inline-widget`, `.ia-styled` |
+| anchor | the `anchor-name` rules, spotlight rings and scrim, the popover shell and its `@position-try` fallbacks, the title, body scroll, popover links, the `Once:` checkbox, `.ia-beat-past` |
+| tour | the inline beat title and tour label, action band, nav row, reveal dots, address tag, the map, `.ia-popover-interactions`/`-shortcut`/`-context` |
 | dmvd `src/help/` | hint dots, `body.help-mode` |
 | dmvd `explore/` | `.help-inline-relation`, which styles a dmvd resolver's output |
 
 **Order matters** where rules of equal specificity override each other (e.g.
-`.help-popover-alert p` over `.help-prose p`). Each package's entry imports
+`.ia-popover-alert p` over `.ia-prose p`). Each package's entry imports
 its dependencies first, so the order is markdown, anchor, tour; dmvd's
 `helpTheme.css` must load last.
 
@@ -266,7 +266,7 @@ In this order, one commit each:
    markup.
 4. *Done.* **The app supplies the preferred-side hint** (`preferBelow`) that the anchor package used to
    read from dmvd's `data-graph-direction`.
-5. **Rename what is left to the `ia-` prefix** ("in-app"): classes, CSS
+5. *Done.* **Rename what is left to the `ia-` prefix** ("in-app"): classes, CSS
    variables, `data-help-anchor`/`-spotlight`/`-scope`/`-scrim`/`-popover`,
    the markdown package's internal `data-help-target`. One shared prefix
    because package classes must coexist with a host's CSS (bare `.prose`
@@ -315,7 +315,7 @@ the package something about dmvd.
 | **text resolvers, widgets, colors** | markdown | `{{kind:arg}}`, `widget:name:arg` and color names are all looked up in tables the host passes in. |
 | **`onPushChange` / `onPopChange` / `onJumpChanges` / `onTourStart` / `onTourEnd`** | tour | The tour hands the host each position's `Change:` query to push, asks it to pop one when going back, hands it a whole run for a jump, and says when a tour starts and ends. It counts frames and never interprets a query, so it never learns what a selection is. dmvd composes them against the URL. |
 | **`centerOn`** | anchor | Where a popover with no anchor is centred. dmvd passes nothing (viewport-centred). |
-| **`--help-font-size`** (`--ia-font-size` after §3.2) | anchor | Everything is sized in `em` off this one CSS custom property; a host overrides it. dmvd's override is [`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css). |
+| **`--ia-font-size`** | anchor | Everything is sized in `em` off this one CSS custom property; a host overrides it. dmvd's override is [`helpTheme.css`](../apps/dmvd/src/explore/helpTheme.css). |
 
 > **vs-hub, checked 2026-09-30** (Claude, not yet reviewed): it already uses
 > React 19 and react-markdown 10, which matches. It is plain JSX, so once split

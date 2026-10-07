@@ -154,7 +154,7 @@ describe('Guided tours chooser', () => {
     fireEvent.click(screen.getByRole('button', { name: /guided tours/i }));
     // The map is a `popover="manual"` element jsdom leaves display-none, so it
     // is invisible to role queries; the TourMap tests query it by class too.
-    const map = document.querySelector('.help-map')!;
+    const map = document.querySelector('.ia-map')!;
     expect(map).toBeTruthy();
     expect(map.getAttribute('aria-label')).toBe('All tours');
     expect(screen.queryByRole('dialog', { name: /guided tours/i })).toBeNull();

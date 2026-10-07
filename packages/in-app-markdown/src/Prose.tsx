@@ -14,7 +14,7 @@
  *
  * Named `Prose` rather than `Markdown` so it cannot clash with react-markdown's
  * default import at a call site. The component renders no wrapper: a caller
- * that wants the package's block styles puts the `help-prose` class on its own
+ * that wants the package's block styles puts the `ia-prose` class on its own
  * container.
  */
 

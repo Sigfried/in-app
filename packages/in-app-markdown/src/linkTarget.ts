@@ -39,7 +39,7 @@
  */
 
 /** The prop the marker becomes, read by `MARKDOWN_COMPONENTS.a`. */
-export const TARGET_ATTR = 'data-help-target';
+export const TARGET_ATTR = 'data-ia-target';
 
 /**
  * A markdown link followed by `{{target:value}}`.
@@ -59,7 +59,7 @@ const LINK_THEN_TARGET =
  *
  * An authored title, if there was one, is kept after the marker.
  */
-export const TARGET_TITLE_PREFIX = 'help-target:';
+export const TARGET_TITLE_PREFIX = 'ia-target:';
 
 /**
  * Rewrite `[text](url){{target:x}}` so the target survives markdown parsing.

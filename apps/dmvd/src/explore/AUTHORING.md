@@ -409,7 +409,7 @@ e2e run), so a deployed build has no way to show it.
 
 ## Font size
 
-dmvd sets `--help-font-size` in [`helpTheme.css`](helpTheme.css), imported by
+dmvd sets `--ia-font-size` in [`helpTheme.css`](helpTheme.css), imported by
 `ExploreApp.tsx` after the package and `HelpLayer` imports — same specificity,
 so source order decides.
 

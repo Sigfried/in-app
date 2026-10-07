@@ -53,14 +53,14 @@ describe('inline widgets in help markdown', () => {
     expect(screen.getByTestId('edge-widget')).toBeTruthy();
     expect(seen).toEqual(['own-fwd']);
     // The prose around it survives, inline.
-    expect(document.querySelector('[data-help-popover]')!.textContent).toMatch(/A owns B .*and that is that/);
+    expect(document.querySelector('[data-ia-popover]')!.textContent).toMatch(/A owns B .*and that is that/);
   });
 
   test('without a widget of that name, the alt text stands in', () => {
     setup({});
     expect(screen.queryByTestId('edge-widget')).toBeNull();
-    expect(document.querySelector('[data-help-popover]')!.textContent).toMatch(/A owns B A owns B and that is that/);
+    expect(document.querySelector('[data-ia-popover]')!.textContent).toMatch(/A owns B A owns B and that is that/);
     // No dangling <img> pointing at a URL nothing can load.
-    expect(document.querySelector('[data-help-popover] img')).toBeNull();
+    expect(document.querySelector('[data-ia-popover] img')).toBeNull();
   });
 });

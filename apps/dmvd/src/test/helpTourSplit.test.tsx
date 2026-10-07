@@ -75,11 +75,11 @@ describe('dmvd keeps help and tour apart by disabling entry points', () => {
     setup();
     fireEvent.click(button(/probe help/i));
     fireEvent.keyDown(document, { key: '?' });
-    expect(document.querySelector('.help-map')).toBeNull();
+    expect(document.querySelector('.ia-map')).toBeNull();
     // Control: with help closed, the same key opens it.
     fireEvent.click(button(/probe close help/i));
     fireEvent.keyDown(document, { key: '?' });
-    expect(document.querySelector('.help-map')).not.toBeNull();
+    expect(document.querySelector('.ia-map')).not.toBeNull();
   });
 
   test('the Help menu offers no help entries during a tour', () => {

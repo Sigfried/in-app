@@ -14,11 +14,11 @@ const css = packageSource('@sigfried/in-app-anchor', 'src/anchor.css');
 /** The component that owns the anchor machinery the CSS keys on. */
 const popoverTsx = packageSource('@sigfried/in-app-anchor', 'src/AnchoredPopover.tsx');
 
-/** `.help-popover { ... }` — the bare rule, not the `[data-anchored]` one. */
+/** `.ia-popover { ... }` — the bare rule, not the `[data-anchored]` one. */
 function barePopoverRule(): string {
   // The declaration block of the rule whose selector list is exactly
-  // `.help-popover, .help-map` or `.help-popover`.
-  const m = /\n\.help-popover(?:,\s*\.help-map)?\s*\{([\s\S]*?)\n\}/.exec(css);
+  // `.ia-popover, .ia-map` or `.ia-popover`.
+  const m = /\n\.ia-popover(?:,\s*\.ia-map)?\s*\{([\s\S]*?)\n\}/.exec(css);
   return m?.[1] ?? '';
 }
 
@@ -29,28 +29,28 @@ describe('the anchor machinery is scoped to an anchored step', () => {
    * invisible.
    *
    * An unanchored step is placed by an inline `left`/`top`/`transform` from
-   * `popoverPosition`. While `position-anchor: --help-anchor` sat on the BARE
+   * `popoverPosition`. While `position-anchor: --ia-anchor` sat on the BARE
    * class it applied to those steps too, resolving to nothing — so the default
    * `position-area` could not resolve, the browser walked `position-try-fallbacks`
-   * to `--help-shift`, and that fallback's `inset: 8px auto auto 8px` BEAT the
+   * to `--ia-shift`, and that fallback's `inset: 8px auto auto 8px` BEAT the
    * inline style. Position-try declarations overriding inline is the whole point
    * of position-try, and the one way an inline `top` can lose.
    *
    * It stuck across steps because it is a property of the element's placement
    * state, not of the step.
    */
-  test('`position-anchor` is NOT on the bare .help-popover rule', () => {
+  test('`position-anchor` is NOT on the bare .ia-popover rule', () => {
     expect(barePopoverRule()).not.toMatch(/position-anchor/);
   });
 
-  test('`position-try-fallbacks` is NOT on the bare .help-popover rule', () => {
+  test('`position-try-fallbacks` is NOT on the bare .ia-popover rule', () => {
     expect(barePopoverRule()).not.toMatch(/position-try-fallbacks/);
   });
 
   test('both live on the [data-anchored] rule instead', () => {
-    const m = /\.help-popover\[data-anchored\]\s*\{([\s\S]*?)\n\}/.exec(css);
-    expect(m, '.help-popover[data-anchored] rule is missing').not.toBeNull();
-    expect(m![1]).toMatch(/position-anchor:\s*--help-anchor/);
+    const m = /\.ia-popover\[data-anchored\]\s*\{([\s\S]*?)\n\}/.exec(css);
+    expect(m, '.ia-popover[data-anchored] rule is missing').not.toBeNull();
+    expect(m![1]).toMatch(/position-anchor:\s*--ia-anchor/);
     expect(m![1]).toMatch(/position-try-fallbacks:/);
   });
 
@@ -58,7 +58,7 @@ describe('the anchor machinery is scoped to an anchored step', () => {
     /*
      * The collateral loss of the split above. The commit that scoped the
      * popover's `position-anchor` (4cd814d) also deleted it from
-     * `.help-spotlight`, whose four `anchor()` calls then had no default anchor
+     * `.ia-spotlight`, whose four `anchor()` calls then had no default anchor
      * and were invalid: the ring collapsed to a 4px box at the page origin and
      * its 9999px shadow dimmed the whole viewport with no hole in it. No test
      * mentioned the spotlight, so it shipped (Siggie, 2026-09-09: *"why am i
@@ -67,14 +67,14 @@ describe('the anchor machinery is scoped to an anchored step', () => {
      * The scoping argument does not apply here: the spotlight is rendered only
      * when the anchor resolved, so its name never points at nothing.
      */
-    const m = /\n\.help-spotlight\s*\{([\s\S]*?)\n\}/.exec(css);
-    expect(m, '.help-spotlight rule is missing').not.toBeNull();
-    expect(m![1]).toMatch(/position-anchor:\s*--help-anchor/);
+    const m = /\n\.ia-spotlight\s*\{([\s\S]*?)\n\}/.exec(css);
+    expect(m, '.ia-spotlight rule is missing').not.toBeNull();
+    expect(m![1]).toMatch(/position-anchor:\s*--ia-anchor/);
     expect(m![1]).toMatch(/anchor\(left\)/);
   });
 
   /*
-   * The `--help-spotlight-N` run and `SPOTLIGHT_MAX` must agree: HelpLayer caps
+   * The `--ia-spotlight-N` run and `SPOTLIGHT_MAX` must agree: HelpLayer caps
    * the rings it renders at that constant, and a ring whose index has no CSS
    * rule gets no `position-anchor` -- the 4px-box-at-the-origin failure the
    * test above exists for, one index at a time.
@@ -84,10 +84,10 @@ describe('the anchor machinery is scoped to an anchored step', () => {
     const max = Number(/const SPOTLIGHT_MAX = (\d+)/.exec(layer)?.[1]);
     expect(max, 'SPOTLIGHT_MAX not found in AnchoredPopover.tsx').toBeGreaterThan(0);
     for (let i = 0; i < max; i++) {
-      expect(css, `[data-help-spotlight="--help-spotlight-${i}"] rule is missing`)
-        .toContain(`[data-help-spotlight="--help-spotlight-${i}"]`);
-      expect(css, `.help-spotlight[data-on-spotlight="${i}"] rule is missing`)
-        .toContain(`.help-spotlight[data-on-spotlight="${i}"]`);
+      expect(css, `[data-ia-spotlight="--ia-spotlight-${i}"] rule is missing`)
+        .toContain(`[data-ia-spotlight="--ia-spotlight-${i}"]`);
+      expect(css, `.ia-spotlight[data-on-spotlight="${i}"] rule is missing`)
+        .toContain(`.ia-spotlight[data-on-spotlight="${i}"]`);
     }
   });
 
@@ -99,7 +99,7 @@ describe('the anchor machinery is scoped to an anchored step', () => {
      * on."* `position-area` gives that for free — but only while an area is in
      * effect.
      *
-     * `--help-shift` used to be `position-area: none; inset: 8px auto auto 8px`,
+     * `--ia-shift` used to be `position-area: none; inset: 8px auto auto 8px`,
      * pinning the popover to the viewport's top-left corner. That is the one
      * placement that can cover the element the step points at, and it fired
      * whenever a tall box left no room on any side — the misplacement at 3.2 and
@@ -142,7 +142,7 @@ describe('the anchor machinery is scoped to an anchored step', () => {
      * step and every later one.
      *
      * With no side an LR step prefers BESIDE the box, finds no room, flips twice
-     * and falls through to `--help-shift` -- the top-left corner. Relayout
+     * and falls through to `--ia-shift` -- the top-left corner. Relayout
      * timing is why the first bitten step moved around.
      *
      * Pinned structurally: the value must be published from the tagging effect,

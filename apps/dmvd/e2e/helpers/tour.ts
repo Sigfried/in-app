@@ -7,10 +7,10 @@ import type { Page } from '@playwright/test';
  * DESCRIPTION, which is not a beat -- one click in and you are on beat 1. The
  * popover carries its own address in `data-step-address`: `rows-and-dots` for
  * the description, then `rows-and-dots~1`, `~2`, ... for beats.
- * `.help-tour-count` ("3 / 8") is the STEP counter and reads the same on every
+ * `.ia-tour-count` ("3 / 8") is the STEP counter and reads the same on every
  * beat of a step, so it cannot tell them apart.
  *
- * ⚠️ `data-step-address`, NOT the visible `.help-popover-address` tag. The
+ * ⚠️ `data-step-address`, NOT the visible `.ia-popover-address` tag. The
  * tag is authoring furniture, which `probe.fixture.ts` turns off for every
  * run so the popover measures the same here as in production.
  *
@@ -44,12 +44,12 @@ export interface Placement {
 /** Read the popover's address, or null when no popover is open. */
 export const address = (page: Page) =>
   page.evaluate(() =>
-    document.querySelector('.help-popover[data-open]')?.getAttribute('data-step-address') ?? null);
+    document.querySelector('.ia-popover[data-open]')?.getAttribute('data-step-address') ?? null);
 
-/** Measure the open popover and the element its `--help-anchor` resolved to. */
+/** Measure the open popover and the element its `--ia-anchor` resolved to. */
 export const placement = (page: Page): Promise<Placement> =>
   page.evaluate(() => {
-    const pop = document.querySelector('.help-popover[data-open]');
+    const pop = document.querySelector('.ia-popover[data-open]');
     if (!pop) throw new Error('no open popover');
     const p = pop.getBoundingClientRect();
     const cs = getComputedStyle(pop);
@@ -57,7 +57,7 @@ export const placement = (page: Page): Promise<Placement> =>
     let anchor: DOMRect | null = null;
     for (const el of document.querySelectorAll('*')) {
       const name = getComputedStyle(el).anchorName;
-      if (name && name.includes('--help-anchor')) {
+      if (name && name.includes('--ia-anchor')) {
         const r = el.getBoundingClientRect();
         if (r.width || r.height) anchor = r;
         break;
@@ -80,7 +80,7 @@ export const placement = (page: Page): Promise<Placement> =>
 /** Open a tour step and wait for its popover. */
 export async function openStep(page: Page, tour: string, step: number) {
   await page.goto(`?tour=${tour}&step=${step}`, { waitUntil: 'domcontentloaded' });
-  await page.waitForSelector('.help-popover[data-open]', { timeout: 20_000 });
+  await page.waitForSelector('.ia-popover[data-open]', { timeout: 20_000 });
   await settle(page);
 }
 
@@ -92,7 +92,7 @@ export async function goToAddress(page: Page, want: string, maxClicks = 12): Pro
   for (let i = 0; i <= maxClicks; i++) {
     const at = await address(page);
     if (at === want) return placement(page);
-    const next = page.locator('.help-tour-next');
+    const next = page.locator('.ia-tour-next');
     if (!(await next.count())) break;
     await next.first().click();
     await settle(page);

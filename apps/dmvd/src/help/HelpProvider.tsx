@@ -79,7 +79,7 @@ export function HelpProvider({ children }: { children: ReactNode }) {
         e.stopPropagation();
         e.preventDefault();
         showEntry(el.getAttribute(HELP_TARGET_ATTR)!);
-      } else if (!target.closest('[data-help-popover]')) {
+      } else if (!target.closest('[data-ia-popover]')) {
         dismissEntry();
       }
     }

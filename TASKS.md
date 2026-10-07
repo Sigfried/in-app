@@ -15,7 +15,7 @@ this order:
 | `entry-points` | **Done.** Move the `?` key (and `isInputFocused`) out of `TourProvider` to the app; the app opens `TourMap`. Escape/arrows during a tour stay in the package. |
 | `target-attr` | **Done.** The app names the target attribute (`targetAttr`); the anchor package builds the selector and watches that attribute in its `MutationObserver`. dmvd keeps `data-help-id`. |
 | `side-hint` | **Done.** The app supplies the preferred-side hint the anchor package now reads from dmvd's `data-graph-direction`. |
-| `ia-rename` | Rename the rest to the `ia-` prefix; dmvd's own help names stay. Full scope in PLAN §3.2 step 5. Siggie reruns e2e afterwards (`cd apps/dmvd && pnpm exec playwright test`; the sandbox can't). |
+| `ia-rename` | **Done.** Rename the rest to the `ia-` prefix; dmvd's own help names stay. Full scope in PLAN §3.2 step 5. Siggie reruns e2e afterwards (`cd apps/dmvd && pnpm exec playwright test`; the sandbox can't). |
 
 Each step: typecheck, dmvd vitest and build through nx, then eyeball items
 for Siggie.

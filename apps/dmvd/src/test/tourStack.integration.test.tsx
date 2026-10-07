@@ -186,7 +186,7 @@ describe('tour state stack, end to end', () => {
   const startFirstTourFromOverview = async () => {
     fireEvent.keyDown(document, { key: '?' });
     await screen.findByRole('dialog', { name: 'All tours', hidden: true });
-    const first = [...document.querySelectorAll('.help-map-tourname')]
+    const first = [...document.querySelectorAll('.ia-map-tourname')]
       .find(b => /BioData Catalyst/.test(b.textContent ?? ''))!;
     fireEvent.click(first);
     await screen.findByRole('button', { name: /next|done/i, hidden: true });

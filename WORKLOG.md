@@ -401,3 +401,30 @@ browsers.
   per step" bug) now matches the new call. Behaviour checked with
   `make e2e-probe` against Siggie's dmvd dev server: 6/6 placement specs
   pass — that is the whole e2e suite (`e2e/placement.spec.ts`).
+
+### Step 5, `ia-rename`
+
+- Done by a token script, not by hand: every `help-…` token that occurs in
+  `packages/` was renamed to `ia-…` wherever it appears in packages, dmvd's
+  `src/`, `e2e/`, live docs and Makefile (442 replacements), EXCEPT
+  `help-id` (the default anchor KIND — content-format syntax, see step 3),
+  `help-content`, `help-only`, `help-package*` (prose and file names).
+  dmvd's own names never occur in the packages, so they were untouched by
+  construction: `data-help-id`, `data-help-hint`, `.help-hint`/`--help-hint-N`,
+  `body.help-mode`, `data-help-menu`, `.help-inline-relation`.
+  `apps/dmvd/WORKLOG.md` and `docs/archive/` were excluded: history.
+- Includes `--help-vh`, `--help-muted`, the `@position-try --help-shift*`
+  names, the anchor names, `data-help-scope`/`-popover`/`-scrim`, the
+  markdown package's `data-help-target` and `help-target:` title prefix, and
+  the `Once:` storage-key prefix (`ia-once-…`; dmvd uses no `Once:`, so no
+  saved dismissal is lost).
+- `helpPlacement`'s "every popover child sized in em" test scanned
+  `/^(\.help-…)/` and would have passed VACUOUSLY after the rename; it now
+  scans `.ia-` and asserts it found >10 rules. Grepped tests for other
+  escaped old names: none.
+- Verified in the real app: `make e2e-probe` 6/6 on the dev server, and a
+  throwaway CDP probe on a live tour step: computed `--ia-font-size` 16px
+  (dmvd's override), popover fixed/white, body scrolls, `[data-ia-anchor]`
+  tagged, one `.ia-spotlight` ring, and NO `help-*` class or `data-help-*`
+  attribute in the DOM other than dmvd's own. The hermetic `make e2e`
+  (production build on 4173) is still Siggie's to run.

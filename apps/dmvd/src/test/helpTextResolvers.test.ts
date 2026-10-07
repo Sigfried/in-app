@@ -253,18 +253,18 @@ describe('{{target:…}} on a link', () => {
 
   it('moves the target into the link, out of the prose', () => {
     expect(md('[x](./?tour=a){{target:replace}} rest'))
-      .toBe('[x](./?tour=a "help-target:replace") rest');
+      .toBe('[x](./?tour=a "ia-target:replace") rest');
   });
 
   it('works when the author wrapped the line between link and marker', () => {
     // Content is hand-wrapped at ~76 columns, so the two routinely separate.
     expect(md('[x](./?tour=a)\n{{target:replace}}'))
-      .toBe('[x](./?tour=a "help-target:replace")');
+      .toBe('[x](./?tour=a "ia-target:replace")');
   });
 
   it('keeps a title the author actually wrote', () => {
     expect(md('[x](./?t=a "hi"){{target:replace}}'))
-      .toBe('[x](./?t=a "help-target:replace hi")');
+      .toBe('[x](./?t=a "ia-target:replace hi")');
   });
 
   it('leaves a marker that follows no link visible', () => {
@@ -275,6 +275,6 @@ describe('{{target:…}} on a link', () => {
 
   it('does not need resolvers, since it needs no host knowledge', () => {
     expect(fillPlaceholders('[x](./?t=a){{target:replace}}', undefined))
-      .toBe('[x](./?t=a "help-target:replace")');
+      .toBe('[x](./?t=a "ia-target:replace")');
   });
 });
