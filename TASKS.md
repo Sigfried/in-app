@@ -5,22 +5,35 @@ reasoning behind what was done is in [WORKLOG.md](WORKLOG.md).
 
 ## Start here
 
-**The second pass on the package split, [PLAN §3.2](docs/PLAN.md#32-second-pass).**
-Decided by Siggie on 2026-10-07, not started. Five steps, one commit each, in
-this order:
-
-| Tag | Task |
-|---|---|
-| `exclusive` | **Done.** Help and tour never open together, **blocked rather than handed off**, enforced by the app. Delete dmvd's hand-off code (`HelpProvider`'s `endTour()` calls and tour-started effect, `HelpLayer`'s `!inTour` guard and its test). In dmvd, disable the tour entry points while a help popover is open, and the Help menu and help-mode toggle while a tour runs. |
-| `entry-points` | **Done.** Move the `?` key (and `isInputFocused`) out of `TourProvider` to the app; the app opens `TourMap`. Escape/arrows during a tour stay in the package. |
-| `target-attr` | **Done.** The app names the target attribute (`targetAttr`); the anchor package builds the selector and watches that attribute in its `MutationObserver`. dmvd keeps `data-help-id`. |
-| `side-hint` | **Done.** The app supplies the preferred-side hint the anchor package now reads from dmvd's `data-graph-direction`. |
-| `ia-rename` | **Done.** Rename the rest to the `ia-` prefix; dmvd's own help names stay. Full scope in PLAN §3.2 step 5. Siggie reruns e2e afterwards (`cd apps/dmvd && pnpm exec playwright test`; the sandbox can't). |
-
-Each step: typecheck, dmvd vitest and build through nx, then eyeball items
-for Siggie.
+**vs-hub adopts `in-app-tour`, and its first tour gets written** (PLAN §3
+step 4). Siggie's calls, 2026-10-07: state that is not in vs-hub's URL is
+reached through its tour callbacks, which map `Change:` params onto vs-hub's
+reducers and restore what they overwrote (PLAN §5); the first tour uses
+concept sets from the **N3C Recommended** bundle. Siggie runs vs-hub's dev
+server (`cd apps/vs-hub/frontend && pnpm dev`, http://localhost:3000/vs-hub/).
 
 ## Siggie's
+
+- **Eyeball the second pass (PLAN §3.2) in dmvd.** All five steps are in
+  (`ee415b2`..`e4a8562`). Things to check:
+  - With a help topic open (Help ▾ → *Closing a box*), `Guided tours` is
+    greyed and does not open on hover, and `?` does nothing. Close the
+    popover and both work again.
+  - During a tour, Help ▾ still opens, but its help topics are greyed (with
+    a line saying why); the legend, cases and *Show content ids* still work.
+    **This is narrower than TASKS said** ("disable the Help menu"): the
+    other items open no help popover, and *Show content ids* is used
+    mid-tour. Say if you want the whole menu off.
+  - `?` opens and closes the Overview; during a tour it ends the tour.
+  - A tour on an LR diagram still puts popovers below boxes.
+  - Popover styling unchanged after the `ia-` rename (font size, rings,
+    dimming, map, alert box).
+- **Run the hermetic e2e**: `cd apps/dmvd && make e2e`. Claude ran the same
+  specs through the probe browser against the dev server (6/6).
+- **The default anchor kind is still called `help-id`** (`Anchor:` with no
+  value, or a bare id, means `help-id:<id>`). It is content syntax rather
+  than an attribute, so the rename left it. Rename to something neutral, or
+  keep?
 
 - **Mine dmvd's help-only entries into tours, then turn help off.** Siggie
   kept dmvd's help to check whether its entries carry anything the tours
@@ -30,10 +43,6 @@ for Siggie.
 
 ## Next in the plan
 
-- **vs-hub adopts `in-app-tour`** (PLAN §3 step 4) and its first tour gets
-  written. Do §3.2 first, so vs-hub is not built against names and entry
-  points that are about to change. Blocker to discuss first: much of vs-hub's
-  state is in sessionStorage, not the URL (PLAN §5).
 - **Deferred** (PLAN §3.2): a real build and publishing; move pure tests into
   the packages; give the packages an ESLint config. Before the first publish,
   reconsider handing popover rendering to the app.

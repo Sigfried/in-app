@@ -237,12 +237,12 @@ its dependencies first, so the order is markdown, anchor, tour; dmvd's
 
 ### 3.2 Second pass
 
-Decided by Siggie on 2026-10-07. Steps marked *Done.* are built.
+Decided by Siggie on 2026-10-07; all five steps built the same day.
 
 Siggie's test for whether the split was worth it: **shared + tour, and shared
 + help, should each be shorter than the code was before the split.** Measured
 2026-10-07 (code lines, no comments or blanks): before, 2,199; shared + tour,
-2,118, which passes only narrowly. Shared + help is judged once the help
+2,118, which passes only narrowly (2,111 after the five steps below). Shared + help is judged once the help
 package exists.
 
 In this order, one commit each:

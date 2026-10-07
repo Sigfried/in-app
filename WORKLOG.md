@@ -428,3 +428,13 @@ browsers.
   tagged, one `.ia-spotlight` ring, and NO `help-*` class or `data-help-*`
   attribute in the DOM other than dmvd's own. The hermetic `make e2e`
   (production build on 4173) is still Siggie's to run.
+
+### §3.2 done; the size test
+
+Re-measured with a throwaway comment-stripping counter (block comments,
+`//` lines, JSX comments and blanks dropped; `.ts`/`.tsx`/`.css`, tests
+excluded), calibrated by reproducing 2,199 at `dc2df54`. Before §3.2
+(`6d32956`): markdown 440, anchor 532, tour 1,143, dmvd help 243 (shared +
+tour 2,115; the earlier recorded 2,118 was a slightly different counter).
+After: 440, 535, 1,136, 240 — shared + tour 2,111. §3.2 moved seams; it
+was not expected to shrink anything much.
