@@ -85,6 +85,8 @@ export interface TourApi {
    * `<AnchoredPopover>` at render.
    */
   centerOn?: string;
+  /** The host's target attribute, from `<TourProvider targetAttr>`. */
+  targetAttr: string;
 }
 
 /** Exported so a test can supply a stub API; hosts use `<TourProvider>`. */

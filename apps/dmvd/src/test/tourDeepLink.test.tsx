@@ -76,7 +76,7 @@ function setup() {
   const onJumpChanges = vi.fn();
   const onPushChange = vi.fn();
   render(
-    <TourProvider markdown={MD} onPushChange={onPushChange} onJumpChanges={onJumpChanges}>
+    <TourProvider targetAttr="data-help-id" markdown={MD} onPushChange={onPushChange} onJumpChanges={onJumpChanges}>
       <Probe />
     </TourProvider>,
   );

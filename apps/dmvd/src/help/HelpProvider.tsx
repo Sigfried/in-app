@@ -28,7 +28,7 @@
 import {
   useCallback, useEffect, useMemo, useState, type ReactNode,
 } from 'react';
-import { HelpContext, HELP_MODE_ENABLED, type HelpApi } from './helpContext';
+import { HelpContext, HELP_MODE_ENABLED, HELP_TARGET_ATTR, type HelpApi } from './helpContext';
 
 export function HelpProvider({ children }: { children: ReactNode }) {
   const [helpMode, setHelpMode] = useState(false);
@@ -74,11 +74,11 @@ export function HelpProvider({ children }: { children: ReactNode }) {
     function onClick(e: MouseEvent) {
       const target = e.target as Element | null;
       if (!target) return;
-      const el = target.closest('[data-help-id]');
+      const el = target.closest(`[${HELP_TARGET_ATTR}]`);
       if (el) {
         e.stopPropagation();
         e.preventDefault();
-        showEntry(el.getAttribute('data-help-id')!);
+        showEntry(el.getAttribute(HELP_TARGET_ATTR)!);
       } else if (!target.closest('[data-help-popover]')) {
         dismissEntry();
       }

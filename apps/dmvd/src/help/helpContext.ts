@@ -26,6 +26,12 @@ import { createContext, useContext } from 'react';
  */
 export const HELP_MODE_ENABLED = false;
 
+/**
+ * The attribute dmvd writes on every element help or a tour may point at. The
+ * packages take its NAME (`targetAttr`) and never assume one.
+ */
+export const HELP_TARGET_ATTR = 'data-help-id';
+
 export interface HelpApi {
   helpMode: boolean;
   toggleHelpMode: () => void;

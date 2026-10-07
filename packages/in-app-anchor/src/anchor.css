@@ -16,7 +16,7 @@
    `--help-anchor` is ONE name that MOVES. AnchoredPopover puts `data-help-anchor` on
    whichever element the current step resolves to, so the popover and the ring
    can name a single anchor while the step's anchor is dynamic. It is deliberate
-   that no rule here keys on `[data-help-id]` itself: the element is looked up by
+   that no rule here keys on the host's target attribute itself: the element is looked up by
    its own tag and then MARKED, so one rule covers every kind at once and this
    file names none of the host's. */
 [data-help-anchor] {

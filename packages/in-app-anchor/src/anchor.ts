@@ -3,8 +3,8 @@
  * that answers it at runtime.
  *
  * THE SEAM. Content says `Anchor: kind:arg`. This package splits the pair and
- * matches the whole string against a `data-help-id` the HOST wrote on the
- * element. It never interprets a kind: the host decides what each kind means
+ * matches the whole string against an attribute the HOST wrote on the
+ * element, under a name the host chooses (`targetAttr`). It never interprets a kind: the host decides what each kind means
  * by choosing which elements to tag with it.
  */
 
@@ -18,7 +18,7 @@
 export type Anchor =
   /** No anchor: centre the popover, ring nothing. Authored as `Anchor: none`. */
   | { kind: 'none' }
-  /** `kind:argument`, matched at runtime against a host-written `data-help-id`. */
+  /** `kind:argument`, matched at runtime against the host's target attribute. */
   | { kind: string; arg: string };
 
 /** Parse an `Anchor:` value into an Anchor. `fallbackId` is the entry id. */
@@ -57,9 +57,10 @@ export function parseSpotlight(
  * Resolve an anchor to its element: ONE `querySelectorAll` for the whole
  * anchor string, whatever kind it names.
  *
- * Every anchorable element carries its own anchor in `data-help-id` --
- * `node-box:Participant`, `slot-row:MeasurementObservation.observation_type`
- * -- written by the host at its render site. `help-id:<id>` is the degenerate
+ * Every anchorable element carries its own anchor in the host's target
+ * attribute (`targetAttr`, e.g. `data-help-id`) -- `node-box:Participant`,
+ * `slot-row:MeasurementObservation.observation_type` -- written by the host at
+ * its render site. The host names the attribute; the package never assumes one. `help-id:<id>` is the degenerate
  * case where the kind prefix is the anchor, hence the shape below.
  *
  * Returning null is normal, not an error: the element may be collapsed, not
@@ -69,7 +70,7 @@ export function parseSpotlight(
  * `CSS.escape` because a hand-authored anchor is arbitrary text and must not
  * be able to break out of the selector.
  */
-export function resolveAnchor(anchor: Anchor | undefined): Element | null {
+export function resolveAnchor(anchor: Anchor | undefined, targetAttr: string): Element | null {
   // Destructured rather than narrowed on `anchor.kind`: the union's second
   // member is `{ kind: string; arg: string }`, so `kind === 'none'` does not
   // exclude it and TS keeps `arg` off the narrowed type.
@@ -78,7 +79,7 @@ export function resolveAnchor(anchor: Anchor | undefined): Element | null {
   if (kind === 'none') return null;
   const { arg } = anchor as { kind: string; arg: string };
   const tag = kind === 'help-id' ? arg : `${kind}:${arg}`;
-  const found = document.querySelectorAll(`[data-help-id="${CSS.escape(tag)}"]`);
+  const found = document.querySelectorAll(`[${targetAttr}="${CSS.escape(tag)}"]`);
   /*
    * `querySelectorAll`, not `querySelector`, because a tag is NOT unique.
    *

@@ -68,6 +68,7 @@ function api(over: Partial<Api>): Api {
     position: positions[0],
     stepCount: 2,
     content,
+    targetAttr: 'data-help-id',
     activeId: 'first',
     showEntry: () => {},
     dismissEntry: () => {},

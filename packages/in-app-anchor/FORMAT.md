@@ -8,7 +8,7 @@ per beat ([in-app-tour](../in-app-tour/FORMAT.md)).
 
 Examples use a made-up project tracker, with projects and their tasks.
 
-- [Anchors](#anchors) — `Anchor:` and `data-help-id`
+- [Anchors](#anchors) — `Anchor:` and the host's target attribute
 - [Highlight](#highlight) — `ring`, `dim`, `none`
   - [Spotlight](#spotlight) — ring something other than the anchor
 - [Placement](#placement) — `Position:`, `OffsetX:`, no anchor, `Width:`
@@ -22,14 +22,16 @@ Examples use a made-up project tracker, with projects and their tasks.
 `Anchor:` says which element the popover points at and rings. It is separate
 from the entry's `### id`, which is only identity.
 
-An anchor is matched against a **`data-help-id` attribute the host writes** on
-the element. There are two ways a host writes one:
+An anchor is matched against an **attribute the host writes** on the element.
+The host names the attribute (`targetAttr` on `<AnchoredPopover>` and
+`<TourProvider>`); the examples here use `data-tracker-id`. There are two ways
+a host writes one:
 
-- **Hand-written landmarks.** `data-help-id="project-board"` on the dozen or
+- **Hand-written landmarks.** `data-tracker-id="project-board"` on the dozen or
   so regions worth explaining.
 - **Generated tags, `<kind>:<argument>`.** A row in a list is not worth
   hand-writing a tag for, so the host interpolates it at the render site —
-  `data-help-id={`task-row:${project}.${task}`}` — and the anchor
+  `data-tracker-id={`task-row:${project}.${task}`}` — and the anchor
   `task-row:Apollo.design` finds whatever is wearing exactly that string, right
   now.
 
@@ -37,7 +39,7 @@ the element. There are two ways a host writes one:
 |---|---|
 | *(omitted)* | `help-id:<the entry id>` — the common case, when the entry explains a tagged element and shares its name |
 | `<bare-id>` | `help-id:<bare-id>` — a tagged element under another name |
-| `<kind>:<argument>` | the element tagged `data-help-id="<kind>:<argument>"` |
+| `<kind>:<argument>` | the element tagged `data-tracker-id="<kind>:<argument>"` |
 | `none` | point at nothing; the popover is centred and nothing is ringed |
 
 Only `help-id` and `none` are built in. **Every other kind belongs to the
@@ -49,7 +51,7 @@ knowledge of rows into the package.
 
 **Why an attribute rather than a CSS selector or a plain `id`.** A selector
 breaks silently on any restyle, and nothing in the styled file hints that help
-depends on it. `data-help-id` greps, survives refactors, and is visible at the
+depends on it. A named attribute greps, survives refactors, and is visible at the
 point of use; a plain `id` is a page-wide namespace shared with anything else.
 
 - **A tag need not be unique.** When several elements match, the first one
@@ -214,7 +216,8 @@ after the package's**; the package default is `13px`.
 
 ## What the host provides
 
-- `data-help-id` on every element content may point at.
+- A target attribute on every element content may point at, and its name
+  (`targetAttr`).
 - Optionally, **mount points**: `registerMountPoint(scope, into)` marks a
   container (a zoomable, scrollable canvas, say) so that a popover anchored
   inside it renders into `into` and shares its coordinate system. The host sets

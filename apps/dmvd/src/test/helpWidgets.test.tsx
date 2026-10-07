@@ -33,7 +33,7 @@ function Open() {
 const setup = (widgets?: Record<string, (arg: string) => React.ReactNode>) => {
   render(
     <ProseProvider widgets={widgets}>
-      <TourProvider markdown={MD}>
+      <TourProvider targetAttr="data-help-id" markdown={MD}>
         <HelpProvider>
           <Open />
           <HelpLayer />

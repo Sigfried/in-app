@@ -45,7 +45,7 @@ const noop = () => {};
 
 function setup() {
   render(
-    <TourProvider markdown={MD}>
+    <TourProvider targetAttr="data-help-id" markdown={MD}>
       <HelpProvider>
         <Probe />
         <TourChooser />

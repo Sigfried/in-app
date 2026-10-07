@@ -26,7 +26,7 @@ const body = () => document.querySelector('[data-help-popover] .help-popover-bod
 const setup = (description: string, colors?: Record<string, string>) => {
   render(
     <ProseProvider colors={colors}>
-      <TourProvider markdown={`\n## S\n\n### e\n\n- Title: T\n- Description:\n${description}\n`}>
+      <TourProvider targetAttr="data-help-id" markdown={`\n## S\n\n### e\n\n- Title: T\n- Description:\n${description}\n`}>
         <HelpProvider>
           <Open />
           <HelpLayer />

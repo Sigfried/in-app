@@ -369,3 +369,21 @@ browsers.
   while a help popover is open — that closes the gap left by step 1.
 - The `tourStack.integration` tests for `?` passed unchanged, which is the
   evidence the behaviour moved without changing.
+
+### Step 3, `target-attr`
+
+- `targetAttr` is REQUIRED everywhere (`resolveAnchor(anchor, targetAttr)`,
+  `<AnchoredPopover targetAttr>`, `<TourProvider targetAttr>`, exposed on
+  `TourApi` so `TourLayer` can pass it). A default of `data-help-id` would
+  have left dmvd's name in the package, which is what the step removes.
+- dmvd's name is one constant, `HELP_TARGET_ATTR` in `helpContext.ts`; the
+  markup keeps its literal `data-help-id` attributes.
+- Trap: dmvd's test files are not typechecked, so the four tests that mount
+  `<TourProvider>` would have silently passed `undefined` (selector
+  `[undefined="…"]`) — fixed by hand, found by grep, not by tsc. The
+  `TourApi` stubs in tourChooser/tourMap tests were already missing fields
+  (`overviewOpen` was absent from tourMap's), for the same reason.
+- `content.ts` still calls the default anchor kind `help-id` — a content-model
+  name, not an attribute. Left for Siggie to decide with the step-5 renames.
+- §3.2's heading carried its status, so its anchor changed with the status;
+  the heading is now just "3.2 Second pass" and the status is in the body.

@@ -142,8 +142,9 @@ unattended; Siggie reviewed the result in the app and at a high level on
 **anchor** (`packages/in-app-anchor`)
 
 - `Anchor`, `parseAnchor`, `parseSpotlight`, the placement types and parsers,
-  and `resolveAnchor`, a plain function: a `querySelectorAll` on the
-  host-written `data-help-id`.
+  and `resolveAnchor(anchor, targetAttr)`, a plain function: a
+  `querySelectorAll` on the attribute the host names (dmvd: `data-help-id`,
+  its `HELP_TARGET_ATTR`).
 - **`<AnchoredPopover>`**, all props, no context. It owns anchor tagging with
   its `MutationObserver`, scroll-into-view, spotlight rings, the
   `data-help-scrim` attribute, mounting in a registered mount point
@@ -166,9 +167,9 @@ unattended; Siggie reviewed the result in the app and at a high level on
   parsers, and its own fields. It cuts each entry's lines at the first
   `Beats:` header before any reader sees them, so nothing in markdown or
   anchor knows beats exist.
-- `<TourProvider>`: tour state, the host callbacks (§5), the `?` key (opens or
-  closes the tours Overview, ends a running tour) and Escape/arrows during a
-  tour, the authoring-aid toggle (`addressesStorageKey` lets a host keep an
+- `<TourProvider>`: tour state, the host callbacks (§5), `targetAttr`
+  (passed on to the popover), Escape/arrows during a tour, the authoring-aid
+  toggle (`addressesStorageKey` lets a host keep an
   old storage key), and parse-then-fill of the content.
 - `<TourLayer>`: renders `<AnchoredPopover>` for the current position with
   the tour chrome. `TourMap`, the Overview. `<EntryExtras>` and
@@ -179,6 +180,12 @@ unattended; Siggie reviewed the result in the app and at a high level on
 - Help mode, hint dots, and the single-entry popover the Help menu opens
   (`showEntry`). With help mode off, the menu is the only way into a
   help-only entry.
+- **Help and tour are never open together, enforced by dmvd's entry points**:
+  the `Guided tours` button and `?` do nothing while a help popover is open;
+  the Help menu's help entries and the help-mode toggle are disabled while a
+  tour runs. Neither provider knows about the other.
+- **Entry points are dmvd's**: `TourChooser` holds the Overview's open state
+  and the `?` key (opens or closes the Overview, ends a running tour).
 - It reads the parsed `content` from the tour context rather than parsing the
   file a second time. Siggie, 2026-10-07: acceptable while it lasts, as long
   as the help package, once written, does not depend on the tour.
@@ -228,7 +235,9 @@ its dependencies first, so the order is markdown, anchor, tour; dmvd's
 - **dmvd's tests stay in dmvd.** They are the evidence the split changed
   nothing.
 
-### 3.2 Second pass — decided 2026-10-07, not started
+### 3.2 Second pass
+
+Decided by Siggie on 2026-10-07. Steps marked *Done.* are built.
 
 Siggie's test for whether the split was worth it: **shared + tour, and shared
 + help, should each be shorter than the code was before the split.** Measured
@@ -238,18 +247,18 @@ package exists.
 
 In this order, one commit each:
 
-1. **Help and tour are mutually exclusive, and the calling app enforces it.**
+1. *Done.* **Help and tour are mutually exclusive, and the calling app enforces it.**
    A tour cannot start while a help popover is open, and help cannot open
    while a tour runs: blocked, not handed off. Neither package knows about
    the other or about entry points; an app that wants both decides how to
    keep them apart. dmvd's hand-off code goes (`HelpProvider`'s `endTour()`
    calls and its "tour started, close help" effect, `HelpLayer`'s `!inTour`
    guard).
-2. **Entry points belong to the app.** The `?` key moves out of
+2. *Done.* **Entry points belong to the app.** The `?` key moves out of
    `TourProvider` to the app, and the app opens `TourMap` itself.
    Escape/arrows during a tour stay in the package: they navigate within a
    tour, they are not entry points. (`isInputFocused` goes with `?`.)
-3. **The app names the target attribute** (`targetAttr="data-help-id"` or
+3. *Done.* **The app names the target attribute** (`targetAttr="data-help-id"` or
    similar): the package builds the selector from it and watches it in its
    `MutationObserver`. An attribute name rather than an arbitrary selector,
    because with a selector the observer would have to watch every attribute
@@ -302,7 +311,7 @@ the package something about dmvd.
 
 | seam | package | contract |
 |---|---|---|
-| **anchor kinds** | anchor | Content says `Anchor: kind:arg` (e.g. `entity-row:Specimen`). The package matches that string against a `data-help-id` the host wrote on the element (the host will name that attribute, §3.2), and never interprets it. The host decides what each kind means by choosing which elements to tag. So a checkbox inside a row gets its **own** tag rather than being found as "the input inside the row" — the latter would put knowledge of rows into the package. |
+| **anchor kinds** | anchor | Content says `Anchor: kind:arg` (e.g. `entity-row:Specimen`). The package matches that string against an attribute the host wrote on the element, under a name the host passes (`targetAttr`; dmvd's is `data-help-id`), and never interprets it. The host decides what each kind means by choosing which elements to tag. So a checkbox inside a row gets its **own** tag rather than being found as "the input inside the row" — the latter would put knowledge of rows into the package. |
 | **text resolvers, widgets, colors** | markdown | `{{kind:arg}}`, `widget:name:arg` and color names are all looked up in tables the host passes in. |
 | **`onPushChange` / `onPopChange` / `onJumpChanges` / `onTourStart` / `onTourEnd`** | tour | The tour hands the host each position's `Change:` query to push, asks it to pop one when going back, hands it a whole run for a jump, and says when a tour starts and ends. It counts frames and never interprets a query, so it never learns what a selection is. dmvd composes them against the URL. |
 | **`centerOn`** | anchor | Where a popover with no anchor is centred. dmvd passes nothing (viewport-centred). |
@@ -364,9 +373,9 @@ package is built, in this order:
 6. **`?` means three things** — hint glyph, shortcut, button label. Fixed by
    step 2.
 
-`isInputFocused` (4 lines, now in
-[`TourProvider.tsx`](../packages/in-app-tour/src/TourProvider.tsx)) exists only
-for the `?` shortcut, and moves to the app with `?` (§3.2).
+`isInputFocused` (4 lines, in dmvd's
+[`TourChooser.tsx`](../apps/dmvd/src/explore/TourChooser.tsx)) exists only
+for the `?` shortcut.
 
 ---
 

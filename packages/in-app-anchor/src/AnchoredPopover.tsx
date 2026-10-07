@@ -62,6 +62,13 @@ const WAIT_MS = 600;
 
 export interface AnchoredPopoverProps {
   /**
+   * The attribute the host writes on every element content may point at
+   * (dmvd: `data-help-id`). Anchors are matched against its value, and the
+   * popover watches it to notice an element that retags itself. An attribute
+   * NAME rather than a selector, so the observer can filter on it.
+   */
+  targetAttr: string;
+  /**
    * Identity of what is showing — an entry id — or null for nothing. The
    * anchor is re-tagged and re-scrolled when this changes.
    */
@@ -149,7 +156,7 @@ function mountInto(mount: HTMLElement | null, node: ReactNode): ReactNode {
 }
 
 export default function AnchoredPopover({
-  showing, placementKey, address, anchor, spotlight, highlight: authoredHighlight,
+  targetAttr, showing, placementKey, address, anchor, spotlight, highlight: authoredHighlight,
   side, offsetX, width: authoredWidth, minWidth, centerOn, waitForAnchor, once,
   blocks, title, titleClassName, beforeBody, afterBody,
 }: AnchoredPopoverProps) {
@@ -233,7 +240,7 @@ export default function AnchoredPopover({
     if (!showing) { setAnchored(false); setAnchorSide(undefined); setMount(null); return; }
     let tagged: Element | null = null;
     const sync = () => {
-      const el = resolveAnchor(anchor);
+      const el = resolveAnchor(anchor, targetAttr);
       if (el === tagged) return;
       tagged?.removeAttribute(ANCHOR_ATTR);
       tagged = el;
@@ -265,13 +272,13 @@ export default function AnchoredPopover({
     sync();
     const obs = new MutationObserver(sync);
     /*
-     * `childList` for insertions and removals; the `data-help-id` filter for
+     * `childList` for insertions and removals; the `targetAttr` filter for
      * an element that stays put and RETAGS itself. `ANCHOR_ATTR` is
      * deliberately NOT in the filter: this effect's own write would wake it.
      */
     obs.observe(document.body, {
       childList: true, subtree: true,
-      attributes: true, attributeFilter: ['data-help-id'],
+      attributes: true, attributeFilter: [targetAttr],
     });
     return () => {
       obs.disconnect();
@@ -280,7 +287,7 @@ export default function AnchoredPopover({
       setAnchorSide(undefined);
       setMount(null);
     };
-  }, [showing, anchor]);
+  }, [showing, anchor, targetAttr]);
 
   /*
    * The `Spotlight:` elements, tagged `data-help-spotlight` the same way the
@@ -294,7 +301,7 @@ export default function AnchoredPopover({
     let tagged: Element[] = [];
     const sync = () => {
       const els = spotlight
-        .map(s => resolveAnchor(s))
+        .map(s => resolveAnchor(s, targetAttr))
         .filter((el): el is Element => !!el)
         .slice(0, SPOTLIGHT_MAX);
       if (els.length === tagged.length && els.every((el, i) => el === tagged[i])) return;
@@ -307,14 +314,14 @@ export default function AnchoredPopover({
     const obs = new MutationObserver(sync);
     obs.observe(document.body, {
       childList: true, subtree: true,
-      attributes: true, attributeFilter: ['data-help-id'],
+      attributes: true, attributeFilter: [targetAttr],
     });
     return () => {
       obs.disconnect();
       for (const el of tagged) el.removeAttribute(SPOTLIGHT_ATTR);
       setSpotlitCount(0);
     };
-  }, [showing, spotlight]);
+  }, [showing, spotlight, targetAttr]);
 
   /*
    * Wait for the anchor before showing — see `waitForAnchor`. Narrowly
@@ -351,7 +358,7 @@ export default function AnchoredPopover({
   }, [scrimUp]);
 
   const centerRect = (): DOMRect | null =>
-    centerOn ? resolveAnchor(parseAnchor(centerOn, centerOn))?.getBoundingClientRect() ?? null : null;
+    centerOn ? resolveAnchor(parseAnchor(centerOn, centerOn), targetAttr)?.getBoundingClientRect() ?? null : null;
 
   const ringClass = `help-spotlight${highlight === 'ring' ? ' help-spotlight-ring' : ''}`;
 

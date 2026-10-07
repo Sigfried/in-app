@@ -84,7 +84,7 @@ export interface TourEntry {
   context?: string;
   /**
    * What this entry points at. Omitted in the markdown means "the element
-   * tagged `data-help-id="<id>"`", which is normalised here to
+   * whose target attribute is `<id>`", which is normalised here to
    * `{ kind: 'help-id', arg: id }` so consumers never special-case the
    * default. `Anchor: none` gives `{ kind: 'none' }`.
    */

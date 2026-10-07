@@ -75,12 +75,18 @@ function resolveText(
 }
 
 export function TourProvider({
-  markdown, onPushChange, onPopChange, onJumpChanges, onTourStart, onTourEnd,
+  markdown, targetAttr, onPushChange, onPopChange, onJumpChanges, onTourStart, onTourEnd,
   centerOn, authoringAids = false, skipSections,
   addressesStorageKey = 'in-app-tour.showAddresses', children,
 }: {
   /** The content file. */
   markdown: string;
+  /**
+   * The attribute the host writes on every element content may point at
+   * (dmvd: `data-help-id`); an `Anchor:` is matched against its value. Passed
+   * on to the tour's `<AnchoredPopover>`.
+   */
+  targetAttr: string;
   /**
    * `## ` sections whose `###` headings are prose, not steps. Default
    * `['Format']`. Pass a STABLE array: the content reparses when it changes.
@@ -163,7 +169,7 @@ export function TourProvider({
   /**
    * Where an UNANCHORED popover (`Anchor: none`, or an anchor that did not
    * resolve) is centred. Written in the same `kind:arg` grammar as `Anchor:`,
-   * so `graph-canvas` means the element tagged `data-help-id="graph-canvas"`.
+   * so `graph-canvas` means the element whose `targetAttr` is `graph-canvas`.
    *
    * Centring on the whole viewport puts the popover half over the left panel,
    * which the tour is usually talking ABOUT — the reader cannot see what the
@@ -477,10 +483,11 @@ export function TourProvider({
     stepCount, tours, tourName, tourMeta: content.tourMeta,
     authoringAids, showAddresses: addressesOn, toggleAddresses,
     content,
+    targetAttr,
     ...(centerOn ? { centerOn } : {}),
   }), [tourIndex, startTour, endTour, nextStep, prevStep, goToStep, positions,
        stepCount, tours, tourName, authoringAids, addressesOn,
-       toggleAddresses, content, centerOn]);
+       toggleAddresses, content, targetAttr, centerOn]);
 
   return <TourContext.Provider value={api}>{children}</TourContext.Provider>;
 }

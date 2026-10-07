@@ -57,6 +57,7 @@ function api(over: Partial<Api>): Api {
     position: undefined,
     stepCount: 0,
     content: parseHelpContent(''),
+    targetAttr: 'data-help-id',
     activeId: null,
     showEntry: () => {},
     dismissEntry: () => {},

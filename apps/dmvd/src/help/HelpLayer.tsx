@@ -15,7 +15,7 @@
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { AnchoredPopover, resolveAnchor } from '@sigfried/in-app-anchor';
 import { AddressTag, EntryExtras, useTour } from '@sigfried/in-app-tour';
-import { useHelp } from './helpContext';
+import { HELP_TARGET_ATTR, useHelp } from './helpContext';
 import './help.css';
 
 /**
@@ -66,7 +66,7 @@ export default function HelpLayer() {
   const hints = useMemo(
     () => (helpMode
       ? [...content.entries.values()]
-        .filter(e => resolveAnchor(e.anchor))
+        .filter(e => resolveAnchor(e.anchor, HELP_TARGET_ATTR))
         .slice(0, HINT_MAX)
         .map((e, i) => ({ id: e.id, title: e.title, name: `${HINT_NAME}-${i}` }))
       : []),
@@ -82,7 +82,7 @@ export default function HelpLayer() {
   useLayoutEffect(() => {
     const tagged = hints
       .map(h => {
-        const el = resolveAnchor(content.entries.get(h.id)?.anchor);
+        const el = resolveAnchor(content.entries.get(h.id)?.anchor, HELP_TARGET_ATTR);
         el?.setAttribute(HINT_ATTR, h.name);
         return el;
       })
@@ -118,6 +118,7 @@ export default function HelpLayer() {
       ))}
 
       <AnchoredPopover
+        targetAttr={HELP_TARGET_ATTR}
         showing={entry ? entry.id : null}
         placementKey={activeId ?? 'none'}
         address={entry?.id}
