@@ -76,7 +76,11 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
 - **Node 24.** Pinned in [.nvmrc](.nvmrc) (24.2.0). On node 26, 41 of dmvd's
   tests fail (jsdom `localStorage`). vs-hub's deploy workflow also uses 24.
 - **vs-hub brings its data.** `apps/vs-hub/data/` is ~45 MB of committed
-  Parquet.
+  Parquet. The dev server reads it through `frontend/public/data`, a
+  **gitignored** symlink to `../../data/public`, so a fresh clone has to
+  recreate it (`ln -s ../../data/public apps/vs-hub/frontend/public/data`).
+  Siggie runs the dev server (`cd apps/vs-hub/frontend && pnpm dev`,
+  http://localhost:3000/vs-hub/).
 - **`pnpm install` runs inside the sandbox** because
   [.claude/settings.json](.claude/settings.json) allows writes to
   `~/Library/pnpm` and `~/Library/Caches/pnpm`, and the `registry.npmjs.org`
