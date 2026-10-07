@@ -209,6 +209,7 @@ export function ConceptSetCard(props) {
   return (
     <Card
       variant="outlined"
+      data-tour-id={`cset-card:${cset.codeset_id}`}
       sx={{ display: "inline-block",
             overflow: "scroll!important",
             ...styles,

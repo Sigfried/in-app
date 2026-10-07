@@ -55,6 +55,7 @@ import {AddConcepts} from "./components/AddConcepts";
 // import {EnclaveAuthTest, AuthCallback, Logout, } from "./components/utils";
 import {DEPLOYMENT} from "./env";
 import Button from '@mui/material/Button';
+import {VsHubTour} from "./tour/VsHubTour";
 
 /* structure is:
     <BrowserRouter>                 // from index.js root.render
@@ -193,14 +194,18 @@ function App(props) {
   return (
     <ThemeProvider theme={theme}>
       {/*{ login ? <EnclaveAuthTest /> : null }*/}
-      <div className="App">
-        {/* <ReactQueryDevtools initialIsOpen={false} />*/}
-        <MuiAppBar>
-        </MuiAppBar>
-        {/*{ alertsComponent }*/}
-        <Outlet />
-        {/* Outlet will render the results of whatever nested route has been clicked/activated. */}
-      </div>
+      {/* Tours: inside the router and the reducer providers, which a tour
+          step's Change: is written through. */}
+      <VsHubTour>
+        <div className="App">
+          {/* <ReactQueryDevtools initialIsOpen={false} />*/}
+          <MuiAppBar>
+          </MuiAppBar>
+          {/*{ alertsComponent }*/}
+          <Outlet />
+          {/* Outlet will render the results of whatever nested route has been clicked/activated. */}
+        </div>
+      </VsHubTour>
     </ThemeProvider>
   );
 }

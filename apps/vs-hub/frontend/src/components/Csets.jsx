@@ -128,6 +128,7 @@ export function CsetSearch (props = {}) {
         <TextField
           {...params}
           label="Select concept set"
+          data-tour-id="cset-picker"
           variant="outlined"
           style={{
             width: '100%',

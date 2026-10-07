@@ -29,6 +29,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { cloneDeep } from "lodash";
 import {VERSION, DEPLOYMENT} from "../env";
 import {urlWithSessionStorage, useCodesetIds, useCids, } from '../state/AppState';
+import {ToursButton} from '../tour/VsHubTour';
 // import {client} from "./utils";
 
 const drawerWidth = 240;
@@ -255,6 +256,8 @@ export default function MuiAppBar() {
           </Typography>
 
           {horizontalMenu}
+
+          <ToursButton />
 
           {/*
           <Box sx={{ flexGrow: 0 }}>

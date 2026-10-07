@@ -277,7 +277,9 @@ export function CsetComparisonPage() {
         displayedRows,
       }));
     })();
-  }, [newCset, graphOptions, api_call_group_id]); // todo: why api_call_group_id here? still needed?
+    // codeset_ids: the selection can change while this page is showing (a
+    // tour step adds concept sets; so does the browser's back button).
+  }, [newCset, graphOptions, api_call_group_id, codeset_ids.join(',')]); // todo: why api_call_group_id here? still needed?
 
   useEffect(() => {
     // if (process.env.NODE_ENV === 'test') {
@@ -355,6 +357,7 @@ export function CsetComparisonPage() {
   let infoPanels = [
     <IconButton
         key="toggle-nested"
+        data-tour-id="toggle-nested"
         sx={{ bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' },
            cursor: 'pointer', marginRight: '4px', color: 'white', borderRadius: 1, }}
         onClick={() => {
@@ -812,7 +815,7 @@ function getCollapseIconAndName(
                       verticalAlign: 'top',
                     }}
                 />
-        <span className="concept-name-text">{name}</span>
+        <span className="concept-name-text" data-tour-id={`concept:${row.concept_id}`}>{name}</span>
       </span>
   );
 }
@@ -838,6 +841,7 @@ function getColDefs(props) {
   let coldefs = [
     {
       name: 'Concept name',
+      tourId: 'column:concept-name',
       selector: (row) => row.concept_name,
       format: (row) => {
         let name = row.concept_name;
@@ -852,10 +856,10 @@ function getColDefs(props) {
                                 {/*<RemoveCircleOutline
                                     // this is just here so it indents the same distance as the collapse icons
                                     sx={{fontSize: sizes.collapseIcon, visibility: "hidden"}} /> */}
-                      <span className="concept-name-text">{name}</span>
+                      <span className="concept-name-text" data-tour-id={`concept:${row.concept_id}`}>{name}</span>
                             </span>)
         ) : (
-            <span className="concept-name-text">{name}</span>
+            <span className="concept-name-text" data-tour-id={`concept:${row.concept_id}`}>{name}</span>
         );
         return content;
       },
@@ -881,6 +885,7 @@ function getColDefs(props) {
     },
     {
       name: 'Levels below',
+      tourId: 'column:levels-below',
       headerProps: {
         tooltipContent: 'Levels of descendants below.',
       },
@@ -895,6 +900,7 @@ function getColDefs(props) {
     },
     {
       name: 'Child / descendant concepts',
+      tourId: 'column:descendants',
       headerProps: {
         tooltipContent: 'Counts of direct child and descendant concepts.',
       },
@@ -909,6 +915,7 @@ function getColDefs(props) {
     },
     {
       name: 'Patients',
+      tourId: 'column:patients',
       headerProps: {
         tooltipContent: 'Approximate distinct person count. Small counts rounded up to 20.',
         /*
@@ -956,6 +963,7 @@ function getColDefs(props) {
     },
     {
       // name: "Records",
+      tourId: 'column:records',
       headerProps: {
         tooltipContent: 'Record count. Small counts rounded up to 20. Click to toggle hiding of zero counts.',
         headerContent: (
@@ -987,6 +995,7 @@ function getColDefs(props) {
     },
     {
       name: 'DRC',
+      tourId: 'column:drc',
       headerProps: {
         tooltipContent: 'Sum of descendant concept record counts.',
       },
@@ -1110,6 +1119,7 @@ function getColDefs(props) {
     let def = {
       cset_col,
       codeset_id,
+      tourId: `cset-column:${codeset_id}`,
       headerProps: {
         //tooltipContent: "Click to create and edit new draft of this concept set",
         tooltipContent: `${cset_col.codeset_id} ${cset_col.concept_set_version_title}.

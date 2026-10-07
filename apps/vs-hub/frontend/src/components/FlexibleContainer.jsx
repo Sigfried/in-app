@@ -44,6 +44,7 @@ const itemContent = once(() => {
     style = { ...buttonStyle, display: "inline-block", };
     return (
         <Button
+            data-tour-id={`show:${props.id}`}
             sx={{ ...style, marginRight: "4px" }}
             variant="contained"
             color="primary"

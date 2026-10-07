@@ -85,6 +85,7 @@ export function CsetsDataTable(props) {
     <div
         className="csets-data-table"
         id={show_selected ? "selected-csets-table" : "related-csets-table"}
+        data-tour-id={show_selected ? "selected-csets" : "related-csets"}
     >
       <DataTable
         data={show_selected? selected_csets : relatedCsets}

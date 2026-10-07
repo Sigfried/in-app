@@ -81,6 +81,7 @@ export function ColumnHeader(props) {
   let header = (
     <span
       className="cset-column-header"
+      data-tour-id={coldef.tourId}
       ref={targetRef}
       style={{ ...header_style }}
       {...headerContentProps}

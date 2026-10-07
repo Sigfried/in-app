@@ -1,0 +1,8 @@
+/* VS-Hub's overrides of the tour packages' styles. Imported by VsHubTour.jsx,
+   after the packages' own stylesheets, so equal-specificity rules here win. */
+
+/* Everything in the popover is sized in em off this one property. VS-Hub's
+   table text is 13px; the popover reads better a little larger. */
+.ia-popover {
+  --ia-font-size: 15px;
+}
