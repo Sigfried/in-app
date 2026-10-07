@@ -44,7 +44,7 @@ Short names in this doc: **markdown**, **anchor**, **tour**, **help**.
 | package | npm name | what it does | depends on |
 |---|---|---|---|
 | **markdown** | `@sigfried/in-app-markdown` | Renders authored markdown with the extensions below, on any string, in any component. | react-markdown, remark-directive |
-| **anchor** | `@sigfried/in-app-anchor` | Finds the element a piece of content points at, and draws a popover beside it: placement, mount points, dragging, highlight/spotlight. | markdown |
+| **anchor** | `@sigfried/in-app-anchor` | Finds the element a piece of content points at, and draws a popover beside it: placement, mount points, highlight/spotlight, and a drag hook for a host's fixed overlays. | markdown |
 | **tour** | `@sigfried/in-app-tour` | Tours: parsing steps and beats, the prev/next chrome, the tour map, driving app state through host callbacks. | markdown, anchor |
 | **help** | `@sigfried/in-app-help` | Help mode: hint dots, click-an-element-to-see-its-entry. | markdown, anchor |
 
@@ -155,7 +155,7 @@ see "As built" at the end of this section.
 - From `HelpLayer.tsx`: an **`<AnchoredPopover>`** component, driven by props.
   It owns anchor tagging with its `MutationObserver`, the scroll-into-view,
   spotlight tagging and rings, the `data-help-scrim` attribute, mounting in a
-  registered mount point, the drag handle, the wait-for-anchor delay, and the
+  registered mount point, the wait-for-anchor delay, and the
   placement style (`popoverPosition`, `offsetStyle`, `autoWidth`). It takes
   `centerOn` as a prop and measures the region itself.
 - **`Once:` handling** (`stripAlerts`, the dismiss-once storage, the checkbox
@@ -221,7 +221,7 @@ that package's components:
 | file | rules |
 |---|---|
 | markdown | `.help-prose` output styles (headings, paragraphs, lists, code, links), the alert (`.help-popover-alert*`), `.help-inline-widget`, `.help-styled` |
-| anchor | the `anchor-name` rules, spotlight rings and scrim, the popover shell and its `@position-try` fallbacks, the title and drag handle, body scroll, popover links, the `Once:` checkbox, `.help-beat-past` |
+| anchor | the `anchor-name` rules, spotlight rings and scrim, the popover shell and its `@position-try` fallbacks, the title, body scroll, popover links, the `Once:` checkbox, `.help-beat-past` |
 | tour | the inline beat title and tour label, action band, nav row, reveal dots, address tag, the map, `.help-popover-interactions`/`-shortcut`/`-context` |
 | dmvd `src/help/` | hint dots, `body.help-mode` |
 | dmvd `explore/` | `.help-inline-relation`, which styles a dmvd resolver's output |

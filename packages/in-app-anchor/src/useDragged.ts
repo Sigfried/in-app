@@ -2,13 +2,17 @@
  * Drag an overlay by its header, for as long as it is open.
  *
  * The cheap half of the overlay work (docs/archive/help-package-shipped-2026-09-08.md §1b). Siggie,
- * 2026-09-08: *"don't do any heavy lifting for the overlays."* Two surfaces use
- * it — the tour's step popover and dmvd's legend / example-cases frame — and
- * neither PERSISTS a dragged position: it lasts while the thing is open and the
- * next open comes back where the layout puts it. That is deliberate, not a
- * shortcut. An overlay dragged somewhere useful for one step is usually in the
- * way of the next, and remembering it would need a place to remember per what:
- * per step, per panel, per selection?
+ * 2026-09-08: *"don't do any heavy lifting for the overlays."* dmvd's legend /
+ * example-cases frame uses it, and does not PERSIST a dragged position: it
+ * lasts while the thing is open and the next open comes back where the layout
+ * puts it. That is deliberate, not a shortcut. An overlay dragged somewhere
+ * useful for one step is usually in the way of the next, and remembering it
+ * would need a place to remember per what: per step, per panel, per selection?
+ *
+ * ⚠️ `offset` is VIEWPORT coordinates, so it only suits a `position: fixed`
+ * element. `<AnchoredPopover>` used it until 2026-10-07 and was removed from
+ * it: a popover mounted inside a zoomed canvas is `absolute` in the canvas's
+ * scaled coordinates, and the canvas's own drag-to-pan also took the pointer.
  *
  * ## What it returns
  *

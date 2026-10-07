@@ -696,7 +696,7 @@ one to keep consistent with.
 | surface | draggable now? | why |
 |---|---|---|
 | legend, example cases | **yes**, together | both render into ONE frame, [`HelpPanel.tsx`](../src/explore/HelpPanel.tsx). The handle is its header, and CSS `resize: both` is a free native resizer. |
-| step popover | **in code, but broken** — Siggie, 2026-10-07: never worked right (monorepo [TASKS.md](../../../TASKS.md) `popover-drag`) | handle is its title. §1 removed everything that recomputed its position, so a dragged `left`/`top` survives; it resets on each step change. |
+| step popover | **no** — removed 2026-10-07 | Siggie: *"dragging has never worked right"*, and *"if fixing this is going to take long, just get rid of the feature."* Inside the canvas the popover is `absolute` in the zoomed wrapper's coordinates while `useDragged` writes viewport ones, and the canvas's drag-to-pan took the same pointer. |
 | `TourMap` | no, and should not | a centred modal over a dimmed backdrop that closes as soon as you pick a step. Its own CSS calls it *"a chooser, not an inspector you keep open beside your work"*. |
 | detail drawer | **no** — this is what remains of this item | in-flow `w-96 shrink-0` flex column. Dragging it requires making it an overlay first, which IS the layout change this item is about. |
 

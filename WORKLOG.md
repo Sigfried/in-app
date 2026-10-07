@@ -248,3 +248,32 @@ rule was skipped because Siggie was away and had said to proceed).
   is now spelled out in TASKS `tour-help-exclusive`.
 - Created root TASKS.md as the place a new session starts (none existed);
   CLAUDE.md points to it.
+
+## 2026-10-07 — popover dragging removed
+
+- Siggie's symptom: the drag first carried the canvas boxes along, then the
+  popover drifted down/right on its own, and after release it "flees the
+  cursor". Siggie, mid-investigation: *"if fixing this is going to take long,
+  just get rid of the feature."* Removed from `<AnchoredPopover>`; not fixed.
+- Diagnosis from READING the code, never measured in a browser (the probe
+  browser was up, but removal made measuring moot). Three causes, each needing
+  its own fix and its own browser check, which is why removal won:
+  1. useZoomPan's drag-to-pan listens on the canvas container and pans on any
+     pointerdown outside `[data-pan-ignore]`. The portalled popover is inside
+     that container, so the pan ran alongside the drag ("drags the boxes").
+     React's handler can't stop it: the container's native listener fires
+     before React's root listener sees the event.
+  2. The pan's first move calls `setPointerCapture` on the container, taking
+     the pointer from the title. The title's `pointerup` then never fires, so
+     its `pointermove` listener stays attached after release -- likely the
+     "fleeing".
+  3. `useDragged` writes viewport coordinates (`getBoundingClientRect`), but a
+     popover mounted in the zoomed wrapper is `position: absolute` in the
+     wrapper's scaled coordinates -- likely the down/right drift.
+- `useDragged` stays, exported: dmvd's HelpPanel (legend frame) uses it and is
+  `position: fixed`, where viewport coordinates are right. Its header comment
+  now says so. Deleted the tourStack integration test "a dragged popover drops
+  the anchor machinery"; helpAnchorScoping's pin is now `data-anchored={anchored ? ...}`.
+- If dragging comes back: the popover needs `data-pan-ignore` (host attr --
+  the package would need a neutral one), and coordinates converted into the
+  mount point's space (divide by the wrapper's scale, subtract its origin).

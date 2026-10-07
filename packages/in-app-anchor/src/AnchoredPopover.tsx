@@ -33,7 +33,6 @@ import { createPortal } from 'react-dom';
 import { Prose } from '@sigfried/in-app-markdown';
 import { parseAnchor, resolveAnchor, type Anchor } from './anchor';
 import { mountFor } from './mountPoints';
-import { useDragged } from './useDragged';
 import { dismissOnce, isDismissedOnce, onceComponents, stripAlerts } from './once';
 import { autoWidth, popoverPosition, type Highlight, type Offset, type PopoverSide } from './placement';
 import './anchor.css';
@@ -64,8 +63,7 @@ const WAIT_MS = 600;
 export interface AnchoredPopoverProps {
   /**
    * Identity of what is showing — an entry id — or null for nothing. The
-   * anchor is re-tagged and re-scrolled, and a dragged popover snaps home,
-   * when this changes.
+   * anchor is re-tagged and re-scrolled when this changes.
    */
   showing: string | null;
   /**
@@ -129,7 +127,7 @@ export interface AnchoredPopoverProps {
    * Empty blocks are dropped.
    */
   blocks: string[];
-  /** Title content. The title element is the drag handle. */
+  /** Title content. */
   title: ReactNode;
   /** Extra class on the title element. */
   titleClassName?: string;
@@ -156,14 +154,6 @@ export default function AnchoredPopover({
   blocks, title, titleClassName, beforeBody, afterBody,
 }: AnchoredPopoverProps) {
   const highlight = authoredHighlight ?? 'dim';
-
-  /**
-   * The popover is draggable by its title. Nothing recomputes its position, so
-   * a dragged coordinate has nothing to stomp it. RESET whenever what is
-   * showing changes: a dragged position answers "this one is covering the
-   * thing I want to see", and the next step points somewhere else.
-   */
-  const drag = useDragged();
 
   /*
    * Whether the anchor RESOLVED. An unresolved anchor means `Anchor: none` or
@@ -226,14 +216,6 @@ export default function AnchoredPopover({
    *  is showing (or its anchor) changes, so each one scrolls exactly once. */
   const scrolled = useRef(false);
   useEffect(() => { scrolled.current = false; }, [showing, anchor]);
-
-  /* A dragged popover goes back to its anchor when what is showing changes.
-   * Keyed on identity, not on `anchor` like the scroll above: a relayout can
-   * hand back a new anchor object for the same step, and snapping the popover
-   * home under the reader's cursor mid-drag is exactly what that would do.
-   * `resetDrag` is a `useCallback([])`; `drag` itself is new every render. */
-  const resetDrag = drag.reset;
-  useEffect(() => { resetDrag(); }, [showing, placementKey, resetDrag]);
 
   /*
    * Tag the anchor's element as THE anchor, and scroll it into view.
@@ -400,44 +382,16 @@ export default function AnchoredPopover({
         /* Scopes the anchor machinery in `anchor.css` -- `position-anchor` and
            `position-try-fallbacks` apply ONLY here. An unanchored popover is
            placed by inline style, and a position-try fallback would beat that
-           inline style outright. A DRAGGED popover is unanchored too, for the
-           same reason: while a fallback is in effect its `position-area`
-           overrides the inline one, and the dragged `left`/`top` were read
-           inside the anchor's cell -- "moves in the opposite direction to my
-           cursor" (Siggie, 2026-09-10). */
-        data-anchored={anchored && !drag.offset ? '' : undefined}
+           inline style outright. */
+        data-anchored={anchored ? '' : undefined}
         className="help-popover"
-        style={{
-          ...popoverPosition(anchored, side, offsetX, width,
-                             anchored ? null : centerRect(),
-                             anchorSide),
-          /*
-           * DRAGGED: viewport coordinates ON TOP of the ordinary placement, so
-           * width, `maxHeight` and the rest still apply. `positionArea: 'none'`,
-           * `margin: 0` and `transform: none` go with them: each is an offset
-           * from a placement this box no longer has.
-           */
-          ...(drag.offset ? {
-            positionArea: 'none',
-            left: drag.offset.left,
-            top: drag.offset.top,
-            right: 'auto',
-            bottom: 'auto',
-            margin: 0,
-            transform: 'none',
-          } : {}),
-        }}
+        style={popoverPosition(anchored, side, offsetX, width,
+                               anchored ? null : centerRect(),
+                               anchorSide)}
       >
         {showing && (
           <>
-            {/* The title is the drag handle: always there, always at the top,
-                with no control of its own. */}
-            <h4
-              className={titleClassName ? `help-popover-title ${titleClassName}` : 'help-popover-title'}
-              onPointerDown={drag.onPointerDown}
-              style={{ cursor: drag.offset ? 'grabbing' : 'grab', userSelect: 'none' }}
-              title="Drag to move"
-            >
+            <h4 className={titleClassName ? `help-popover-title ${titleClassName}` : 'help-popover-title'}>
               {title}
             </h4>
 
