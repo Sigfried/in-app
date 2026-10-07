@@ -20,6 +20,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { TourMap, useTour } from '@sigfried/in-app-tour';
+import { useHelp } from '../help/helpContext';
 
 export default function TourChooser() {
   const { tours, tourMeta, startTour } = useTour();
@@ -37,6 +38,12 @@ export default function TourChooser() {
   // Provider state, not local: `?` opens the same Overview (2026-09-10).
   const { overviewOpen: overview, setOverviewOpen: setOverview } = useTour();
   const boxRef = useRef<HTMLDivElement>(null);
+  /*
+   * Help and a tour are never open together, and the app enforces it by
+   * disabling the way in (PLAN §3.2): while a help popover is open, the
+   * button neither opens the list nor the overview.
+   */
+  const blocked = useHelp().activeId !== null;
 
   // Escape closes, and so does a click outside. Capture phase for the same
   // reason HelpMenu uses it: the canvas stops propagation on its own handlers.
@@ -73,9 +80,10 @@ export default function TourChooser() {
        * would vanish while you were reaching for a row below the button.
        * Closing stays with the click-outside and Escape handlers.
        */
-      onMouseEnter={() => setOpen(true)}
+      onMouseEnter={() => { if (!blocked) setOpen(true); }}
     >
       <button
+        disabled={blocked}
         /*
          * CLICK opens the overview, not the list (TASKS 1b, Siggie 2026-09-09).
          * Hover already opens the list, so a click on the same button was a
@@ -89,7 +97,8 @@ export default function TourChooser() {
            as another underlined blue link it would read as chrome among the
            four already in this header. */
         className="text-sm font-semibold px-2.5 py-1 rounded-full bg-white/95
-                   text-blue-700 shadow-sm hover:bg-white hover:shadow"
+                   text-blue-700 shadow-sm hover:bg-white hover:shadow
+                   disabled:opacity-50 disabled:hover:shadow-sm"
       >
         Guided tours
       </button>

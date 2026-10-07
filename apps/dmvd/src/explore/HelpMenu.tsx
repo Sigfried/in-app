@@ -55,7 +55,7 @@ export interface HelpMenuProps {
  *
  * **This list is the ONLY way into a help-only entry today.** The other route
  * was help mode's `?` hints, and `HELP_MODE_ENABLED` is false — `HelpLayer`
- * renders those hints only `if (helpMode && !inTour)`, so a `data-help-id` tag
+ * renders those hints only `if (helpMode)`, so a `data-help-id` tag
  * anchors and rings but opens nothing when clicked. So an entry missing from
  * here is unreachable rather than merely unlisted, which is what
  * docs/tasks.md's caution about deleting menu items is pointing at.
@@ -80,7 +80,14 @@ export default function HelpMenu({
   onOpenLegend, onOpenCases, legendOpen, casesOpen, onClosePanels, anyPanelOpen,
 }: HelpMenuProps) {
   const { showEntry } = useHelp();
-  const { showAddresses, toggleAddresses, authoringAids } = useTour();
+  const { showAddresses, toggleAddresses, authoringAids, tourIndex } = useTour();
+  /*
+   * Help and a tour are never open together, and the app enforces it by
+   * disabling the way in (PLAN §3.2). Only the help ENTRIES are off: the
+   * legend, the cases and the authoring toggle open no help popover, and the
+   * toggle is the one an author wants mid-tour.
+   */
+  const inTour = tourIndex !== null;
   const [open, setOpen] = useState(false);
   const closeTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
@@ -178,10 +185,11 @@ export default function HelpMenu({
           <Separator />
 
           {HELP_ENTRIES.map(e => (
-            <MenuItem key={e.id} onClick={pick(() => showEntry(e.id))}>
+            <MenuItem key={e.id} onClick={pick(() => showEntry(e.id))} disabled={inTour}>
               {e.label}
             </MenuItem>
           ))}
+          {inTour && <Hint className="px-3 pb-1">Help topics are off during a tour.</Hint>}
 
           {/*
             * Authoring aid. Every other item
@@ -214,15 +222,18 @@ export default function HelpMenu({
   );
 }
 
-function MenuItem({ onClick, children }: {
+function MenuItem({ onClick, disabled, children }: {
   onClick: () => void;
+  disabled?: boolean;
   children: React.ReactNode;
 }) {
   return (
     <button
       onClick={onClick}
+      disabled={disabled}
       className="block w-full text-left px-3 py-1.5 text-xs
-                 hover:bg-gray-100 dark:hover:bg-slate-700"
+                 hover:bg-gray-100 dark:hover:bg-slate-700
+                 disabled:opacity-40 disabled:hover:bg-transparent"
     >
       {children}
     </button>
@@ -230,9 +241,9 @@ function MenuItem({ onClick, children }: {
 }
 
 /** Second line on an item, for the ones whose name does not say what they do. */
-function Hint({ children }: { children: React.ReactNode }) {
+function Hint({ className = '', children }: { className?: string; children: React.ReactNode }) {
   return (
-    <span className="block text-[10px] text-gray-400 dark:text-gray-500">
+    <span className={`block text-[10px] text-gray-400 dark:text-gray-500 ${className}`}>
       {children}
     </span>
   );

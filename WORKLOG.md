@@ -325,3 +325,36 @@ The session was long by then; Siggie stopped implementation and asked for
 decisions logged and a cleanup pass. PLAN §3.1 was rewritten from "design +
 As built" into current state; the decisions became PLAN §3.2; TASKS "Start
 here" is §3.2's five steps.
+
+## 2026-10-07 (later) — PLAN §3.2 second pass, unattended
+
+Siggie said: long unattended session, all of §3.2, then vs-hub. Answers
+given before leaving: work on `main`, commit per step; vs-hub's
+sessionStorage state goes through its callbacks (option "a": the push/pop
+callbacks map `Change:` params onto vs-hub's reducers and snapshot what they
+overwrite, rather than moving that state into the URL); vs-hub's first tour
+uses concept sets from the N3C Recommended bundle. Siggie runs vs-hub's dev
+server (`apps/vs-hub/frontend`, `pnpm dev`, :3000/vs-hub/) and the probe
+browsers.
+
+- vs-hub's `frontend/public/data` is a symlink to `../../data/public`, and is
+  gitignored, so the subtree absorb never carried it: the dev server had no
+  data. Recreated by hand (still ignored). Noted in CLAUDE.md.
+
+### Step 1, `exclusive`
+
+- Help entries in the Help menu are disabled during a tour, NOT the whole
+  menu as TASKS worded it. The menu also holds the legend, the cases and the
+  "Show content ids" authoring toggle, none of which opens a help popover,
+  and the toggle is what an author uses mid-tour. Flagged for Siggie.
+- The `Guided tours` button is disabled on `activeId !== null` (a help
+  popover open), not on help mode: help mode is off, and in help mode a
+  click on the chooser is intercepted to show its entry anyway.
+- Gap between this commit and step 2: the `?` key (still in the package)
+  can open the Overview while a help popover is open, and the Overview can
+  start a tour. Closed in step 2, where `?` moves into dmvd.
+- The Overview (TourMap) is in the top layer with a mousedown backdrop, so
+  the Help menu cannot be reached while it is open; nothing to gate there.
+- `helpTourSplit.test.tsx` rewritten: the hand-off tests and the
+  shared-anchor-tag regression test (4bb62e2) went, since neither situation
+  can arise; it now tests the disabled entry points with real providers.

@@ -33,9 +33,9 @@ export interface HelpApi {
   /** The help entry whose popover is open, or null. Never a tour step. */
   activeId: string | null;
   /**
-   * Open one entry's popover. Ends a running tour first: a tour and a help
-   * popover are two popovers, and showing both at once is two answers to
-   * "what am I looking at".
+   * Open one entry's popover. Callers must not offer this while a tour runs:
+   * a tour and a help popover are never open together, and the app enforces
+   * it by disabling its entry points (PLAN §3.2).
    */
   showEntry: (id: string) => void;
   dismissEntry: () => void;

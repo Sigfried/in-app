@@ -13,9 +13,11 @@
  *  - **the Help menu's popover** — one entry, opened by `showEntry`. With help
  *    mode off, this is the only way into a help-only entry.
  *
- * A tour and a help popover are two popovers now. Picking a help entry ends a
- * running tour, and starting a tour closes the help popover and leaves help
- * mode, so the two are never on screen together.
+ * A tour and a help popover are never open together, and neither hands off
+ * to the other: the app's entry points are disabled instead (PLAN §3.2). The
+ * Help menu's entries and the help-mode toggle are off while a tour runs;
+ * the `Guided tours` button is off while help is showing. This provider
+ * does not read the tour's state.
  *
  * Kept from the icd11-playground original because they are real edge cases:
  * capture-phase click interception (so a help click doesn't fall through and
@@ -26,11 +28,9 @@
 import {
   useCallback, useEffect, useMemo, useState, type ReactNode,
 } from 'react';
-import { useTour } from '@sigfried/in-app-tour';
 import { HelpContext, HELP_MODE_ENABLED, type HelpApi } from './helpContext';
 
 export function HelpProvider({ children }: { children: ReactNode }) {
-  const { tourIndex, endTour } = useTour();
   const [helpMode, setHelpMode] = useState(false);
   const [activeId, setActiveId] = useState<string | null>(null);
 
@@ -39,26 +39,15 @@ export function HelpProvider({ children }: { children: ReactNode }) {
     setActiveId(null);
   }, []);
   const dismissEntry = useCallback(() => setActiveId(null), []);
-  const showEntry = useCallback((id: string) => {
-    if (tourIndex !== null) endTour();
-    setActiveId(id);
-  }, [tourIndex, endTour]);
-
-  // A tour starting takes the screen: close the help popover and leave the mode.
-  useEffect(() => {
-    if (tourIndex !== null) { setHelpMode(false); setActiveId(null); }
-  }, [tourIndex]);
+  const showEntry = useCallback((id: string) => setActiveId(id), []);
 
   const toggleHelpMode = useCallback(() => {
-    // Leaving a tour this way is still leaving the tour, so it has to restore
-    // like every other exit.
-    if (tourIndex !== null) endTour();
     setActiveId(null);
     // Gated rather than removed: with help mode off this is the only door,
     // so closing it here means no caller can open the mode by accident.
     if (!HELP_MODE_ENABLED) return;
     setHelpMode(v => !v);
-  }, [tourIndex, endTour]);
+  }, []);
 
   // Cursor affordance; also what the hint dots key off in CSS.
   useEffect(() => {
@@ -105,8 +94,8 @@ export function HelpProvider({ children }: { children: ReactNode }) {
    * `activeId` is in the condition because a popover opened from the Help
    * MENU is not help mode — with help mode off that is the only way most
    * entries are reachable. A running tour's Escape is the tour's
-   * (`TourProvider`), and never reaches a state this acts on: a tour closes
-   * the help popover and leaves the mode when it starts.
+   * (`TourProvider`), and never reaches a state this acts on: help cannot be
+   * showing while a tour runs.
    */
   useEffect(() => {
     if (!helpMode && !activeId) return;

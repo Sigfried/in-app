@@ -776,7 +776,7 @@ export default function ExploreApp() {
  */
 function HelpButton() {
   const { helpMode, toggleHelpMode } = useHelp();
-  const { startTour, content } = useTour();
+  const { startTour, content, tourIndex } = useTour();
 
   /*
    * `?tour` opens a tour on arrival, for a link that drops someone straight
@@ -846,6 +846,9 @@ function HelpButton() {
       {HELP_MODE_ENABLED && (
         <button
           onClick={toggleHelpMode}
+          /* Off during a tour: help and a tour are never open together, and
+             the app enforces it by disabling the way in (PLAN §3.2). */
+          disabled={tourIndex !== null}
           className={`text-sm underline hover:text-white ${helpMode ? 'text-white font-semibold' : 'text-blue-100'}`}
           title="Show a dot on everything that has help (press ? anywhere)"
         >

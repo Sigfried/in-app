@@ -36,18 +36,17 @@ const HINT_MAX = 40;
 
 export default function HelpLayer() {
   const { helpMode, activeId, dismissEntry, showEntry } = useHelp();
-  const { content, tourIndex, showAddresses, centerOn } = useTour();
-  const inTour = tourIndex !== null;
+  const { content, showAddresses, centerOn } = useTour();
   const entry = activeId ? content.entries.get(activeId) : undefined;
 
   /** A hovered entry is transient; a clicked one stays until dismissed. */
   const [pinned, setPinned] = useState(false);
 
-  // Leaving help mode, or starting a tour, drops any pin -- otherwise a
-  // previously pinned popover outlives the mode that produced it.
+  // Leaving help mode drops any pin -- otherwise a previously pinned popover
+  // outlives the mode that produced it.
   useEffect(() => {
-    if (!helpMode || inTour) setPinned(false);
-  }, [helpMode, inTour]);
+    if (!helpMode) setPinned(false);
+  }, [helpMode]);
 
   /*
    * One hint per entry whose anchor is currently on screen, and a per-element
@@ -65,13 +64,13 @@ export default function HelpLayer() {
    * EXISTS, and the browser places the dot on it from there.
    */
   const hints = useMemo(
-    () => (helpMode && !inTour
+    () => (helpMode
       ? [...content.entries.values()]
         .filter(e => resolveAnchor(e.anchor))
         .slice(0, HINT_MAX)
         .map((e, i) => ({ id: e.id, title: e.title, name: `${HINT_NAME}-${i}` }))
       : []),
-    [helpMode, inTour, content],
+    [helpMode, content],
   );
 
   /*
@@ -119,11 +118,7 @@ export default function HelpLayer() {
       ))}
 
       <AnchoredPopover
-        /* Not showing while a tour runs, even for the one commit before
-           HelpProvider's effect clears `activeId`: this popover's cleanup would
-           otherwise run AFTER the tour's popover tagged its anchor, and strip
-           the tag from an element both point at. */
-        showing={entry && !inTour ? entry.id : null}
+        showing={entry ? entry.id : null}
         placementKey={activeId ?? 'none'}
         address={entry?.id}
         anchor={entry?.anchor}
