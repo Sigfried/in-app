@@ -234,3 +234,17 @@ rule was skipped because Siggie was away and had said to proceed).
 - Noted, not changed: two `.help-popover[data-help-popover]` elements are now
   always in the DOM; e2e helpers use `[data-open]`, but a bare
   `locator('.help-popover')` would trip Playwright strict mode.
+
+## 2026-10-07 — Siggie's eyeball of the split; handoff
+
+- Siggie checked the eyeball list in the dev server: styling, tour chrome,
+  rings/dimming, `?`/Escape, legend prose all fine. Two findings: dmvd's
+  content no longer uses `Once:` (confirmed by grep), and popover dragging
+  "has never worked right and definitely doesn't now" — so the drag predates
+  the split, but whether the split made it worse is unknown. Not diagnosed;
+  the next session should ask for the symptom and probe.
+- Siggie did not understand the "Help menu entry → start a tour, and the
+  reverse" item: my list named the action without saying what to expect. It
+  is now spelled out in TASKS `tour-help-exclusive`.
+- Created root TASKS.md as the place a new session starts (none existed);
+  CLAUDE.md points to it.

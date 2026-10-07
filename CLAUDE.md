@@ -1,6 +1,7 @@
 # in-app monorepo
 
-The plan for what gets built here is [docs/PLAN.md](docs/PLAN.md).
+The plan for what gets built here is [docs/PLAN.md](docs/PLAN.md). Open
+work, and where a new session starts, is [TASKS.md](TASKS.md).
 
 ## Context
 
