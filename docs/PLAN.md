@@ -1,7 +1,7 @@
 # Help/Tour packages — plan
 
 **How to read this.** Decisions are in §1 and §3.2. §3.1 describes the
-packages as they are now.
+packages as they are now, and §5 how each app drives them.
 
 ---
 
@@ -35,8 +35,7 @@ Decided (Siggie, 2026-09-30):
 - **The markdown package owns the content-file structure** (§2).
 
 Decided (Siggie, 2026-10-07): help and tour are never open together, and the
-packages leave entry points and that exclusion to the app; the next pass on
-the split is §3.2.
+packages leave entry points and that exclusion to the app (§3.2).
 
 ---
 
@@ -107,24 +106,14 @@ What made this tractable: nothing under `src/help/` imported from dmvd, and
 dmvd's content, anchor tags, resolvers and style overrides all live in
 `src/explore/`.
 
-**Order of work.** Because dmvd is absorbed into the monorepo, the split
-happens there with dmvd's app and tests to check against:
-
-1. Create the monorepo; absorb dmvd and vs-hub (§4). *Done 2026-09-29.*
-2. Carve `apps/dmvd/src/help/` into `packages/in-app-{markdown,anchor,tour}`;
-   dmvd imports them by package name. dmvd's tests and build stay green at each
-   step. *Done 2026-09-30*; how it is built: §3.1.
-3. The second pass, §3.2.
-4. vs-hub adopts `in-app-tour`, and its first tour gets written. *Done
-   2026-10-07*; how vs-hub drives it: §5.
-5. `in-app-help` later (§6).
+**Where it stands.** The monorepo exists with both apps absorbed (§4); the
+split is built (§3.1) and its second pass is in (§3.2); vs-hub runs its
+first tour (§5). Next is `in-app-help` (§6).
 
 ### 3.1 How the split is built
 
-Designed and built by Claude on 2026-09-30 while Siggie had said to run
-unattended; Siggie reviewed the result in the app and at a high level on
-2026-10-07, which produced §3.2. Each of the four stages is its own commit
-(`b7ef3d9`, `585484d`, `b17107e`, `227224c`).
+Built in four commits (`b7ef3d9`, `585484d`, `b17107e`, `227224c`), then
+revised by §3.2.
 
 #### What is where
 
@@ -149,8 +138,8 @@ unattended; Siggie reviewed the result in the app and at a high level on
 - **`<AnchoredPopover>`**, all props, no context. It owns anchor tagging with
   its `MutationObserver`, scroll-into-view, spotlight rings, the
   `data-ia-scrim` attribute, mounting in a registered mount point
-  (`mountPoints.ts`), the wait-for-anchor delay, placement style (with the host's `preferBelow` hint), and
-  rendering the body blocks with all but the last dimmed (`.ia-beat-past`).
+  (`mountPoints.ts`), the wait-for-anchor delay, placement style (with the
+  host's `preferBelow` hint), and rendering the body blocks with all but the last dimmed (`.ia-beat-past`).
   The popover is not draggable.
 - **`Once:` handling** (`once.tsx`): any popover body can carry a once-alert,
   and the width is computed from the text after stripping. dmvd's content no
@@ -169,9 +158,9 @@ unattended; Siggie reviewed the result in the app and at a high level on
   `Beats:` header before any reader sees them, so nothing in markdown or
   anchor knows beats exist.
 - `<TourProvider>`: tour state, the host callbacks (§5), `targetAttr` and
-  `preferBelow` (passed on to the popover), Escape/arrows during a tour, the authoring-aid
-  toggle (`addressesStorageKey` lets a host keep an
-  old storage key), and parse-then-fill of the content.
+  `preferBelow` (passed on to the popover), Escape/arrows during a tour, the
+  authoring-aid toggle (`addressesStorageKey` lets a host keep an old storage
+  key), and parse-then-fill of the content.
 - `<TourLayer>`: renders `<AnchoredPopover>` for the current position with
   the tour chrome. `TourMap`, the Overview. `<EntryExtras>` and
   `<AddressTag>`, exported because dmvd's help popover reuses them.
@@ -236,44 +225,34 @@ its dependencies first, so the order is markdown, anchor, tour; dmvd's
 - **dmvd's tests stay in dmvd.** They are the evidence the split changed
   nothing.
 
-### 3.2 Second pass
+### 3.2 Second pass: what the app owns
 
-Decided by Siggie on 2026-10-07; all five steps built the same day.
+Decided by Siggie on 2026-10-07, after reviewing the split. Each is built.
+
+- **Help and tour are never open together, and the app enforces it** by
+  blocking, not handing off: a tour cannot start while a help popover is
+  open, and help cannot open while a tour runs. Neither package knows about
+  the other.
+- **Entry points belong to the app**: the shortcut key, the button, opening
+  `TourMap`. Escape and the arrows during a tour stay in the package, because
+  they move within a tour rather than into one.
+- **The app names the target attribute** (`targetAttr`); the package builds
+  the selector from it and filters its `MutationObserver` on it. A name
+  rather than an arbitrary selector, because with a selector the observer
+  would have to watch every attribute on the page.
+- **The app supplies the preferred-side hint** (`preferBelow`).
+- **Everything the packages put in a host's page carries the `ia-` prefix**
+  ("in-app"): classes, CSS variables, anchor names, `data-ia-*` attributes.
+  One shared prefix because package classes must coexist with a host's CSS
+  (bare `.prose` collides with Tailwind typography). dmvd's own help names
+  stay `help-`: `data-help-id`, `data-help-hint`, `.help-hint`,
+  `body.help-mode`, `data-help-menu`.
 
 Siggie's test for whether the split was worth it: **shared + tour, and shared
-+ help, should each be shorter than the code was before the split.** Measured
-2026-10-07 (code lines, no comments or blanks): before, 2,199; shared + tour,
-2,118, which passes only narrowly (2,111 after the five steps below). Shared + help is judged once the help
-package exists.
-
-In this order, one commit each:
-
-1. *Done.* **Help and tour are mutually exclusive, and the calling app enforces it.**
-   A tour cannot start while a help popover is open, and help cannot open
-   while a tour runs: blocked, not handed off. Neither package knows about
-   the other or about entry points; an app that wants both decides how to
-   keep them apart. dmvd's hand-off code goes (`HelpProvider`'s `endTour()`
-   calls and its "tour started, close help" effect, `HelpLayer`'s `!inTour`
-   guard).
-2. *Done.* **Entry points belong to the app.** The `?` key moves out of
-   `TourProvider` to the app, and the app opens `TourMap` itself.
-   Escape/arrows during a tour stay in the package: they navigate within a
-   tour, they are not entry points. (`isInputFocused` goes with `?`.)
-3. *Done.* **The app names the target attribute** (`targetAttr="data-help-id"` or
-   similar): the package builds the selector from it and watches it in its
-   `MutationObserver`. An attribute name rather than an arbitrary selector,
-   because with a selector the observer would have to watch every attribute
-   on the page. `data-help-id` stops being a package name; dmvd keeps its
-   markup.
-4. *Done.* **The app supplies the preferred-side hint** (`preferBelow`) that the anchor package used to
-   read from dmvd's `data-graph-direction`.
-5. *Done.* **Rename what is left to the `ia-` prefix** ("in-app"): classes, CSS
-   variables, `data-help-anchor`/`-spotlight`/`-scope`/`-scrim`/`-popover`,
-   the markdown package's internal `data-help-target`. One shared prefix
-   because package classes must coexist with a host's CSS (bare `.prose`
-   collides with Tailwind typography). dmvd's own help names stay `help`:
-   `data-help-hint`, `.help-hint`, `body.help-mode`, `data-help-menu`.
-   The e2e suite selects by these names; Siggie reruns it afterwards.
++ help, should each be shorter than the code was before the split** (code
+lines, no comments or blanks). Before: 2,199. Shared + tour: 2,111
+(2026-10-07), a narrow pass. Shared + help is judged once the help package
+exists.
 
 **Not doing now:**
 
@@ -347,8 +326,8 @@ source; once split out it needs them published as compiled JS plus `.d.ts`.
 ## 6. Help mode — later, in the help package
 
 Help mode is switched off in dmvd (`HELP_MODE_ENABLED = false` in
-[`helpContext.ts`](../apps/dmvd/src/help/helpContext.ts)), which hides its toggle and
-disables the `?` key. The code still works. It has the defects below, so
+[`helpContext.ts`](../apps/dmvd/src/help/helpContext.ts)), which hides its
+toggle. The code still works. It has the defects below, so
 **turning the flag back on is not enough**; they get fixed when the help
 package is built, in this order:
 

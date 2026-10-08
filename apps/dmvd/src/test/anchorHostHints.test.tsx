@@ -1,6 +1,6 @@
 /**
  * What the host tells the anchor package about its own markup (docs/PLAN.md
- * §3.2 steps 3 and 4, in the monorepo root): the attribute anchors are
+ * §3.2, in the monorepo root): the attribute anchors are
  * matched against (`targetAttr`; dmvd's is `data-help-id`), and which anchors
  * prefer a popover below (`preferBelow`; dmvd's reads `data-graph-direction`).
  * Nothing in the package may assume either.

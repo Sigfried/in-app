@@ -474,3 +474,16 @@ was not expected to shrink anything much.
   spec in `apps/dmvd/e2e/` (noted in CLAUDE.md): all 15 positions anchor,
   back/jump/exit states as designed. vs-hub's console errors seen there
   (styled-components unknown props, React 19 `element.ref`) predate this.
+
+### Cleanup pass (2026-10-08)
+
+- PLAN §3.2 rewritten from a numbered to-do list with *Done.* markers into
+  the five decisions as current rules; heading now "Second pass: what the
+  app owns" (TASKS links PLAN, not that anchor). §3's order-of-work list
+  became a one-paragraph "where it stands"; §3.1 lost its who-built-it
+  preamble. §6 no longer says help mode "disables the `?` key" — `?` opens
+  the tours Overview and has nothing to do with help mode now.
+- TASKS: dropped "Try vs-hub's tour" (Siggie did, and the review table
+  replaces it; its fact-check note moved into the table's intro), and
+  rephrased the Help-menu-scope item as a question instead of a correction
+  of earlier TASKS wording.
