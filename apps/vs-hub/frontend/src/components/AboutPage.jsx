@@ -210,7 +210,10 @@ function LoadCodesetIds(props) {
   loadCsetsRef = loadCsetsRef || didntGetRef;
   let [codeset_ids, codesetIdsDispatch] = useCodesetIds();
   const [localCodesetIds, setLocalCodesetIds] = useState(codeset_ids);
-  const testCodesetIds = [400614256, 419757429, 484619125]; // 411456218 : asthma wide
+  // [VSAC] Acute Myocardial Infarction (AMI), [VSAC] Myocardial Infarction,
+  //  MYOCARDIAL INFARCTION (N3C Recommended), [HCUP] Acute myocardial
+  //  infarction: three outside sources against N3C's, partly overlapping
+  const testCodesetIds = [369143650, 673422393, 944073846, 952598834];
   if (isEmpty(codeset_ids)) {
     codeset_ids = localCodesetIds;
   }
@@ -238,7 +241,7 @@ function LoadCodesetIds(props) {
                     }
                   }}
           >
-            Use asthma example concept sets.
+            Use myocardial infarction example concept sets.
           </Button>
         </TextBody>
         <TextField fullWidth multiline

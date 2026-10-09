@@ -538,3 +538,10 @@ was not expected to shrink anything much.
   effect copies named fields into state, so a new field has to be added to
   both the destructure and `setData` — missing that first made the note
   silently absent; the probe caught it.
+- Help / About example replaced (Siggie: "another topic", then include an
+  N3C Recommended set, as a fourth column). Found by a DuckDB triangle search
+  over current, non-archived sets with patients and 15–250 concepts, keeping
+  triples with pairwise Jaccard 0.25–0.85 on csm concepts and distinct names;
+  MI ranked first by patient count. 944073846 MYOCARDIAL INFARCTION is the
+  only N3C Recommended set sharing concepts with the other three. Asthma had
+  only one set in the data.
