@@ -1,6 +1,8 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
+import { StyleSheetManager } from "styled-components";
+import isPropValid from "@emotion/is-prop-valid";
 import { AppWrapper, RoutesContainer /* HookTestApp */ } from "./App";
 
 
@@ -9,14 +11,21 @@ import { AppWrapper, RoutesContainer /* HookTestApp */ } from "./App";
 // in dev; React Router wants the basename without a trailing slash.
 const basename = import.meta.env.BASE_URL.replace(/\/$/, "");
 
+// styled-components 6 forwards every prop to the DOM; react-data-table-component
+// passes column options (compact, grow, right) through its styled cells.
+const shouldForwardProp = (prop: string, target: unknown) =>
+  typeof target === "string" ? isPropValid(prop) : true;
+
 const root = ReactDOM.createRoot(document.getElementById("root"));
 root.render(
-  <BrowserRouter basename={basename}>
-    {/*<HookTestApp />*/}
-    <AppWrapper>
-        <RoutesContainer />
-    </AppWrapper>
-  </BrowserRouter>
+  <StyleSheetManager shouldForwardProp={shouldForwardProp}>
+    <BrowserRouter basename={basename}>
+      {/*<HookTestApp />*/}
+      <AppWrapper>
+          <RoutesContainer />
+      </AppWrapper>
+    </BrowserRouter>
+  </StyleSheetManager>
 );
 
 // If you want to start measuring performance in your app, pass a function

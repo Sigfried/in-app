@@ -487,3 +487,40 @@ was not expected to shrink anything much.
   replaces it; its fact-check note moved into the table's intro), and
   rephrased the Help-menu-scope item as a question instead of a correction
   of earlier TASKS wording.
+
+### vs-hub Legend rework; tooltip and console fixes (2026-10-08/09)
+
+- Legend (`Legend` in NewCset.jsx) rewritten after Siggie agreed to every
+  point of a code-only review: the ✓ was never explained (it means "in
+  expansion"; color says "also in definition"), definition/expansion were
+  undefined, flags were raw field names, rarest case (pink) came first, no
+  link between pink and X, edit-mode instructions styled as headers, nothing
+  about the rest of the table. New sections: reading a cell, flags, editing
+  (only when editing), elsewhere in the table (⊖/⊕, faded repeat rows,
+  header ⓘ, ATLAS/Athena links, click a row for where else it appears).
+  Samples still come from the real `cellContents`/`_cellStyle` via
+  `fakeCell`, so they can't drift. Edit-mode samples are `inert`: their
+  click handlers dispatch to no cset. Siggie then edited the text further
+  (made it longer) before commit.
+- First render had bold term and explanation as two flex columns (label Box
+  was `display:flex`); wrapping the label in a span fixed it. Probe-browser
+  screenshots in both modes; edit mode needs *Create new concept set*, which
+  leaves a draft in the probe browser.
+- includeMapped wording is from memory, unverified (TASKS). The repo has no
+  definition; `expandCset` ignores M for drafted sets.
+- Header (i) tooltips were dead since React 19 (likely since `639a894`, when
+  the TermHub frontend came in on 19). Measured first: Patients header hover
+  opened nothing while a D flag's tooltip did. Cause: Tooltip.jsx did
+  `getReferenceProps({ ref, ...children.props })`; in 19 `props.ref` is the
+  header's `targetRef`, which overwrote the floating-ui ref. Fixed by reading
+  `children.props.ref` and spreading props before `ref`.
+- Manifest "Syntax error": dev only. `%BASE_URL%manifest.json` became
+  `/vs-hub/vs-hub/manifest.json` in dev (Vite substitutes %BASE_URL% and then
+  also prefixes absolute paths), served index.html. Build was right. Plain
+  `/manifest.json` and `/favicon.ico` resolve correctly in both.
+- styled-components 6 unknown-prop warnings (`compact`, `grow`, `right` from
+  react-data-table-component column defs): `StyleSheetManager` with
+  `@emotion/is-prop-valid` at the root in index.tsx (dependency declared in
+  vs-hub's package.json).
+- `.Tooltip` "Click to add/remove" spans that a probe finds on every page
+  are hidden templates in index.html, not stuck tooltips.

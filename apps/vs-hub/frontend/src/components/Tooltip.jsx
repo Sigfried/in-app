@@ -38,15 +38,16 @@ const Tooltip = ({
     useDismiss(context),
   ]);
 
-  // Preserve the consumer's ref
+  // Preserve the consumer's ref. In React 19 it is children.props.ref, so it
+  //  must not be spread over the merged ref, or the tooltip never anchors.
   const ref = useMemo(
-    () => mergeRefs([reference, children.ref]),
+    () => mergeRefs([reference, children.props.ref]),
     [reference, children]
   );
 
   return (
     <>
-      {cloneElement(children, getReferenceProps({ ref, ...children.props }))}
+      {cloneElement(children, getReferenceProps({ ...children.props, ref }))}
       {open && (
         <div
           ref={floating}

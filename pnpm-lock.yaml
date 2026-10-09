@@ -153,6 +153,9 @@ importers:
       '@duckdb/duckdb-wasm':
         specifier: ^1.29.0
         version: 1.32.0
+      '@emotion/is-prop-valid':
+        specifier: ^1.4.0
+        version: 1.4.0
       '@emotion/react':
         specifier: ^11.11.1
         version: 11.14.0(@types/react@19.3.0)(react@19.3.0)
