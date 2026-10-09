@@ -524,3 +524,17 @@ was not expected to shrink anything much.
   vs-hub's package.json).
 - `.Tooltip` "Click to add/remove" spans that a probe finds on every page
   are hidden templates in index.html, not stuck tooltips.
+- Concept search crashed ("Why are you sending duplicate param values?"):
+  `conceptSearch` in duckdb/queries.js returned `[{concept_id}]` rows, while
+  its comment and AddConcepts expect bare ids; `fetchAndCacheItems` turned
+  every row into "[object Object]". Now returns ids. Search results are
+  cached in localStorage under `search_str`, so a term searched before the
+  fix can still return bad rows until the cache clears.
+- Comparison page crashed on a codeset_id not in vs-hub's data (the Help /
+  About asthma example, 400614256 419757429 484619125 — TermHub-era ids; the
+  data has only [VSAC] Asthma 602584947 and its old version 972907274).
+  `fetchGraphData` now drops missing ids and returns `missingCodesetIds`,
+  which the page shows as a note (alone if nothing else is left). The page
+  effect copies named fields into state, so a new field has to be added to
+  both the destructure and `setData` — missing that first made the note
+  silently absent; the probe caught it.

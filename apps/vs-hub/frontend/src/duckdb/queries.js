@@ -133,7 +133,7 @@ export async function conceptSearch(searchStr) {
     WHERE concept_name ILIKE '${like}'
     ORDER BY total_cnt DESC, vocabulary_id, concept_name
   `);
-  return rows;
+  return rows.map((r) => r.concept_id);
 }
 
 // related-cset-concept-counts (concept_ids) — for a set of concepts, find every

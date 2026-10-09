@@ -123,7 +123,9 @@ export async function fetchGraphData(props) {
   x.isExcluded = true;
    */
 
-  selected_csets = codeset_ids.map(d => selected_csets[d]); // to get them in the order asked for
+  // a codeset_id from an old link or example may not be in vs-hub's data
+  const missingCodesetIds = codeset_ids.filter(d => !selected_csets[d]);
+  selected_csets = codeset_ids.map(d => selected_csets[d]).filter(Boolean); // to get them in the order asked for
 
   if (!isEmpty(newCset)) {
     selected_csets.push(newCset);
@@ -163,6 +165,7 @@ export async function fetchGraphData(props) {
     ...graphData,
     concept_ids,
     selected_csets,
+    missingCodesetIds,
     conceptLookup,
     csmi,
     concepts,
@@ -200,7 +203,11 @@ export function CsetComparisonPage() {
     researchers,
     // currentUserId,
     specialConcepts,
+    missingCodesetIds = [],
   } = data;
+  const missingNote = isEmpty(missingCodesetIds) ? null : (
+      <p>Not in VS-Hub's data, so not shown: concept set{missingCodesetIds.length > 1 ? 's' : ''} {missingCodesetIds.join(', ')}.</p>
+  );
 
   useEffect(() => {
     (async () => {
@@ -232,6 +239,7 @@ export function CsetComparisonPage() {
         csmi,
         concepts,
         specialConcepts,
+        missingCodesetIds,
       } = graphData;
 
       // let _gc = new GraphContainer({ ...graphData, concepts, specialConcepts, csmi });
@@ -273,6 +281,7 @@ export function CsetComparisonPage() {
         researchers,
         // currentUserId,
         specialConcepts,
+        missingCodesetIds,
         gc: _gc,
         displayedRows,
       }));
@@ -311,6 +320,9 @@ export function CsetComparisonPage() {
       !isEmpty(newCset) && !isEmpty(conceptLookup) &&
       newCsetAtlasWidget(newCset, conceptLookup), [newCset, conceptLookup]);
 
+  if (missingNote && isEmpty(selected_csets) && isEmpty(newCset)) {
+    return <div style={{margin: 10}}>{missingNote}</div>;
+  }
   if (!gc || isEmpty(graphOptions) || isEmpty(displayedRows) ||
       isEmpty(concepts)) {
     // sometimes selected_csets and some other data disappears when the page is reloaded
@@ -601,6 +613,7 @@ export function CsetComparisonPage() {
   return (
       <div style={{margin: 10}}>
         <span data-testid="comp-page-loading"></span>
+        {missingNote}
         {csetCard}
         <Box
             ref={infoPanelRef}
