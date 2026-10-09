@@ -3,7 +3,7 @@
 //  new cset also
 
 import BlockIcon from "@mui/icons-material/Block";
-import {Add, Info} from "@mui/icons-material";
+import {Add, AddCircle, Info, RemoveCircleOutline} from "@mui/icons-material";
 import {iconStyle} from './dataTableUtils';
 import Box from "@mui/material/Box";
 import Typography from "@mui/material/Typography";
@@ -275,104 +275,113 @@ function fakeCell(props) {
     </Box>
   );
 }
+// Legend samples for things outside the concept set columns
+const legendGlyph = (glyph) => (
+  <Box sx={{display: "flex", alignItems: "center", justifyContent: "center", height: "100%", gap: "6px"}}>
+    {glyph}
+  </Box>
+);
+const collapseIconStyle = {fontSize: "1rem"};
+
 export function Legend({editing=false}) {
-  let itemTypes = {
-    "Color meanings": {},
-    "Concept is in the definition but not the expansion": {
-      content: fakeCell({editing: false, flags: "i"}),
+  const sections = [
+    {
+      intro: <>
+        The rules governing concept set definition and expansion come from OHDSI's ATLAS concept
+        set manager. Each set is a collection of definition rows, each consisting of an OMOP concept_id
+        and any combination three true/false flags described below. You can copy sets from here into ATLAS.
+      </>,
+      items: [],
     },
-    "Concept is in the expansion but not the definition": {
-      content: fakeCell({editing: false, flags: "c"}),
+    {
+      title: "Reading a concept set cell",
+      intro: <>
+        Each concept set has a column on the right. A concept's <b>definition</b> is the list
+        of concepts its author chose, each with flags; its <b>expansion</b> is
+        the full list of concepts the definition produces. A {CHECKMARK} means
+        the concept is in the expansion; the color says whether it is also in
+        the definition.
+      </>,
+      items: [
+        { sample: fakeCell({flags: "ci"}),
+          label: <><b>In the definition and the expansion.</b> The author listed this concept.</> },
+        { sample: fakeCell({flags: "c"}),
+          label: <><b>In the expansion only.</b> The author didn't list it; a definition concept's flags brought it in, usually as a descendant.</> },
+        { sample: fakeCell({flags: "i"}),
+          label: <><b>In the definition but not the expansion.</b> Usually because it is excluded (X, below).</> },
+        { sample: fakeCell({flags: ""}),
+          label: <><b>Not in the set.</b> Neither listed nor produced, or removed by an excluded concept with D.</> },
+      ],
     },
-    "Concept is in the definition and the expansion": {
-      content: fakeCell({editing: false, flags: "ci"}),
+    {
+      title: "Definition flags",
+      intro: <>
+        Flags appear after the {CHECKMARK} on definition concepts, and only when
+        they are on. Hover over one for its name.
+      </>,
+      items: [
+        { sample: fakeCell({flags: "ciD"}),
+          label: <><b>D, include descendants.</b> The expansion also gets every concept below this one in the hierarchy.</> },
+        { sample: fakeCell({flags: "ciM"}),
+          label: <><b>M, include mapped.</b> The expansion also gets non-standard concepts that map to this one.</> },
+        { sample: fakeCell({flags: "iX"}),
+          label: <><b>X, exclude.</b> Removes this concept from the expansion. With D, its descendants are removed too.</> },
+        { sample: fakeCell({flags: "ciDM"}),
+          label: <>Flags combine: this concept brings in its descendants and mapped concepts.</> },
+      ],
     },
-    "Concept is not in this concept set at all": {
-      content: fakeCell({editing: false, flags: ""}),
+    editing && {
+      title: "Editing a new concept set",
+      intro: <>Clicking NEW CONCEPT SET creates a new column in whichIn the column of the set you are editing, cells can be clicked.</>,
+      items: [
+        { inert: true, sample: fakeCell({editing: true, flags: ""}),
+          label: <><b>+</b> adds the concept to the definition.</> },
+        { inert: true, sample: fakeCell({editing: true, flags: "c"}),
+          label: <>Already in the expansion; <b>+</b> adds it to the definition too.</> },
+        { inert: true, sample: fakeCell({editing: true, flags: "ciD"}),
+          label: <><BlockIcon sx={{width: 12, height: 12}}/> removes the concept from the definition.
+            Click <b>D</b>, <b>M</b> or <b>X</b> to turn a flag on or off: dark is on, faded is off.</> },
+      ],
     },
-    "Definition flags": {},
-    "includeDescendants": {
-      content: fakeCell({editing: false, flags: "ciD"}),
+    {
+      title: "Elsewhere in the table",
+      items: [
+        { sample: legendGlyph(<><RemoveCircleOutline sx={collapseIconStyle}/><AddCircle sx={collapseIconStyle}/></>),
+          label: <><b>Collapse or expand</b> a concept's children.</> },
+        { sample: legendGlyph(<span style={{opacity: .4}}>Concept</span>),
+          label: <><b>Faded row:</b> a concept that already appeared above under another parent.
+                   These only appear if you unhide "All but first occurrence" in the STATS AND OPTIONS dialog.</> },
+        { sample: legendGlyph(<Info sx={iconStyle}/>),
+          label: <>On a column header: hover for what the column shows.</> },
+        { sample: legendGlyph(<><img height={14} src="atlas.ico" alt="ATLAS"/><img height={14} src="athena.ico" alt="Athena"/></>),
+          label: <>Open the concept in ATLAS or Athena.</> },
+        { sample: null,
+          label: <>Click a concept's row for its details, including every place it appears in the table.</> },
+      ],
     },
-    "includeMapped": {
-      content: fakeCell({editing: false, flags: "ciM"}),
-    },
-    "isExcluded": {
-      content: fakeCell({editing: false, flags: "iX"}),
-    },
-  }
-  if (editing) {
-    itemTypes = {
-      ...itemTypes,
-      // "Expression item but not member (only shows flags set to true)": { item: true, content: iconset(['includeDescendants', 'includeMapped', 'isExcluded']) },
-      // "Both member and expression item": { csm: true, item: true, content: iconset(['includeDescendants', 'includeMapped', 'isExcluded']) },
-      "Concept set being edited": {},
-      "Click D, M, X to toggle definition flags": {},
-      "Add concept to concept set definition": {
-        content: fakeCell({editing: true, flags: ""}),
-      },
-      "Add concept (already in expansion) to concept set definition": {
-        content: fakeCell({editing: true, flags: "c"}),
-      },
-      /*
-      "Click to toggle includeDescendants": {
-        content: <div style={{textAlign: 'center', paddingTop: '3px'}}>D</div>
-      },
-      "Click to toggle includeMapped": {
-        content: <div style={{textAlign: 'center', paddingTop: '3px'}}>M</div>
-      },
-      "Click to toggle isExcluded": {
-        content: <div style={{textAlign: 'center', paddingTop: '3px'}}>X</div>
-      },
-      "Concept added": {
-        content: fakeCell({editing: true, flags: "i", stagedAction: "Add"}),
-      },
-      "Concept updated": {
-        content: fakeCell({editing: true, flags: "i", stagedAction: "Update"}),
-      },
-      /*  no longer needed since starting from empty new cset
-      "Concept removed": {
-        content: fakeCell({editing: true, flags: "i", stagedAction: "Remove"}),
-      },
-       */
-    }
-  };
-  const items = Object.entries(itemTypes).map(([k, v]) => {
-    return LegendItem({ label: k, content: v.content });
-  });
-  return <div>{items}</div>;
-}
-function LegendItem({ label, content = null, style }) {
+  ].filter(Boolean);
   return (
-    <Box
-      sx={{
-        width: "550px",
-        border: content ? "1px solid gray" : "",
-        display: "flex",
-        zIndex: 5000,
-        margin: "4px",
-        alignItems: "stretch",
-        flexDirection: "row",
-      }}
-      key={label}
-    >
-      <Box
-        sx={{
-          width: "450px",
-          display: "flex",
-          alignItems: "center",
-          padding: "3px",
-          minHeight: "1.5rem",
-          fontWeight: content ? "normal" : "bolder",
-        }}
-      >
-        {label}{" "}
-      </Box>
-      {content ? (
-        <Box sx={{ width: "100px", border: "1px solid gray", ...style }}>
-          {content}
+    <Box sx={{maxWidth: 560}}>
+      {sections.map(({title, intro, items}) => (
+        <Box key={title} sx={{marginBottom: "10px"}}>
+          <Box sx={{fontWeight: "bolder", margin: "4px"}}>{title}</Box>
+          {intro && <Box sx={{margin: "4px 4px 6px", fontSize: ".9em"}}>{intro}</Box>}
+          {items.map((item, i) => <LegendItem key={i} {...item} />)}
         </Box>
-      ) : null}
+      ))}
+    </Box>
+  );
+}
+function LegendItem({ label, sample, inert = false }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "stretch", gap: "8px", margin: "4px" }}>
+      {/* editing samples are pictures, not controls: a click would dispatch to no cset */}
+      <Box inert={inert} sx={{ flex: "0 0 100px", minHeight: "1.6rem" }}>
+        {sample}
+      </Box>
+      <Box sx={{ display: "flex", alignItems: "center", fontSize: ".9em" }}>
+        <span>{label}</span>
+      </Box>
     </Box>
   );
 }
