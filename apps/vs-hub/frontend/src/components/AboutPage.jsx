@@ -209,6 +209,7 @@ function LoadCodesetIds(props) {
   const didntGetRef = useRef(null);
   loadCsetsRef = loadCsetsRef || didntGetRef;
   let [codeset_ids, codesetIdsDispatch] = useCodesetIds();
+  const navigate = useNavigate();
   const [localCodesetIds, setLocalCodesetIds] = useState(codeset_ids);
   // [VSAC] Acute Myocardial Infarction (AMI), [VSAC] Myocardial Infarction,
   //  MYOCARDIAL INFARCTION (N3C Recommended), [HCUP] Acute myocardial
@@ -263,6 +264,8 @@ function LoadCodesetIds(props) {
                       type: 'set_all',
                       codeset_ids: localCodesetIds,
                     });
+                    // the dispatch has already put codeset_ids in the query string
+                    navigate({pathname: '/cset-comparison', search: window.location.search});
                   }}
               >
                 Load code sets {localCodesetIds.join(', ')}
