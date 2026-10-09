@@ -545,3 +545,17 @@ was not expected to shrink anything much.
   MI ranked first by patient count. 944073846 MYOCARDIAL INFARCTION is the
   only N3C Recommended set sharing concepts with the other three. Asthma had
   only one set in the data.
+- *Load code sets* on Help / About only set codeset_ids; it now navigates to
+  the comparison, reading the query string from `window.location` (the
+  dispatch has already rewritten it, same as VsHubTour).
+
+### Cleanup pass (2026-10-09)
+
+- TASKS: includeMapped is the next session's start (Siggie: "more work on
+  includeMapped before getting back to legend/tour"); the unverified-wording
+  item moved there from *Siggie's*. `vh-legend-text` restated as the
+  remaining tour fix, without the list of legend meanings (the Legend itself
+  carries them now). `vh-where-else` links its file and notes the Legend
+  line pointing at it.
+- CLAUDE.md traps: default shell node is 16 (Playwright needs `nvm use`);
+  vs-hub's localStorage query cache keeps old result shapes.

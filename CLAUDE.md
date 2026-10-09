@@ -105,6 +105,13 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
   from `apps/dmvd`, needs Siggie's `make probe-browser` and vs-hub dev
   server. Delete the spec afterwards. vs-hub's own tests:
   `cd apps/vs-hub/frontend && pnpm exec vitest run`.
+- **The shell's default node is 16**, which Playwright refuses ("requires
+  Node.js 20 or higher"). Prefix probe runs with
+  `source ~/.nvm/nvm.sh && nvm use` to get the [.nvmrc](.nvmrc) version.
+- **vs-hub caches query results in `localStorage`** (DataCache, keyed by
+  slice, e.g. `search_str`). After changing what a query returns, a term or
+  id already cached in a browser keeps the old shape until vs-hub's site
+  data is cleared; test with fresh inputs.
 - **Playwright can't run in the sandbox.** Chromium aborts on crashpad and
   ProcessSingleton permission errors before loading a page, so dmvd's
   hermetic e2e (`cd apps/dmvd && make e2e`) is Siggie's to run. Don't retry
