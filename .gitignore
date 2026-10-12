@@ -9,3 +9,5 @@ dist/
 .nx/polygraph
 .claude/worktrees
 .claude/settings.local.json
+# throwaway clones of OHDSI repos for reading (WebAPI, circe-be)
+WebAPIStuff/

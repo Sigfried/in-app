@@ -69,7 +69,7 @@ const FLAGS = {
   // includeDescendants: {component: TreeIcon, sz:12, tt: 'Include descendants'},
   // isExcluded: {component: BlockIcon, sz:12, tt: 'Exclude'},
   includeDescendants: { symbol: "D", tt: "Include descendants" },
-  includeMapped: { symbol: "M", tt: "Include Mapped" },
+  // includeMapped (M) isn't shown or editable: expandCset can't apply it. The Legend explains.
   isExcluded: { symbol: "X", tt: "Exclude" },
 };
 export function textCellForItem(item, includeFlags = false, surroundInParens = false) {
@@ -243,7 +243,7 @@ function flagAbbrev(letter) {
   return FLAG_ABBREV[letter];
 }
 function fakeCell(props) {
-  let { editing, flags = "DMX" } = props;
+  let { editing, flags = "DX" } = props;
   let item = { fakeItem: true, };
   flags.split("").forEach((f) => {
     item[flagAbbrev(f)] = true;
@@ -289,7 +289,7 @@ export function Legend({editing=false}) {
       intro: <>
         The rules governing concept set definition and expansion come from OHDSI's ATLAS concept
         set manager. Each set is a collection of definition rows, each consisting of an OMOP concept_id
-        and any combination three true/false flags described below. You can copy sets from here into ATLAS.
+        and any combination of the true/false flags described below. You can copy sets from here into ATLAS.
       </>,
       items: [],
     },
@@ -322,17 +322,23 @@ export function Legend({editing=false}) {
       items: [
         { sample: fakeCell({flags: "ciD"}),
           label: <><b>D, include descendants.</b> The expansion also gets every concept below this one in the hierarchy.</> },
-        { sample: fakeCell({flags: "ciM"}),
-          label: <><b>M, include mapped.</b> The expansion also gets non-standard concepts that map to this one.</> },
         { sample: fakeCell({flags: "iX"}),
           label: <><b>X, exclude.</b> Removes this concept from the expansion. With D, its descendants are removed too.</> },
-        { sample: fakeCell({flags: "ciDM"}),
-          label: <>Flags combine: this concept brings in its descendants and mapped concepts.</> },
       ],
+      note: <>
+        ATLAS has a third flag, <b>include mapped</b>: the expansion also gets concepts that map
+        to this one, usually non-standard source codes. VS-Hub doesn't show it or apply it to
+        sets you draft here, though expansions of existing sets include those concepts. Few
+        phenotype concept sets use it, and it won't change results for OMOP studies based on standard
+        concepts.
+      </>,
     },
     editing && {
       title: "Editing a new concept set",
-      intro: <>Clicking NEW CONCEPT SET creates a new column in whichIn the column of the set you are editing, cells can be clicked.</>,
+      intro: <>Clicking CREATE NEW CONCEPT SET creates an empty definition column.
+               While editing, the NEW CONCEPT SET button shows the definition (assuming any concepts
+               have been added) and allows you to copy in the definitions of other concepts sets currently shown.
+             </>,
       items: [
         { inert: true, sample: fakeCell({editing: true, flags: ""}),
           label: <><b>+</b> adds the concept to the definition.</> },
@@ -340,7 +346,7 @@ export function Legend({editing=false}) {
           label: <>Already in the expansion; <b>+</b> adds it to the definition too.</> },
         { inert: true, sample: fakeCell({editing: true, flags: "ciD"}),
           label: <><BlockIcon sx={{width: 12, height: 12}}/> removes the concept from the definition.
-            Click <b>D</b>, <b>M</b> or <b>X</b> to turn a flag on or off: dark is on, faded is off.</> },
+            Click <b>D</b> or <b>X</b> to turn a flag on or off: dark is on, faded is off.</> },
       ],
     },
     {
@@ -362,11 +368,12 @@ export function Legend({editing=false}) {
   ].filter(Boolean);
   return (
     <Box sx={{maxWidth: 560}}>
-      {sections.map(({title, intro, items}) => (
+      {sections.map(({title, intro, items, note}) => (
         <Box key={title} sx={{marginBottom: "10px"}}>
           <Box sx={{fontWeight: "bolder", margin: "4px"}}>{title}</Box>
           {intro && <Box sx={{margin: "4px 4px 6px", fontSize: ".9em"}}>{intro}</Box>}
           {items.map((item, i) => <LegendItem key={i} {...item} />)}
+          {note && <Box sx={{margin: "6px 4px 4px", fontSize: ".8em", fontStyle: "italic"}}>{note}</Box>}
         </Box>
       ))}
     </Box>
@@ -395,12 +402,12 @@ export function cellContents(props) {
       If editing, show (everything is clickable):
         - Add icon if concept is neither an item nor a member
         - Add icon with lightgray background if member but not item (see cellStyle)
-        - Four icons if item is existing concept_set_version_item with no staged edits:
+        - Three icons if item is existing concept_set_version_item with no staged edits:
           - Remove (to remove it as an item from the codeset)
-          - Three flags (D, M, X), bold if true, light if not; clicking toggles
-        - Four icons if staged for add or update:
+          - Two flags (D, X), bold if true, light if not; clicking toggles
+        - Three icons if staged for add or update:
           - Cancel (to unstage edits)
-          - Three flags (D, M, X), bold if true, light if not; clicking toggles
+          - Two flags (D, X), bold if true, light if not; clicking toggles
         - If staged for deletion:
           - Just the word 'Deleted', clicking cancels deletion
    */

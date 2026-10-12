@@ -5,18 +5,6 @@ reasoning behind what was done is in [WORKLOG.md](WORKLOG.md).
 
 ## Start here
 
-**includeMapped (M) first, before going back to the legend and tour.**
-Siggie wants more work on it next session; scope not yet discussed. Known
-so far:
-
-- The Legend says M means "the expansion also gets non-standard concepts
-  that map to this one". That is Claude's memory of OHDSI WebAPI, not a
-  source. Checking it needs `github.com` and `raw.githubusercontent.com`
-  allowed, or Siggie's word.
-- [`expandCset`](apps/vs-hub/frontend/src/components/NewCset.jsx) ignores M
-  when expanding a set drafted in vs-hub (it logs "don't know how to handle
-  includeMapped"). Expansions of existing sets come precomputed from N3C.
-
 **Siggie's review of vs-hub's first tour (2026-10-07).** Not started, though
 the Legend has been reworked ahead of `vh-legend-text`. From
 Siggie's screenshots of the tour in the dev server. Symptoms as reported;

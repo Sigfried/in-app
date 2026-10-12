@@ -559,3 +559,46 @@ was not expected to shrink anything much.
   line pointing at it.
 - CLAUDE.md traps: default shell node is 16 (Playwright needs `nvm use`);
   vs-hub's localStorage query cache keeps old result shapes.
+
+## 2026-10-12 — includeMapped: read circe, then hid M
+
+- Siggie picked "implement M in `expandCset`", then stopped it ("I'm just
+  chasing my tail") once it grew into a data/hosting question. Outcome: M is
+  hidden in vs-hub, and the Legend describes D and X with a note about
+  ATLAS's mapped flag.
+- **What M means, from source.** WebAPI delegates expansion to circe-be
+  (`ConceptSetExpressionQueryBuilder`, `vocabulary/sql/conceptSetMapped.sql`;
+  unchanged between circe v1.12.1, WebAPI's pin, and HEAD on 2026-10-01).
+  Expansion = INCLUDE − EXCLUDE; each side = items ∪ descendants(D items) ∪
+  mapped(M items ∪ descendants(D+M items)); mapped(X) = `concept_id_1` of
+  `concept_relationship` rows with `concept_id_2` in X, `relationship_id =
+  'Maps to'`, `invalid_reason IS NULL`. No standard_concept filter. M on an
+  excluded item removes mapped concepts too. Descendants come from the full
+  `concept_ancestor` (self included, invalid descendants dropped). Siggie's
+  impression from exploring ATLAS was that more than 'Maps to' is involved;
+  circe's SQL uses only 'Maps to'. Not pursued further.
+- N3C data agrees in shape: in the bundle, the 10 sets (of 943) with M add only
+  non-standard concepts beyond their items (VSAC Substance Use Disorder: 285
+  SNOMED items with M → 1,363 ICD/CIEL/Nebraska Lexicon concepts). The
+  validation query against `concept_set_members` was written but not run.
+- Data sizes, for if this comes back: valid non-self 'Maps to' rows in the
+  N3C dump = 2,264,782. vs-hub's `relationship.parquet` is the 722 relationship
+  *types*, not `concept_relationship`. The local `n3c` DB is 57 GB, ~32 GB of
+  it `concept_ancestor_plus` / `concept_relationship_plus` + indexes, which
+  TermHub's app code doesn't use (only the uncalled
+  `get_concept_relationships` and the OAK experiment), so a server copy
+  would be ~25 GB.
+- Also discussed, not decided: moving vs-hub back to Postgres on a Hetzner
+  CX33, most cheaply as vs-hub's frontend on a trimmed TermHub backend
+  (frontends differ by ~440 lines; backend has 33 routes, many dead Enclave
+  ones). DuckDB slowness was never measured.
+- Unmeasured side issue: vs-hub's D expansion uses `concept_graph` (one-hop
+  edges among bundle concepts, hidden vocabs dropped), not full
+  `concept_ancestor`, so a drafted set may expand to fewer descendants than
+  circe would give.
+- Hiding M: removed from `FLAGS` in `NewCset.jsx`, which drives cell
+  rendering, the editing toggles and `textCellForItem` (CSV/info panel).
+  Definitions keep `includeMapped` in data and URL state, so a copied set
+  with M keeps it silently, and `expandCset` still warns. OHDSI clones live in
+  gitignored `WebAPIStuff/` at Siggie's request ("all this stuff in one place
+  for easy deletion").
