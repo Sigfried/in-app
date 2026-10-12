@@ -604,3 +604,13 @@ was not expected to shrink anything much.
   with M keeps it silently, and `expandCset` still warns. OHDSI clones live in
   gitignored `WebAPIStuff/` at Siggie's request ("all this stuff in one place
   for easy deletion").
+
+### Later 2026-10-12: cleanup, publishing options, spotlight estimate
+
+- TASKS screenshots: Siggie's Obsidian embeds became `<img width>` tags.
+  Resizing the files failed: `sips` writes through the system temp dir, which
+  the sandbox refuses even with `--out`, and Pillow/ImageMagick aren't
+  installed. Don't retry `sips` here.
+- Publishing options and the `overlapping-spotlights` estimate are recorded
+  on their TASKS rows. Siggie stopped there ("very lost… need to take a
+  detour"); nothing about them is decided.
