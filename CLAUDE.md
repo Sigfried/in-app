@@ -121,6 +121,10 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
   errors), so dmvd's test files are checked only by vitest running them, and
   vitest does not flag an import of a name that no longer exists unless the
   test calls it.
+- **OHDSI source for reading is in `WebAPIStuff/`** (gitignored, throwaway:
+  WebAPI and circe-be clones). Concept set expansion (D, M, X) is circe-be's
+  `ConceptSetExpressionQueryBuilder` and its `vocabulary/sql/` templates, not
+  WebAPI.
 - **dmvd's Claude memory doesn't carry over.** It's keyed to the old path. The
   gotchas that matter are in [apps/dmvd/docs/CLAUDE.md](apps/dmvd/docs/CLAUDE.md)
   and this section.

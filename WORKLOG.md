@@ -582,7 +582,8 @@ was not expected to shrink anything much.
   SNOMED items with M → 1,363 ICD/CIEL/Nebraska Lexicon concepts). The
   validation query against `concept_set_members` was written but not run.
 - Data sizes, for if this comes back: valid non-self 'Maps to' rows in the
-  N3C dump = 2,264,782. vs-hub's `relationship.parquet` is the 722 relationship
+  N3C dump = 2,264,782. vs-hub's
+  [relationship.parquet](apps/vs-hub/data/public/relationship.parquet) is the 722 relationship
   *types*, not `concept_relationship`. The local `n3c` DB is 57 GB, ~32 GB of
   it `concept_ancestor_plus` / `concept_relationship_plus` + indexes, which
   TermHub's app code doesn't use (only the uncalled
@@ -596,7 +597,8 @@ was not expected to shrink anything much.
   edges among bundle concepts, hidden vocabs dropped), not full
   `concept_ancestor`, so a drafted set may expand to fewer descendants than
   circe would give.
-- Hiding M: removed from `FLAGS` in `NewCset.jsx`, which drives cell
+- Hiding M: removed from `FLAGS` in
+  [NewCset.jsx](apps/vs-hub/frontend/src/components/NewCset.jsx), which drives cell
   rendering, the editing toggles and `textCellForItem` (CSV/info panel).
   Definitions keep `includeMapped` in data and URL state, so a copied set
   with M keeps it silently, and `expandCset` still warns. OHDSI clones live in
