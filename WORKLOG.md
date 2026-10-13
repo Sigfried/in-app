@@ -648,3 +648,8 @@ was not expected to shrink anything much.
   (github.com blocked, SSH keys hidden). vs-hub's `deploy-pages.yml` is left
   as is: it would fail against a branch-sourced Pages site, but vs-hub's
   `main` isn't pushed while absorbed. Revisit at split-back.
+- Same day, dmvd unfrozen too: Siggie needed to deploy it. Its Pages already
+  served `gh-pages`. Its `deploy` script was `gh-pages -d dist`, which from
+  here would have pushed to in-app's origin; added `-r` for
+  dynamic-model-var-docs. Kept `npm run deploy` (npm runs `predeploy`).
+  `npm run build` (tsc -b + vite) passed here; push not run.
