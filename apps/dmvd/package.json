@@ -11,7 +11,7 @@
     "check-arch": "bash scripts/check-architecture.sh",
     "preview": "vite preview",
     "predeploy": "npm run build",
-    "deploy": "gh-pages -d dist -r git@github.com:Sigfried/dynamic-model-var-docs.git -m \"Deploy from in-app $(git rev-parse --short HEAD)\"",
+    "deploy": "gh-pages -d dist",
     "setup-python": "cd scripts && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt",
     "download-data": "cd scripts && (test -d .venv || npm run setup-python) && .venv/bin/python download_source_data.py",
     "test": "vitest",

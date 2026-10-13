@@ -653,3 +653,9 @@ was not expected to shrink anything much.
   here would have pushed to in-app's origin; added `-r` for
   dynamic-model-var-docs. Kept `npm run deploy` (npm runs `predeploy`).
   `npm run build` (tsc -b + vite) passed here; push not run.
+- Siggie corrected the approach: deploy tooling belongs to in-app, not the
+  apps, so each app's own deploy works unchanged after the split-back. The
+  per-app edits (dmvd's `-r`, vs-hub's `deploy:pages` + gh-pages devDep) were
+  reverted; [scripts/deploy-app.mjs](scripts/deploy-app.mjs) with a per-app
+  table, run as `pnpm run deploy:app <app>`, replaces them. gh-pages is a root
+  devDependency, used through its JS API (`publish` returns a promise).

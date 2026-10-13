@@ -11,15 +11,18 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
   history**, so they can be refactored alongside the packages. When stable,
   each is split back out to its original GitHub repo. Everything below serves
   that round trip.
-- **Both apps deploy from here**, by Siggie's decision (2026-10-12), to
-  their original repos' `gh-pages` branches, which Pages serves. The live
-  sites then run in-app code their repos' `main` lacks, until the split-back.
-  Siggie runs these: the sandbox blocks github.com and hides the SSH keys.
-  - dmvd: `cd apps/dmvd && npm run deploy` (build via `predeploy`).
-  - vs-hub: `cd apps/vs-hub/frontend && pnpm run deploy:pages`. Not
-    `pnpm deploy`, which is a pnpm built-in.
-  - Each passes `-r <original repo>` to `gh-pages`. Without it, gh-pages
-    pushes to this repo's origin, in-app.
+- **Both apps deploy from here**, by Siggie's decision (2026-10-12):
+  `pnpm run deploy:app <dmvd|vs-hub>` at the root
+  ([scripts/deploy-app.mjs](scripts/deploy-app.mjs)) builds the app and
+  pushes its `dist/` to its original repo's `gh-pages` branch, which Pages
+  serves. The live sites then run in-app code their repos' `main` lacks,
+  until the split-back. Siggie runs it: the sandbox blocks github.com and
+  hides the SSH keys.
+  - The apps' own deploys (dmvd's `npm run deploy`, vs-hub's Actions
+    workflow) stay as they were, for after the split-back. dmvd's would push
+    to in-app's origin if run here; don't.
+  - vs-hub's Pages source was switched to `gh-pages`; switch it back to
+    GitHub Actions after the split-back.
 
 ## Layout
 
@@ -62,8 +65,8 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
 ## Hard limits and reporting
 
 - Do NOT push to, open PRs against, or change settings on the original app
-  repos. The one exception is each repo's `gh-pages` branch, through the
-  deploy scripts above.
+  repos. The one exception is each repo's `gh-pages` branch, through
+  `deploy:app` above.
 - Do NOT run `git subtree push` or `git subtree split` to extract an app unless
   Siggie explicitly asks for it in that session.
 - Do NOT publish packages to npm unless Siggie explicitly asks.
