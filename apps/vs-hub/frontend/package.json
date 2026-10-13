@@ -57,9 +57,11 @@
     "preview": "vite preview",
     "dev": "vite",
     "fixtures": "node scripts/make-fixtures.mjs",
-    "test": "vitest"
+    "test": "vitest",
+    "deploy:pages": "pnpm build && cp dist/index.html dist/404.html && gh-pages -d dist --nojekyll -r git@github.com:Sigfried/vs-hub.git -m \"Deploy from in-app $(git rev-parse --short HEAD)\""
   },
   "devDependencies": {
+    "gh-pages": "^6.3.0",
     "vitest": "^4.0.1"
   },
   "eslintConfig": {

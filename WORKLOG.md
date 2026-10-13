@@ -614,3 +614,37 @@ was not expected to shrink anything much.
 - Publishing options and the `overlapping-spotlights` estimate are recorded
   on their TASKS rows. Siggie stopped there ("very lost… need to take a
   detour"); nothing about them is decided.
+
+### Later 2026-10-12: Corey's review of the Explorer tour; vs-hub deploy
+
+- Corey (BDC colleague) reviewed "Using the Explorer": audience unclear
+  (novice jargon vs. researcher-level "why"), developer voice ("we had to…"),
+  "Three kinds of rows" confusing, Visit ≠ healthcare encounter, popover text
+  hard to copy, ring on the relation bar read as missing an arrow. Siggie
+  rewrote the text (`8d7911a`). Review of that pass, left with Siggie: the
+  Participant beat still says "we had to" and doesn't carry the why (it's one
+  beat later, in "Owners on the left"); the footnote pointing to other tours
+  is 0.7em and easy to miss; nothing anywhere explains abstract entities with
+  `*_concept` slots (the "why" Corey wanted for researchers); "values list" vs
+  "value set" and "patient" vs "participant" mismatches.
+- Copy-paste: Siggie didn't see Corey's "grabs entity text" bug; the real
+  problem was the popover inheriting the canvas's `cursor-grab` and its
+  pointer-downs reaching `useZoomPan`'s pan. Fixed (`c42d6fc`) by
+  `cursor: auto` on `.ia-popover` and ignoring `.ia-popover` in the pan's
+  background test. The class name in dmvd couples to the package; accepted
+  over making the package emit dmvd's `data-pan-ignore`.
+- Edge spotlighting was investigated, then dropped by Siggie ("forget about
+  edge highlighting"). Findings, in case it returns: rings use CSS anchor
+  positioning, which doesn't work on SVG paths; edge ids are positional
+  (`edge-${idx}`); workable route was an invisible HTML marker div per edge
+  with a stable `edge:` tag, plus reusing `applyHover`'s edge styling for
+  emphasis, ~1–1.5 days.
+- vs-hub deploy: option A from `publish-quickly`. `deploy:pages`, not
+  `deploy`, because `pnpm deploy` is a pnpm built-in; one script, not
+  `predeploy`, because pnpm doesn't run pre/post hooks by default. `-r` is
+  required: without it gh-pages pushes to the current repo's origin, which
+  is in-app. `.claude/` in `dist/` is skipped by gh-pages' default (no
+  `--dotfiles`). Build and the 404 copy were run here; the push was not
+  (github.com blocked, SSH keys hidden). vs-hub's `deploy-pages.yml` is left
+  as is: it would fail against a branch-sourced Pages site, but vs-hub's
+  `main` isn't pushed while absorbed. Revisit at split-back.

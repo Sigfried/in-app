@@ -26,9 +26,10 @@ Decided (Siggie, 2026-09-28):
 - **Published to npm under `@sigfried`**, named `@sigfried/in-app-*` (§4).
   While the apps sit in the monorepo they use the packages as workspace
   dependencies; they consume the published versions once split back out.
-- **The live sites freeze** while their apps are in the monorepo. vs-hub
-  (GitHub Actions) and dmvd (`npm run deploy`) are not redeployed until each is
-  split back out to its own repo.
+- **dmvd's live site freezes** while it is in the monorepo (`npm run deploy`
+  is not run until it is split back out). **vs-hub deploys from here** to its
+  `gh-pages` branch (see [CLAUDE.md](../CLAUDE.md)), so its live site can move
+  ahead of its repo's `main`.
 
 Decided (Siggie, 2026-09-30):
 
