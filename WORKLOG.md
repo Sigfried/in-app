@@ -659,3 +659,10 @@ was not expected to shrink anything much.
   reverted; [scripts/deploy-app.mjs](scripts/deploy-app.mjs) with a per-app
   table, run as `pnpm run deploy:app <app>`, replaces them. gh-pages is a root
   devDependency, used through its JS API (`publish` returns a promise).
+- 2026-11-13: Siggie had committed in the dmvd clone (`3943436`, `510c112`,
+  docs). Checking showed in-app's snapshot (`c92a47b`) also lacks PR #5
+  (`144f8da`, upstream schema sync: `bdchm.yaml`, `bdchm.processed.json`,
+  `download_source_data.py`), merged on GitHub after the snapshot. Overlap
+  with in-app edits: dmvd `docs/{BACKLOG,TASKS,TESTING}.md` only. Advised a
+  `git subtree pull` from the local clone before the dmvd deploy (not run:
+  it's a merge, Siggie's); command added to CLAUDE.md beside the clones rule.

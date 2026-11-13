@@ -107,6 +107,10 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
 - **No work in the original clones while absorbed.** A commit in
   `~/github-repos/dynamic-model-var-docs` or `personal/vs-hub` would diverge
   from `apps/*`. The dmvd dev server moves too: run it from `apps/dmvd`.
+  If it happens anyway (or a PR merges on GitHub), pull it in soon, from the
+  in-app root, without `--squash`; it's a merge, so Siggie runs it:
+  `git subtree pull --prefix=apps/dmvd ~/github-repos/dynamic-model-var-docs main`
+  (vs-hub: `--prefix=apps/vs-hub ~/github-repos/personal/vs-hub main`).
 - **Driving vs-hub in a real browser**: there is no Playwright setup in
   vs-hub, but dmvd's probe config can drive any URL. A throwaway spec in
   `apps/dmvd/e2e/` that imports `./probe.fixture` and calls
