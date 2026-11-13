@@ -5,6 +5,28 @@ reasoning behind what was done is in [WORKLOG.md](WORKLOG.md).
 
 ## Start here
 
+**Where Siggie left off (session of 2026-10-12, paused 2026-11-13 for a
+reboot; tell Siggie this first).** Corey reviewed dmvd's *Using the Explorer*
+tour: unclear audience (novice jargon vs. the researcher-level "why"),
+developer voice, a few wrong or confusing passages. Siggie rewrote the text
+(`8d7911a`); the popover got a text cursor so its text can be copied
+(`c42d6fc`). Siggie then needed to **deploy dmvd** with those changes, and
+deploying from in-app was set up for both apps (`5e769d5`, see
+[CLAUDE.md](CLAUDE.md) §Context). Next steps, in order:
+
+1. **Deploy dmvd**: `pnpm run deploy:app dmvd` at the repo root, in Siggie's
+   own terminal. Never run yet, so this is the script's first real test;
+   check https://sigfried.github.io/dynamic-model-var-docs/ afterward. Pages
+   already serves `gh-pages`, so no settings change.
+2. **Finish the Corey items** in
+   [help-content.md](apps/dmvd/src/explore/help-content.md): the Participant
+   beat (`relation-bar-step`) still says "we had to" and should carry the
+   why from the next beat; the footnote pointing to other tours is 0.7em and
+   easy to miss; nothing explains abstract entities with `*_concept` slots;
+   "values list" vs "value set", "patient" vs "participant". Underneath:
+   Siggie hasn't decided who the tour is for. Edge spotlighting was dropped.
+3. **vs-hub**: first deploy is under Siggie's below; its tour rows follow.
+
 **vs-hub: Siggie's review of the first tour (2026-10-07), and UI items
 (2026-10-12).** The `vh-*` rows are from Siggie's screenshots of the tour in
 the dev server; not started, though the Legend has been reworked ahead of
