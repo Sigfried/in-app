@@ -5,8 +5,7 @@ reasoning behind what was done is in [WORKLOG.md](WORKLOG.md).
 
 ## Start here
 
-**Where Siggie left off (session of 2026-10-12, paused 2026-11-13 for a
-reboot; tell Siggie this first).** Corey reviewed dmvd's *Using the Explorer*
+**dmvd: Corey's review and the first deploy.** Corey reviewed dmvd's *Using the Explorer*
 tour: unclear audience (novice jargon vs. the researcher-level "why"),
 developer voice, a few wrong or confusing passages. Siggie rewrote the text
 (`8d7911a`); the popover got a text cursor so its text can be copied
