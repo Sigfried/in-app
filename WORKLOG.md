@@ -666,3 +666,36 @@ was not expected to shrink anything much.
   with in-app edits: dmvd `docs/{BACKLOG,TASKS,TESTING}.md` only. Advised a
   `git subtree pull` from the local clone before the dmvd deploy (not run:
   it's a merge, Siggie's); command added to CLAUDE.md beside the clones rule.
+
+## 2026-11-19 — vs-hub: excluded descendants, purple legend
+
+- Resumed after the 2026-11-13 pause. The dmvd subtree pull (TASKS step 1)
+  had already happened (`dcc1b80` merges the clone's head `510c112`).
+- Siggie's report: in the new-set column, a white cell under an X-with-D
+  concept showed a `+`. Adding it would do nothing: circe-be's
+  `conceptSetExclude.sql` LEFT JOINs exclusions after includes are gathered,
+  so an include can't override an excluded ancestor's D. `expandCset` gives
+  such concepts an entry with `item: false, csm: false`; `cellContents`
+  offered `Add` for anything not `item`.
+- Fix: `excludedDescendants(csmi, gc)` in `NewCset.jsx` builds, per set,
+  the concepts under an X-with-D definition concept that are neither items
+  nor recorded members. Those cells get a light plum tint (lighter than
+  definition-only plum) and no `+`. Applies to every set, not just the new
+  one: for existing sets the data has no row for these concepts at all, so
+  they are computed from the graph. A concept that is itself an include
+  under X+D (34 cells in the data) stays plum; one under X+D but present in
+  the recorded expansion stays as recorded.
+- Siggie first proposed plain purple for excluded descendants. Claude argued
+  against: purple says "the author listed this"; Siggie agreed to a lighter
+  tint.
+- **Purple is mostly NOT exclusion in the real data.** Probe of
+  `cset_members_items.parquet` (`item && !csm`): ~18,100 cells in ~150 sets
+  with no expansion rows at all (93 of 100 such sets with metadata are
+  `is_draft`); ~1,920 in sets that have an expansion, not explained by X or
+  X+D, concentrated in VSAC SDOH sets (`omop_vocab_version v5.0 04-FEB-22`;
+  items are SNOMED US-extension `…1000124…` codes, ids ~601xxx); 1,518 with
+  X themselves; 34 includes under X+D. Siggie believed every purple cell was
+  explicitly excluded, citing a screenshot of Homelessness Procedures v2 whose
+  rows showed `isExcluded = f`. The stale-vocabulary explanation for the
+  VSAC sets is a guess, not verified (no `valid_start_date` in the data).
+  Legend's purple line rewritten to cover drafts and out-of-date expansions.

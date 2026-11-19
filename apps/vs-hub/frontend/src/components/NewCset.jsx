@@ -10,7 +10,7 @@ import Typography from "@mui/material/Typography";
 // import Paper from "@mui/material/Paper";
 // import TextareaAutosize from "@mui/base/TextareaAutosize";
 // import CardContent from '@mui/material/CardContent';
-import {get, set, isEmpty, sortBy} from "lodash"; // set, map, omit, pick, uniq, reduce, cloneDeepWith, isEqual, uniqWith, groupBy,
+import {get, set, isEmpty, sortBy, mapValues} from "lodash"; // set, map, omit, pick, uniq, reduce, cloneDeepWith, isEqual, uniqWith, groupBy,
 import IconButton from "@mui/material/IconButton";
 import {Tooltip} from "./Tooltip";
 import {NEW_CSET_ID, newCsetAtlasJson} from '../state/AppState';
@@ -62,6 +62,27 @@ export function expandCset({ newCset, graphContainer, }) {
     delete def.descendantOf;
   }
   return expansion;
+}
+
+/* Per set, the concepts an excluded definition concept with D removes, as
+ * {codeset_id: {concept_id: excluding concept_id}}. Inclusions are applied
+ * before exclusions (circe-be's conceptSetExclude.sql), so these can't be put
+ * back by adding them as definition concepts. Only concepts that are neither
+ * in the definition nor in the recorded expansion are listed. */
+export function excludedDescendants(csmi, graphContainer) {
+  return mapValues(csmi, defs => {
+    const excluded = {};
+    Object.values(defs)
+      .filter(d => d.item && d.isExcluded && d.includeDescendants &&
+          graphContainer.graph.hasNode(d.concept_id))
+      .forEach(def => {
+        for (const id of graphContainer.getDescendants(def.concept_id)) {
+          const item = defs[id];
+          if (!item?.item && !item?.csm) excluded[id] = def.concept_id;
+        }
+      });
+    return excluded;
+  });
 }
 
 const FLAGS = {
@@ -168,18 +189,20 @@ function OptionIcon(props) {
 }
 function cellInfo(props) {
   if ("fakeItem" in props) {
-    return { editing: props.editing, item: props.fakeItem };
+    return { editing: props.editing, item: props.fakeItem, excluded: props.excluded };
   }
   const {
     cset_col: { codeset_id },
     row: { concept_id },
     newCset,
     csmi,
+    excludedBy,
   } = props;
   const item = get(csmi, [codeset_id, concept_id]);
   const editing = codeset_id === get(newCset, ['codeset_id']);
+  const excluded = !!get(excludedBy, [codeset_id, concept_id]);
 
-  return { editing, item, codeset_id, concept_id };
+  return { editing, item, excluded, codeset_id, concept_id };
 }
 export const defaultCellStyle = {
   // https://stackoverflow.com/questions/19461521/how-to-center-an-element-horizontally-and-vertically
@@ -189,11 +212,17 @@ export const defaultCellStyle = {
   justifyContent: "center",
 };
 export function cellStyle(props) {
-  const { editing, item } = cellInfo(props);
-  return _cellStyle(item, editing);
+  const { editing, item, excluded } = cellInfo(props);
+  return _cellStyle(item, editing, excluded);
 }
-function _cellStyle(item, editing) {
+// lighter than plum (definition only): removed by an excluded concept with D
+const EXCLUDED_DESCENDANT_COLOR = "#f3dff3";
+function _cellStyle(item, editing, excluded) {
   let style = { ...defaultCellStyle };
+  if (excluded) {
+    style.backgroundColor = EXCLUDED_DESCENDANT_COLOR;
+    return style;
+  }
   if (!item) {
     return style; // no styling
   }
@@ -243,7 +272,7 @@ function flagAbbrev(letter) {
   return FLAG_ABBREV[letter];
 }
 function fakeCell(props) {
-  let { editing, flags = "DX" } = props;
+  let { editing, flags = "DX", excluded = false } = props;
   let item = { fakeItem: true, };
   flags.split("").forEach((f) => {
     item[flagAbbrev(f)] = true;
@@ -252,10 +281,11 @@ function fakeCell(props) {
     item = null;
   }
 
-  const style = _cellStyle(item, editing);
+  const style = _cellStyle(item, editing, excluded);
   let cellProps = {
     csmi: {},
     editing,
+    excluded,
     fakeItem: item,
     cset_col: {},
     row: {},
@@ -308,9 +338,11 @@ export function Legend({editing=false}) {
         { sample: fakeCell({flags: "c"}),
           label: <><b>In the expansion only.</b> The author didn't list it; a definition concept's flags brought it in, usually as a descendant.</> },
         { sample: fakeCell({flags: "i"}),
-          label: <><b>In the definition but not the expansion.</b> Usually because it is excluded (X, below).</> },
+          label: <><b>In the definition but not the expansion.</b> Excluded (X, below), or under an excluded concept with D. In drafts and some older sets, the expansion is missing or out of date.</> },
+        { sample: fakeCell({flags: "", excluded: true}),
+          label: <><b>Excluded from the expansion</b> by an excluded concept above it with D. Adding it to the definition wouldn't bring it back.</> },
         { sample: fakeCell({flags: ""}),
-          label: <><b>Not in the set.</b> Neither listed nor produced, or removed by an excluded concept with D.</> },
+          label: <><b>Not in the set.</b> Neither listed nor produced.</> },
       ],
     },
     {
@@ -412,10 +444,13 @@ export function cellContents(props) {
           - Just the word 'Deleted', clicking cancels deletion
    */
   const { newCset, newCsetDispatch, } = props;
-  const { item, editing, codeset_id, concept_id } = cellInfo(props);
+  const { item, editing, excluded, codeset_id, concept_id } = cellInfo(props);
   let removeIcon, clickAction, contents;
   let flags = Object.keys(FLAGS);
-  if (!editing) {
+  if (excluded) {
+    // nothing to add: an excluded concept's D wins over any inclusion
+    contents = "";
+  } else if (!editing) {
     if (item && item.item) {
       flags = Object.keys(FLAGS).filter((key) => item[key]);
       contents = flags.map((flag) => {

@@ -52,6 +52,7 @@ import {
   newCsetAtlasWidget,
   textCellForItem,
   expandCset,
+  excludedDescendants,
 } from './NewCset';
 import {FlexibleContainer} from './FlexibleContainer';
 import {
@@ -200,6 +201,7 @@ export function CsetComparisonPage() {
     conceptLookup,
     selected_csets,
     csmi,
+    excludedBy,
     researchers,
     // currentUserId,
     specialConcepts,
@@ -249,6 +251,7 @@ export function CsetComparisonPage() {
         const expansion = await expandCset({newCset, graphContainer: _gc});
         csmi[newCset.codeset_id] = expansion;
       }
+      const excludedBy = excludedDescendants(csmi, _gc);
 
       const {allRows, allRowsById} = _gc.setupAllRows(_gc.roots);
 
@@ -277,6 +280,7 @@ export function CsetComparisonPage() {
         selected_csets,
         conceptLookup,
         csmi,
+        excludedBy,
         concepts,
         researchers,
         // currentUserId,
@@ -341,6 +345,7 @@ export function CsetComparisonPage() {
     graphOptions,
     graphOptionsDispatch,
     csmi,
+    excludedBy,
     newCset, newCsetDispatch,
     setShowCsetCodesetId,
   });
@@ -846,6 +851,7 @@ function getColDefs(props) {
     graphOptions,
     graphOptionsDispatch,
     csmi,
+    excludedBy,
     newCset, newCsetDispatch,
     setShowCsetCodesetId,
   } = props;
