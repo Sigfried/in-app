@@ -64,25 +64,32 @@ export function expandCset({ newCset, graphContainer, }) {
   return expansion;
 }
 
-/* Per set, the concepts an excluded definition concept with D removes, as
- * {codeset_id: {concept_id: excluding concept_id}}. Inclusions are applied
- * before exclusions (circe-be's conceptSetExclude.sql), so these can't be put
- * back by adding them as definition concepts. Only concepts that are neither
- * in the definition nor in the recorded expansion are listed. */
-export function excludedDescendants(csmi, graphContainer) {
-  return mapValues(csmi, defs => {
+/* What the definitions say about the recorded expansions, for cell styling:
+ *  - excludedBy: per set, the concepts under an excluded definition concept
+ *    with D, as {codeset_id: {concept_id: excluding concept_id}}. Inclusions
+ *    are applied before exclusions (circe-be's conceptSetExclude.sql), so
+ *    these can't be put back by adding them as definition concepts.
+ *  - unexpanded: codeset_ids with no expansion at all (mostly drafts).
+ * Only definition concepts are checked against the recorded expansion (see
+ * `mismatch` in cellInfo): checking descendants would need the hierarchy the
+ * expansion was made with, which isn't ours. */
+export function expansionChecks(csmi, graphContainer) {
+  const excludedBy = mapValues(csmi, defs => {
     const excluded = {};
     Object.values(defs)
       .filter(d => d.item && d.isExcluded && d.includeDescendants &&
           graphContainer.graph.hasNode(d.concept_id))
       .forEach(def => {
         for (const id of graphContainer.getDescendants(def.concept_id)) {
-          const item = defs[id];
-          if (!item?.item && !item?.csm) excluded[id] = def.concept_id;
+          excluded[id] = def.concept_id;
         }
       });
     return excluded;
   });
+  const unexpanded = Object.keys(csmi)
+    .filter(codeset_id => !Object.values(csmi[codeset_id]).some(d => d.csm))
+    .map(Number);
+  return { excludedBy, unexpanded };
 }
 
 const FLAGS = {
@@ -189,20 +196,30 @@ function OptionIcon(props) {
 }
 function cellInfo(props) {
   if ("fakeItem" in props) {
-    return { editing: props.editing, item: props.fakeItem, excluded: props.excluded };
+    const { editing, fakeItem, excluded, mismatch, listedOnly } = props;
+    return { editing, item: fakeItem, excluded, mismatch, listedOnly };
   }
   const {
     cset_col: { codeset_id },
     row: { concept_id },
     newCset,
     csmi,
-    excludedBy,
+    checks: { excludedBy, unexpanded } = {},
   } = props;
   const item = get(csmi, [codeset_id, concept_id]);
   const editing = codeset_id === get(newCset, ['codeset_id']);
-  const excluded = !!get(excludedBy, [codeset_id, concept_id]);
+  const underExcluded = !!get(excludedBy, [codeset_id, concept_id]);
+  // not in the definition or expansion, because an excluded concept's D removed it
+  const excluded = underExcluded && !item?.item && !item?.csm;
+  // a definition concept whose recorded expansion status contradicts its flags
+  const ruledOut = item?.isExcluded || underExcluded;
+  const notExpanded = !!unexpanded?.includes(codeset_id);
+  const mismatch = !!item?.item && !notExpanded &&
+      (ruledOut ? !!item.csm : !item.csm);
+  // in a set never expanded, a definition concept nothing excludes: orange, no ✓
+  const listedOnly = !!item?.item && notExpanded && !ruledOut;
 
-  return { editing, item, excluded, codeset_id, concept_id };
+  return { editing, item, excluded, mismatch, listedOnly, codeset_id, concept_id };
 }
 export const defaultCellStyle = {
   // https://stackoverflow.com/questions/19461521/how-to-center-an-element-horizontally-and-vertically
@@ -212,13 +229,22 @@ export const defaultCellStyle = {
   justifyContent: "center",
 };
 export function cellStyle(props) {
-  const { editing, item, excluded } = cellInfo(props);
-  return _cellStyle(item, editing, excluded);
+  const { editing, item, excluded, mismatch, listedOnly } = cellInfo(props);
+  return _cellStyle(item, editing, excluded, mismatch, listedOnly);
 }
 // lighter than plum (definition only): removed by an excluded concept with D
 const EXCLUDED_DESCENDANT_COLOR = "#f3dff3";
-function _cellStyle(item, editing, excluded) {
+const MISMATCH_COLOR = "#fff176";
+function _cellStyle(item, editing, excluded, mismatch, listedOnly) {
   let style = { ...defaultCellStyle };
+  if (listedOnly) {
+    style.backgroundColor = "orange";
+    return style;
+  }
+  if (mismatch) {
+    style.backgroundColor = MISMATCH_COLOR;
+    return style;
+  }
   if (excluded) {
     style.backgroundColor = EXCLUDED_DESCENDANT_COLOR;
     return style;
@@ -272,7 +298,7 @@ function flagAbbrev(letter) {
   return FLAG_ABBREV[letter];
 }
 function fakeCell(props) {
-  let { editing, flags = "DX", excluded = false } = props;
+  let { editing, flags = "DX", excluded = false, mismatch = false, listedOnly = false } = props;
   let item = { fakeItem: true, };
   flags.split("").forEach((f) => {
     item[flagAbbrev(f)] = true;
@@ -281,11 +307,13 @@ function fakeCell(props) {
     item = null;
   }
 
-  const style = _cellStyle(item, editing, excluded);
+  const style = _cellStyle(item, editing, excluded, mismatch, listedOnly);
   let cellProps = {
     csmi: {},
     editing,
     excluded,
+    mismatch,
+    listedOnly,
     fakeItem: item,
     cset_col: {},
     row: {},
@@ -335,10 +363,14 @@ export function Legend({editing=false}) {
       items: [
         { sample: fakeCell({flags: "ci"}),
           label: <><b>In the definition and the expansion.</b> The author listed this concept.</> },
+        { sample: fakeCell({flags: "i", listedOnly: true}),
+          label: <><b>In the definition, set not expanded.</b> Sets marked <i>not expanded</i> under their name (mostly drafts) have no expansion to check against.</> },
         { sample: fakeCell({flags: "c"}),
           label: <><b>In the expansion only.</b> The author didn't list it; a definition concept's flags brought it in, usually as a descendant.</> },
         { sample: fakeCell({flags: "i"}),
-          label: <><b>In the definition but not the expansion.</b> Excluded (X, below), or under an excluded concept with D. In drafts and some older sets, the expansion is missing or out of date.</> },
+          label: <><b>In the definition but not the expansion.</b> Excluded (X, below), or under an excluded concept with D.</> },
+        { sample: fakeCell({flags: "iD", mismatch: true}),
+          label: <><b>Expansion contradicts the definition.</b> A definition concept missing from the set's recorded expansion though nothing excludes it, or present though excluded. Many sets were imported (VSAC) or expanded with older vocabularies, under rules that differ from these.</> },
         { sample: fakeCell({flags: "", excluded: true}),
           label: <><b>Excluded from the expansion</b> by an excluded concept above it with D. Adding it to the definition wouldn't bring it back.</> },
         { sample: fakeCell({flags: ""}),

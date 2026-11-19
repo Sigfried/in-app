@@ -1,7 +1,7 @@
 import * as React from "react";
 import Card from "@mui/material/Card";
 import CardContent from "@mui/material/CardContent";
-import {List, ListItem} from "@mui/material";
+import {Alert, List, ListItem} from "@mui/material";
 import Typography from "@mui/material/Typography";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
@@ -246,6 +246,12 @@ export function ConceptSetCard(props) {
                 ) : null}
               </div>
         }
+        {cset.concept_set_version_title?.includes("[VSAC]") &&
+            <Alert severity="warning" sx={{ mb: 1 }}>
+              Imported from VSAC. Its codes were translated from their original
+              vocabularies to OMOP, so the concepts shown may not match VSAC's
+              version of this value set.
+            </Alert>}
         <Typography variant="body2" color="text.primary" gutterBottom>
           {tags.join(", ")}
         </Typography>

@@ -699,3 +699,37 @@ was not expected to shrink anything much.
   rows showed `isExcluded = f`. The stale-vocabulary explanation for the
   VSAC sets is a guess, not verified (no `valid_start_date` in the data).
   Legend's purple line rewritten to cover drafts and out-of-date expansions.
+
+## 2026-11-19 (later) — yellow for definition/expansion contradictions
+
+- Siggie: VSAC can include a concept's descendants without the concept
+  (ATLAS: include D + exclude self), and imported sets were translated from
+  other vocabularies, so non-excluded purple means the expansion didn't
+  happen or used other rules. Proposed yellow for "expansion doesn't match
+  definition".
+- Probe before building: our rules over the full `concept_graph` vs recorded
+  `csm`, for the 850 sets with an expansion: 416 exact, 89 off by 1–5, 345
+  more; 314k concepts our rules add, 73k recorded that our rules don't
+  produce (10.7k of those invalid U/D, which circe would drop as
+  descendants). Worst: [VSAC] Cancer (v5) +59k; [Aki] alpha-blockers (v2)
+  all 7,563 recorded unexplained (guess: ATC class definition, ATC→RxNorm
+  edges not in our graph; unverified). By title: VSAC 99/248 sets off by
+  >10% of the expansion, unbracketed (probably N3C-authored) 92/346, other
+  bracketed 44/256. So Siggie's "N3C ones shouldn't be massively wrong"
+  holds only partly.
+- Decision: check only definition concepts (their own row doesn't depend on
+  the hierarchy). Yellow when the recorded `csm` contradicts the flags: not
+  excluded (no X, not under X+D) but missing, or excluded but present.
+  Sets with no expansion at all are not yellowed; their header says *not
+  expanded*. Purple means excluded. In a never-expanded set, a definition
+  concept nothing excludes is orange without ✓ (Siggie's call, after first
+  seeing them purple: they are in the definition, so orange). VSAC sets
+  (title contains `[VSAC]`, which also catches `[DRAFT] [VSAC] …`) get a
+  warning Alert at the top of their card about translation to OMOP. Siggie
+  noted vs-hub has no VSAC OID to link back to the original; not fixing now. The new set's column is computed by our rules, so it never goes
+  yellow. `excludedDescendants` became `expansionChecks` (returns
+  `excludedBy` for all X+D descendants, and `unexpanded`); `cellInfo`
+  derives `excluded` (tint) and `mismatch` (yellow).
+- Whole-expansion comparison not built: would flood because our graph isn't
+  the hierarchy the expansions were made with. Siggie's idea of a column
+  expanded by our rules + current vocab is in TASKS.
