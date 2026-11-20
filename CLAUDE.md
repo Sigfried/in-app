@@ -21,8 +21,14 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
   - The apps' own deploys (dmvd's `npm run deploy`, vs-hub's Actions
     workflow) stay as they were, for after the split-back. dmvd's would push
     to in-app's origin if run here; don't.
-  - vs-hub's Pages source was switched to `gh-pages`; switch it back to
-    GitHub Actions after the split-back.
+  - vs-hub's Pages source is `gh-pages` (since 2026-11-20); switch it back
+    to GitHub Actions after the split-back.
+  - **A deploy that doesn't show up:** compare the live page's
+    `assets/index-*.js` / `main-*.js` hash (`curl` with
+    `allowed_domains: sigfried.github.io` works) against the app's
+    `dist/index.html` and the last commit in
+    `node_modules/.cache/gh-pages/<repo>/`. If the push landed but the live
+    hash is older, the repo's Pages source isn't `gh-pages`.
 
 ## Layout
 

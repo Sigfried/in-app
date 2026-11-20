@@ -28,12 +28,8 @@ no `subtree split`) hold unless Siggie lifts them for this in-session.
    to other tours is 0.7em and easy to miss; nothing explains abstract
    entities with `*_concept` slots; "values list" vs "value set", "patient"
    vs "participant". Underneath: Siggie hasn't decided who the tour is for.
-2. **vs-hub: redeploy** (`pnpm run deploy:app vs-hub`) to ship the
-   2026-11-19 cell changes (excluded-descendant tint, yellow mismatches,
-   *not expanded*, VSAC card warning). The live site has the tour from an
-   earlier deploy.
-3. **vs-hub tour rows** (`vh-*`, below), and `vh-our-expansion`.
-4. The rest of *Siggie's* and *Next in the plan*, below.
+2. **vs-hub tour rows** (`vh-*`, below), and `vh-our-expansion`.
+3. The rest of *Siggie's* and *Next in the plan*, below.
 
 **vs-hub: Siggie's review of the first tour (2026-10-07), and UI items
 (2026-10-12).** The `vh-*` rows are from Siggie's screenshots of the tour in
@@ -59,7 +55,7 @@ membership.
 | `remove-graph-button`      | Only appears in dev but remove it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `organize-menu-links`      | Consider removing button line and consolidating items into menu above.<br>(a) perhaps move indent toggle to the Concept name column header; (b) on left part of menu bar keep only the app name and version (which should likely have been updated long ago), load sets, analyze/author. on the right show icons (copy link, download csv; possibly (i) for legend; (?) for help/about; maybe something like <img src="docs/img/Pasted%20image%2020261012112531.png" width="39"> or <img src="docs/img/Pasted%20image%2020261012112613.png" width="30"> for the main tour?); other stuff in dropdown menu |
 | `vh-our-expansion`         | Siggie (2026-11-19): offer a column showing a set expanded by VS-Hub's rules and current vocab, beside its recorded expansion, plus stats on how they differ. 345 of 850 expanded sets differ by more than 5 concepts (WORKLOG 2026-11-19). The browser has the full `concept_graph` in DuckDB, so the expansion can be a recursive query there; the hard part is rows: expected concepts not in any loaded set aren't rows yet ([VSAC] Cancer (v5) would add ~59k). Also check whether the authoring column under-expands for the same reason: `expandCset` uses `getDescendants` on the loaded graph only (from reading the code, untested). |
-| `publish-quickly`          | Can we publish the vs-hub changes and tour and keep working on them here?<br><br>**Option A is set up (2026-10-12):** `pnpm run deploy:app vs-hub` at the root (see [CLAUDE.md](CLAUDE.md)). Deployed. Still open: a first-publish tour (`vh-drc`, `vh-legend-text`, `vh-click-to-compare`, `vh-related-pos`, `vh-card-dimmed`) ≈ 1 day plus review. |
+| `publish-quickly`          | Can we publish the vs-hub changes and tour and keep working on them here?<br><br>**Option A is set up (2026-10-12):** `pnpm run deploy:app vs-hub` at the root (see [CLAUDE.md](CLAUDE.md)). First live on 2026-11-20 (tour plus the 2026-11-19 cell changes). Still open: a first-publish tour (`vh-drc`, `vh-legend-text`, `vh-click-to-compare`, `vh-related-pos`, `vh-card-dimmed`) ≈ 1 day plus review. |
 
 ## Siggie's
 

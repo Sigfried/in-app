@@ -746,3 +746,21 @@ was not expected to shrink anything much.
   cursor tracking stuck). Siggie fixed it outside the app and restarted
   Chrome. `2d61e3e` reverted. If a cursor looks wrong again, check another
   app before touching CSS.
+
+## 2026-11-20 — vs-hub was never live from in-app until today
+
+- Siggie deployed vs-hub (`deploy:app`, 09:15, in-app `8875485`) but the live
+  site was unchanged. Push had landed (cache `origin/gh-pages` = deploy
+  commit), but live served `index-zcJb1Am-.js`, `last-modified` 2026-06-24,
+  `x-cache: MISS`: the last GitHub Actions artifact. Pages source was still
+  Actions; CLAUDE.md's "switched to gh-pages" (2026-10-12) was never true.
+  Siggie switched it; live now serves `index-CX_z8gZc.js` = local dist.
+- The cache clone's first commit was `commit (initial)`: vs-hub had no
+  `gh-pages` branch before today, so the "Deployed" in TASKS
+  `publish-quickly` and "live site has the tour from an earlier deploy" were
+  wrong too. Both corrected.
+- Same session, a mix-up first: Siggie thought dmvd was undeployed. It was
+  live: gh-pages cache shows "Deploy from in-app 660bd57" at 2026-11-19
+  13:43 (the entry above dates it 11-20), and an earlier one from 5e769d5 on
+  2026-10-12, so it was not the script's first run. No dmvd/packages change
+  since 660bd57.
