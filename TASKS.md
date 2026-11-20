@@ -5,27 +5,35 @@ reasoning behind what was done is in [WORKLOG.md](WORKLOG.md).
 
 ## Start here
 
-**dmvd: Corey's review and the first deploy.** Corey reviewed dmvd's *Using the Explorer*
-tour: unclear audience (novice jargon vs. the researcher-level "why"),
-developer voice, a few wrong or confusing passages. Siggie rewrote the text
-(`8d7911a`); the popover got a text cursor so its text can be copied
-(`c42d6fc`). Siggie then needed to **deploy dmvd** with those changes, and
-deploying from in-app was set up for both apps (`5e769d5`, see
-[CLAUDE.md](CLAUDE.md) §Context). Next steps, in order:
+**Next session starts here: move dmvd to a JHU repo (2026-11-20).** Before
+Siggie leaves JHU, dmvd has to live in a non-personal repo. RTI (with other
+BDC work) needs a special request, so it will be a JHU GitHub org repo.
+Siggie expects nobody else to maintain it, may lose ownership when their JHU
+credentials end, and wants to keep working on it. First give advice on how
+to set that up (who owns what, where development continues, how the JHU copy
+and Siggie's copy stay related, what happens to the Pages site and in-app's
+deploy, which pushes to `Sigfried/dynamic-model-var-docs`'s `gh-pages`),
+then implement it. dmvd is still absorbed here (`apps/dmvd`), and the
+CLAUDE.md hard limits (no pushes to or settings changes on the original repo,
+no `subtree split`) hold unless Siggie lifts them for this in-session.
 
-1. ~~Pull the dmvd clone's new commits in~~ — done (`dcc1b80`).
-2. **Deploy dmvd**: `pnpm run deploy:app dmvd` at the repo root, in Siggie's
-   own terminal. Never run yet, so this is the script's first real test;
-   check https://sigfried.github.io/dynamic-model-var-docs/ afterward. Pages
-   already serves `gh-pages`, so no settings change.
-3. **Finish the Corey items** in
-   [help-content.md](apps/dmvd/src/explore/help-content.md): the Participant
-   beat (`relation-bar-step`) still says "we had to" and should carry the
-   why from the next beat; the footnote pointing to other tours is 0.7em and
-   easy to miss; nothing explains abstract entities with `*_concept` slots;
-   "values list" vs "value set", "patient" vs "participant". Underneath:
-   Siggie hasn't decided who the tour is for. Edge spotlighting was dropped.
-4. **vs-hub**: first deploy is under Siggie's below; its tour rows follow.
+**Then remind Siggie of the queue:**
+
+1. **dmvd: finish the Corey items** in
+   [help-content.md](apps/dmvd/src/explore/help-content.md). Corey's review of
+   *Using the Explorer*: unclear audience (novice jargon vs. the
+   researcher-level "why"), developer voice. Siggie's rewrite (`8d7911a`) is
+   deployed. Still open: the Participant beat (`relation-bar-step`) says "we
+   had to" and should carry the why from the next beat; the footnote pointing
+   to other tours is 0.7em and easy to miss; nothing explains abstract
+   entities with `*_concept` slots; "values list" vs "value set", "patient"
+   vs "participant". Underneath: Siggie hasn't decided who the tour is for.
+2. **vs-hub: redeploy** (`pnpm run deploy:app vs-hub`) to ship the
+   2026-11-19 cell changes (excluded-descendant tint, yellow mismatches,
+   *not expanded*, VSAC card warning). The live site has the tour from an
+   earlier deploy.
+3. **vs-hub tour rows** (`vh-*`, below), and `vh-our-expansion`.
+4. The rest of *Siggie's* and *Next in the plan*, below.
 
 **vs-hub: Siggie's review of the first tour (2026-10-07), and UI items
 (2026-10-12).** The `vh-*` rows are from Siggie's screenshots of the tour in
@@ -51,15 +59,10 @@ membership.
 | `remove-graph-button`      | Only appears in dev but remove it.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | `organize-menu-links`      | Consider removing button line and consolidating items into menu above.<br>(a) perhaps move indent toggle to the Concept name column header; (b) on left part of menu bar keep only the app name and version (which should likely have been updated long ago), load sets, analyze/author. on the right show icons (copy link, download csv; possibly (i) for legend; (?) for help/about; maybe something like <img src="docs/img/Pasted%20image%2020261012112531.png" width="39"> or <img src="docs/img/Pasted%20image%2020261012112613.png" width="30"> for the main tour?); other stuff in dropdown menu |
 | `vh-our-expansion`         | Siggie (2026-11-19): offer a column showing a set expanded by VS-Hub's rules and current vocab, beside its recorded expansion, plus stats on how they differ. 345 of 850 expanded sets differ by more than 5 concepts (WORKLOG 2026-11-19). The browser has the full `concept_graph` in DuckDB, so the expansion can be a recursive query there; the hard part is rows: expected concepts not in any loaded set aren't rows yet ([VSAC] Cancer (v5) would add ~59k). Also check whether the authoring column under-expands for the same reason: `expandCset` uses `getDescendants` on the loaded graph only (from reading the code, untested). |
-| `publish-quickly`          | Can we publish the vs-hub changes and tour and keep working on them here?<br><br>**Option A is set up (2026-10-12):** `pnpm run deploy:app vs-hub` at the root (see [CLAUDE.md](CLAUDE.md)). Not yet run; first deploy is under Siggie's below. Still open: a first-publish tour (`vh-drc`, `vh-legend-text`, `vh-click-to-compare`, `vh-related-pos`, `vh-card-dimmed`) ≈ 1 day plus review. |
+| `publish-quickly`          | Can we publish the vs-hub changes and tour and keep working on them here?<br><br>**Option A is set up (2026-10-12):** `pnpm run deploy:app vs-hub` at the root (see [CLAUDE.md](CLAUDE.md)). Deployed. Still open: a first-publish tour (`vh-drc`, `vh-legend-text`, `vh-click-to-compare`, `vh-related-pos`, `vh-card-dimmed`) ≈ 1 day plus review. |
 
 ## Siggie's
 
-- **First vs-hub deploy.** `pnpm run deploy:app vs-hub` at the root
-  (creates vs-hub's `gh-pages` branch; the live site is unchanged until the
-  next step), then vs-hub's Settings → Pages → Source: *Deploy from a
-  branch*, `gh-pages` / root. Check https://sigfried.github.io/vs-hub/ and a
-  deep link (it relies on `404.html`).
 - **Eyeball the second pass (PLAN §3.2) in dmvd.** All five steps are in
   (`ee415b2`..`e4a8562`). Things to check:
   - With a help topic open (Help ▾ → *Closing a box*), `Guided tours` is
