@@ -733,3 +733,16 @@ was not expected to shrink anything much.
 - Whole-expansion comparison not built: would flood because our graph isn't
   the hierarchy the expansions were made with. Siggie's idea of a column
   expanded by our rules + current vocab is in TASKS.
+
+## 2026-11-20 — dmvd deployed; a cursor bug that was macOS
+
+- Siggie ran `pnpm run deploy:app dmvd` (the script's first real run).
+  Checked live: Condition's `age_at_condition_report` (PR #5 schema sync),
+  the Corey tour edits, and text selection in popovers all present.
+- The popover showed an arrow over its prose. Probe: computed `cursor` on
+  the hovered `<p>` was `auto`, then `text` after `2d61e3e` set it
+  explicitly, and the hit-test target was the `<p>` itself; still an arrow.
+  Cause was macOS: TextEdit showed an arrow over text too (WindowServer
+  cursor tracking stuck). Siggie fixed it outside the app and restarted
+  Chrome. `2d61e3e` reverted. If a cursor looks wrong again, check another
+  app before touching CSS.
