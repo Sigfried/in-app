@@ -324,7 +324,13 @@
 .ia-popover-body {
   min-height: 0;
   overflow-y: auto;
+  /* The popover's `cursor: auto` computes correctly but Chrome still showed
+     an arrow over this prose (measured in dmvd, 2026-11-20; cause unknown).
+     Say `text` outright. Links keep the browser's pointer; buttons get it
+     back below. */
+  cursor: text;
 }
+.ia-popover-body button { cursor: pointer; }
 
 .ia-popover-title {
   margin: 0 0 6px;
