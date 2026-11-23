@@ -764,3 +764,37 @@ was not expected to shrink anything much.
   13:43 (the entry above dates it 11-20), and an earlier one from 5e769d5 on
   2026-10-12, so it was not the script's first run. No dmvd/packages change
   since 660bd57.
+
+## 2026-11-23 — JHU copy of dmvd: jhu-bids/bdchm-explorer
+
+- Siggie rejected the first plan (transfer the repo to JHU, fork back): they
+  want to be unaffected. Their repo, Pages URL and workflow stay as they are;
+  JHU gets a separate full-history copy with its own Pages site. A fork was
+  considered and not proposed: a full-history copy can merge from Siggie's
+  repo later anyway, and the "forked from" banner works against JHU's ask.
+- I told Siggie the pre-in-app version had no tours. Wrong: dmvd had tours
+  before the absorb (TourChooser, TourMap at c92a47b). What pre-in-app lacked
+  was only the Corey edits (8d7911a), text-select in popovers (c42d6fc),
+  help/tour blocking (ee415b2) and drag removal (04d4dcc). 8d7911a applied
+  cleanly; c42d6fc was ported by hand to `.help-popover`; the other two are
+  built on the packages and were left out. Both went to Siggie's standalone
+  repo as f490402/b08060e via a patch, since the sandbox blocks writes to
+  the original clone. The subtree pull back here conflicted in useZoomPan.ts
+  and help.css; kept in-app's side for both (in-app already had both
+  changes, help.css's popover rules having moved to in-app-anchor).
+- JHU copy built in a scratch clone and pushed by Siggie. Renamed to
+  bdchm-explorer: vite `base` must match the repo name or Pages serves a
+  blank page. In a scratch build, symlinking node_modules from another clone
+  made 11 test files fail (vite denies files outside root); a real npm ci
+  fixed it.
+- Stephanie is on Windows/Git Bash. Siggie wants no workarounds, so: the
+  scripts' venv (`.venv/bin`, python3) was replaced by `uv run`, which the
+  schema-sync Action already used; requirements.txt deleted. The audit
+  exec'd node_modules/.bin/vitest (a shell stub Windows cannot run); now
+  `node node_modules/vitest/vitest.mjs`. make on Windows: ezwinports.make
+  via winget over the GnuWin32 one Siggie found (make 3.81 from 2006, manual
+  PATH edit); not verified on Windows. Node: v24 from nodejs.org, not
+  winget's LTS package, which may be 26 by now (41 test failures on 26).
+  Siggie asked for the uv change in in-app too; done in apps/dmvd.
+- The audit can't run inside in-app (git paths are relative to the repo
+  root); sync reviews for Siggie's copy happen in the standalone clone.

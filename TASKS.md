@@ -5,17 +5,19 @@ reasoning behind what was done is in [WORKLOG.md](WORKLOG.md).
 
 ## Start here
 
-**Next session starts here: move dmvd to a JHU repo (2026-11-20).** Before
-Siggie leaves JHU, dmvd has to live in a non-personal repo. RTI (with other
-BDC work) needs a special request, so it will be a JHU GitHub org repo.
-Siggie expects nobody else to maintain it, may lose ownership when their JHU
-credentials end, and wants to keep working on it. First give advice on how
-to set that up (who owns what, where development continues, how the JHU copy
-and Siggie's copy stay related, what happens to the Pages site and in-app's
-deploy, which pushes to `Sigfried/dynamic-model-var-docs`'s `gh-pages`),
-then implement it. dmvd is still absorbed here (`apps/dmvd`), and the
-CLAUDE.md hard limits (no pushes to or settings changes on the original repo,
-no `subtree split`) hold unless Siggie lifts them for this in-session.
+**JHU copy of dmvd: in progress (2026-11-23).** It's
+[jhu-bids/bdchm-explorer](https://github.com/jhu-bids/bdchm-explorer), a
+full-history copy of Siggie's standalone repo plus JHU-only commits (rename,
+CODEOWNERS → `@stephanieshong`, MAINTAINING.md, uv, Windows setup). Live at
+https://jhu-bids.github.io/bdchm-explorer/. Siggie's repo and site are
+unchanged and stay canonical. Remaining:
+- Siggie pushes `7dc67c4` (MAINTAINING.md etc.) from the scratch clone.
+- Test the sync cycle on the open sync PR. The schema was rolled back one
+  sync on purpose (`1003725`) so the Action had a PR to open; merging that
+  PR restores it. Then deploy JHU's site.
+- Walk Stephanie through [MAINTAINING.md](https://github.com/jhu-bids/bdchm-explorer/blob/main/MAINTAINING.md)
+  (meeting planned for the week after Thanksgiving). She's on Windows/Git Bash;
+  none of the Windows steps have been tried on Windows.
 
 **Then remind Siggie of the queue:**
 
