@@ -21,6 +21,12 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
   - The apps' own deploys (dmvd's `npm run deploy`, vs-hub's Actions
     workflow) stay as they were, for after the split-back. dmvd's would push
     to in-app's origin if run here; don't.
+  - dmvd also has a JHU copy, `jhu-bids/bdchm-explorer` (live at
+    https://jhu-bids.github.io/bdchm-explorer/, maintained by Stephanie
+    Hong per its `MAINTAINING.md`). `deploy:app` never deploys there.
+    Changes to it go through its own clone, `~/github-repos/bdchm-explorer`
+    (sandbox-blocked for writes: build in a scratch clone, hand Siggie a
+    patch).
   - vs-hub's Pages source is `gh-pages` (since 2026-11-20); switch it back
     to GitHub Actions after the split-back.
   - **A deploy that doesn't show up:** compare the live page's
@@ -113,7 +119,10 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
 - **No work in the original clones while absorbed.** A commit in
   `~/github-repos/dynamic-model-var-docs` or `personal/vs-hub` would diverge
   from `apps/*`. The dmvd dev server moves too: run it from `apps/dmvd`.
-  If it happens anyway (or a PR merges on GitHub), pull it in soon, from the
+  Exception: dmvd's schema-sync PRs open on the original repo, and their
+  review (`make sync-review`) runs only in the standalone clone, since the
+  audit's git paths assume the repo root.
+  After such a merge, or any other commit there, pull it in soon, from the
   in-app root, without `--squash`; it's a merge, so Siggie runs it:
   `git subtree pull --prefix=apps/dmvd ~/github-repos/dynamic-model-var-docs main`
   (vs-hub: `--prefix=apps/vs-hub ~/github-repos/personal/vs-hub main`).
