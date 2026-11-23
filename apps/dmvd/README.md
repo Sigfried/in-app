@@ -160,6 +160,24 @@ A real example of that last point: the 2026-08 sync renamed
 quietly got worse. **Look at the rendered ownership graph after a sync**, not
 only at the test output.
 
+#### Acting on what the audit flags
+
+`make sync-review` runs [`scripts/audit_schema_sync.py`](scripts/audit_schema_sync.py) and marks sections that
+need attention with `[!]`:
+
+| Audit section | What it means | What to do |
+| --- | --- | --- |
+| Classes added / removed | Upstream added or dropped a class. A new class that isn't in a category appears nowhere in the app. | Add it to a category in [`entityCategories.ts`](src/config/entityCategories.ts). |
+| Slot sites added / removed | A field appeared on or disappeared from a class. Usually ordinary schema change. A class losing `id` usually means upstream made it a value type with no standalone meaning; the app then shows it floating unless its owner is showing, which is correct. | Open those classes in the app and check they still look right. |
+| Hand-curated override sets vs. schema | A slot named in [`containmentGraph.ts`](src/models/containmentGraph.ts) was renamed or removed. | Update the set in that file to the new name. |
+| Override slots that now occur at multiple classes | Those sets are keyed by slot name, so the override now applies at every class that has the slot. | Check that's wanted at each listed class. |
+| Range / cardinality changes, or classes that became ownership roots | What owns what in the diagram may have changed. | A judgment call; see [OWNERSHIP_CLASSIFICATION.md](docs/OWNERSHIP_CLASSIFICATION.md). |
+| Classes that lost every inbound reference | A class now renders with nothing pointing at it (the `Assay` case above). | Usually a slot's range widened to `Entity`. Decide whether that's acceptable. |
+
+To fix something, make the change on the sync branch (`make sync-checkout`),
+push, and re-run `make sync-review`. Merge the same day: the next daily run
+force-pushes over the branch if upstream has moved again.
+
 ### Getting Started
 
 ```bash
