@@ -34,7 +34,11 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
     `allowed_domains: sigfried.github.io` works) against the app's
     `dist/index.html` and the last commit in
     `node_modules/.cache/gh-pages/<repo>/`. If the push landed but the live
-    hash is older, the repo's Pages source isn't `gh-pages`.
+    hash is older, the repo's Pages source isn't `gh-pages`. If the hashes
+    match but the page still shows old data, it's the browser: Pages serves
+    with `cache-control: max-age=600`, and dmvd fetches its schema JSON at
+    runtime, so a normal reload can show the old schema for up to 10
+    minutes. Hard-reload.
 
 ## Layout
 
