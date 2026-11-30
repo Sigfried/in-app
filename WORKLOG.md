@@ -838,4 +838,4 @@ was not expected to shrink anything much.
   vs-hub tooltips). Cell tooltip became a label/number grid per Siggie's
   layout. Colors: Siggie asked for the shared part to read as a mix of the
   two (blue + red = purple) or, more accessibly, hatching; did both: blue
-  "/" for the ref, red "\\" for the row, both crossed on purple for shared.
+  "/" for the ref, red "\" for the row, both crossed on purple for shared.
