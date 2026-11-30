@@ -167,6 +167,34 @@ export async function relatedCsetConceptCounts(conceptIds = []) {
   return vcounts;
 }
 
+// cset-overlaps ({ concept_ids, codeset_ids }) — for the similarity glyphs in
+// the cset tables. concept_ids is the union of the selected sets' members;
+// returns, per codeset_id, its member count and which of its members are in
+// that union. Members only (csm), like relatedCsetConceptCounts.
+//   { sizes: { [codeset_id]: n }, shared: { [codeset_id]: concept_id[] } }
+export async function csetOverlaps({ concept_ids = [], codeset_ids = [] }) {
+  const [sizeRows, sharedRows] = await Promise.all([
+    query(`
+      SELECT CAST(codeset_id AS INTEGER) AS codeset_id, COUNT(DISTINCT concept_id) AS n
+      FROM cset_members_items
+      WHERE codeset_id IN (${inList(codeset_ids)}) AND csm
+      GROUP BY 1
+    `),
+    query(`
+      SELECT DISTINCT CAST(codeset_id AS INTEGER) AS codeset_id, concept_id
+      FROM cset_members_items
+      WHERE codeset_id IN (${inList(codeset_ids)})
+        AND concept_id IN (${inList(concept_ids)})
+        AND csm
+    `),
+  ]);
+  const sizes = Object.fromEntries(codeset_ids.map((id) => [id, 0]));
+  for (const r of sizeRows) sizes[r.codeset_id] = r.n;
+  const shared = {};
+  for (const r of sharedRows) (shared[r.codeset_id] ||= []).push(r.concept_id);
+  return { sizes, shared };
+}
+
 // researchers (multipassIds) — name/email/institution per researcher id, keyed
 // by multipassId. Ports backend/routes/db.py::get_researchers, including the
 // placeholder rows for ids absent from the researcher table.

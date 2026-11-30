@@ -23,6 +23,7 @@ import {
   conceptSearch,
   conceptGraph,
   relatedCsetConceptCounts,
+  csetOverlaps,
   getResearchers,
   getBundleNames,
   bundleReport,
@@ -70,6 +71,7 @@ export class DuckDbDataGetter {
     if (path === 'related-cset-concept-counts') {
       return relatedCsetConceptCounts(data || []);
     }
+    if (path === 'cset-overlaps') return csetOverlaps(data || {});
     // Bundle endpoints (AboutPage / BundleReport). Backed by the imported
     // bundle_cache.json instead of the removed FastAPI routes.
     if (path === 'get-bundle-names') return getBundleNames();

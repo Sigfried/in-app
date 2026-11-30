@@ -4,6 +4,7 @@ import DataTable, { createTheme } from "react-data-table-component";
 import { fmt, pct_fmt } from "../utils";
 import { Tooltip } from "./Tooltip";
 import { StatsMessage, useCodesetIds, useCids } from '../state/AppState';
+import { OverlapGlyph, refTitle } from './OverlapGlyph';
 // import Checkbox from '@material-ui/core/Checkbox';
 // import ArrowDownward from '@material-ui/icons/ArrowDownward';
 // const sortIcon = <ArrowDownward />;
@@ -35,7 +36,7 @@ function getCsetSelectionHandler(tooltipId) {
 
 /* TODO: review function for appropriate state management */
 export function CsetsDataTable(props) {
-  const { show_selected, selected_csets, clickable, showTitle, } = props;
+  const { show_selected, selected_csets, clickable, showTitle, overlapRefs = [], } = props;
   // const {codeset_ids, codesetIdsDispatch} = props;
   const [codeset_ids, codesetIdsDispatch] = useCodesetIds();
   const [cids, ] = useCids();
@@ -45,7 +46,7 @@ export function CsetsDataTable(props) {
   const all_csets = show_selected ? null : props.all_csets;
   const concept_ids = show_selected ? null : props.concept_ids;
 
-  let coldefs = getColdefs();
+  let coldefs = getColdefs(show_selected, overlapRefs);
   /* const conditionalRowStyles = [{ when: row => row.selected,
         style: { backgroundColor: 'rgba(63, 195, 128, 0.9)', color: 'white',
                 '&:hover': { cursor: 'pointer', }, } }]; */
@@ -135,13 +136,39 @@ export function CsetsDataTable(props) {
   );
 }
 
-function getColdefs() {
+// One glyph column per reference set (selected csets A, B, …, then their
+// union); sorts by Jaccard. Header tooltip names the set.
+function overlapColdefs(overlapRefs) {
+  return overlapRefs.map(ref => ({
+    name: (
+      <Tooltip label={`${refTitle(ref)}. Top bar: that set; bottom bar: this row's set; dark: concepts in both. Hover a cell for numbers; sort is by Jaccard index.`}>
+        <span>{ref.key}</span>
+      </Tooltip>
+    ),
+    selector: (row) => row.overlaps?.[ref.key]?.jaccard ?? 0,
+    cell: (row) => <OverlapGlyph stats={row.overlaps?.[ref.key]} refInfo={ref}/>,
+    compact: true,
+    width: "64px",
+    center: true,
+    sortable: true,
+  }));
+}
+
+function getColdefs(show_selected, overlapRefs) {
   /*
     const descending = (rows, selector, direction) => {
         return orderBy(rows, selector, ['desc']);
     };
      */
   let coldefs = [
+    ...(show_selected ? [{
+      name: '',
+      selector: (row) => row.refKey,
+      cell: (row) => <strong>{row.refKey}</strong>,
+      compact: true,
+      width: "28px",
+      center: true,
+    }] : []),
     // { name: 'level', selector: row => row.level, },
     {
       name: "Version ID",
@@ -183,18 +210,6 @@ function getColdefs() {
       sortable: true,
     },
     {
-      name: (
-          <Tooltip label="Number of concepts in this set overlapping with all the concepts selected.">
-            <span>Common</span>
-          </Tooltip>
-      ),
-      selector: (row) => row.intersecting_concepts,
-      compact: true,
-      width: "66px",
-      center: true,
-      sortable: true,
-    },
-    {
       name: 'Vocabularies',
       selector: (row) => row.vocabs,
       compact: true,
@@ -230,6 +245,7 @@ function getColdefs() {
       center: true,
       sortable: true,
     },
+    ...overlapColdefs(overlapRefs),
       /*
     {
       name: (

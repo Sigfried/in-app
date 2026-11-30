@@ -12,7 +12,8 @@ import {
   Chip,
 } from '@mui/material';
 // import { matchSorter } from 'match-sorter';
-import { get, keyBy, orderBy, difference, isNumber, isEmpty, flatten } from 'lodash';
+import { get, keyBy, orderBy, difference, isNumber, isEmpty, flatten, uniq } from 'lodash';
+import { computeOverlaps, refLetter, UNION_KEY } from './setOverlap';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
@@ -246,7 +247,7 @@ export function ConceptSetsPage () {
   const [data, setData] = useState({});
   const {
     all_csets = [], concept_ids = [], selected_csets = [],
-    allRelatedCsets = {}, relatedCsets = [], researchers = {},
+    allRelatedCsets = {}, relatedCsets = [], researchers = {}, overlapRefs = [],
   } = data;
 
   useEffect(() => {
@@ -273,6 +274,26 @@ export function ConceptSetsPage () {
 
       let relatedCodesetIds = Object.keys(relatedCsetConceptCounts);
 
+      // Similarity glyphs: each selected cset (A, B, …) and the union of all
+      // selected concepts are reference sets; every row gets its overlap with
+      // each, on expansion members.
+      const refMembers = codeset_ids.map(id => new Set(
+        Object.values(csmi[id] || {}).filter(d => d.csm).map(d => d.concept_id)));
+      const union = new Set(cids.map(Number));
+      refMembers.forEach(s => s.forEach(c => union.add(c)));
+      let overlapRefs = [
+        ...codeset_ids.map((id, i) => ({ key: refLetter(i), codeset_id: Number(id), members: refMembers[i] })),
+        { key: UNION_KEY, members: union },
+      ];
+      const { sizes, shared } = await dataGetter.axiosCall('cset-overlaps', {
+        sendAlert: false, skipApiGroup: true, protocols: ['post'],
+        data: {
+          concept_ids: [...union],
+          codeset_ids: uniq([...relatedCodesetIds, ...codeset_ids].map(Number)),
+        },
+      });
+      const overlaps = computeOverlaps(overlapRefs, shared, sizes);
+
       let allCsetsObj = keyBy(all_csets, 'codeset_id');
 
       selected_csets = await selected_csets;
@@ -292,6 +313,7 @@ export function ConceptSetsPage () {
               }
             });
             cset['vocabs'] = vocabs.join(', ');
+            cset.overlaps = overlaps[codeset_id];
             return cset;
           });
 
@@ -304,9 +326,11 @@ export function ConceptSetsPage () {
       let researchers = dataGetter.fetchAndCacheItems(
         dataGetter.apiCalls.researchers, researcherIds);
 
-      selected_csets = selected_csets.map(cset => {
+      selected_csets = selected_csets.map((cset, i) => {
         cset = { ...cset };
         cset.selected = true;
+        cset.refKey = overlapRefs[i].key;
+        cset.overlaps = overlaps[cset.codeset_id];
         allRelatedCsets[cset.codeset_id] = cset;
         return cset;
       });
@@ -320,12 +344,17 @@ export function ConceptSetsPage () {
       // relatedCsets = relatedCsets.filter(d => d.precision < 1 || (d.counts||{}).Members > 10);
       // setData(current => ({...current, relatedCsets}));
 
+      overlapRefs = overlapRefs.map(({ members, ...ref }, i) => ({
+        ...ref, size: members.size,
+        name: selected_csets[i]?.concept_set_version_title,
+      }));
+
       researchers = await researchers;
       // setData(current => ({...current, researchers}));
       // console.log("currentData", data);
       setData(current => ({
         ...current, concept_ids, all_csets, selected_csets,
-        allRelatedCsets, relatedCsets, researchers,
+        allRelatedCsets, relatedCsets, researchers, overlapRefs,
       }));
     })();
   }, [codeset_ids.join('|')]);
@@ -336,7 +365,7 @@ export function ConceptSetsPage () {
 
   let props = {
     codeset_ids, all_csets, relatedCsets, selected_csets,
-    concept_ids, researchers, clickable: true, showTitle: true,
+    concept_ids, researchers, overlapRefs, clickable: true, showTitle: true,
   };
 
   if (!codeset_ids.length && !cids.length) {

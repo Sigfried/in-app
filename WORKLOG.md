@@ -798,3 +798,33 @@ was not expected to shrink anything much.
   Siggie asked for the uv change in in-app too; done in apps/dmvd.
 - The audit can't run inside in-app (git paths are relative to the repo
   root); sync reviews for Siggie's copy happen in the standalone clone.
+
+## 2026-11-30 — vs-hub: set-similarity glyphs in the cset tables
+
+- Siggie wanted VSAC-style similarity (Jaccard, Dice, cosine) in vs-hub.
+  Analysis: Dice = 2J/(1+J), so it ranks identically to Jaccard; cosine
+  (Ochiai) differs only by forgiving size mismatch and can flip rankings
+  (worked example 100/100/20 vs 100/1000/100). All three compress (shared,
+  |A|, |R|), so the display shows the two directional shares and J.
+- TermHub had these as precision/recall (removed in TermHub `aedb93c8`,
+  2024-11-21: users found them confusing, AMIA reviewers objected to the
+  terms). The new display avoids both words; tooltips say "X% of this set is
+  in A" / "X% of A is in this set".
+- Layout went from column groups (3 numbers × each selected + union, 12
+  columns) to one glyph column per reference set, numbers in the hover
+  tooltip. Siggie chose the glyph and the expansion-as-tooltip. Glyph: two
+  offset bars (ref on top, row below) overlapping by the shared part, full
+  width = union, so the overlap's share of width is J. A single three-color
+  bar was the alternative; Siggie found my ASCII of the two-bar version
+  unclear and agreed to start with it, so switching is on the table after
+  seeing it. Min 2px per non-empty segment (63 vs 6385 would be ~0.6px).
+- Comparisons use expansion members (`csm`), Siggie's choice. The union
+  ref adds `cids` (Add Concepts tab). Row sizes are queried, not taken from
+  `counts.Members`: 1 of 950 csets disagrees between the two.
+- The old Common column (overlap with the union) was dropped; its count is
+  in the ∪ tooltip. It also differed slightly: it intersected against all
+  csmi concept_ids (items too, e.g. excluded ones), not members only.
+- Found, not fixed: StatsMessage's "N distinct concepts" counts csmi rows
+  with duplicates (63+106+137 = 306 for the AMI trio; true union is 138).
+- Letters are positions in `codeset_ids` (selection order), so deselecting
+  B relabels C as B. Not made stable yet.
