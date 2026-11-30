@@ -824,7 +824,18 @@ was not expected to shrink anything much.
 - The old Common column (overlap with the union) was dropped; its count is
   in the ∪ tooltip. It also differed slightly: it intersected against all
   csmi concept_ids (items too, e.g. excluded ones), not members only.
-- Found, not fixed: StatsMessage's "N distinct concepts" counts csmi rows
-  with duplicates (63+106+137 = 306 for the AMI trio; true union is 138).
+- StatsMessage's "N distinct concepts" counted csmi rows with duplicates
+  (63+106+137 = 306 for the AMI trio; true union 138). Fixed by making the
+  selection's concept_ids the expansion union (+ cids), which also feeds the
+  related-cset query: a set that overlapped only on a definition item that
+  isn't a member (e.g. excluded) no longer counts as related.
 - Letters are positions in `codeset_ids` (selection order), so deselecting
-  B relabels C as B. Not made stable yet.
+  B relabels C as B. Siggie: not avoidable; instead the letters also show on
+  the concept set cards (`cset.refKey`).
+- Siggie's first look: glyphs and the table width were fine (7 selected
+  still fit). Tooltips were clipped by the table's scroll box and faded by
+  the sorted header's dimming; Tooltip now portals to document.body (all
+  vs-hub tooltips). Cell tooltip became a label/number grid per Siggie's
+  layout. Colors: Siggie asked for the shared part to read as a mix of the
+  two (blue + red = purple) or, more accessibly, hatching; did both: blue
+  "/" for the ref, red "\\" for the row, both crossed on purple for shared.

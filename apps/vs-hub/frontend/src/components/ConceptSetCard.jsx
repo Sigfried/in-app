@@ -237,6 +237,9 @@ export function ConceptSetCard(props) {
                   }}
               >
                 <Typography variant="h6" color="text.primary" gutterBottom>
+                  {/* refKey: the set's letter in the cset tables' similarity
+                      columns; only set on the concept sets page */}
+                  {cset.refKey && <strong>{cset.refKey}&nbsp;&nbsp;</strong>}
                   {editing ? "Editing" : ""} {cset.concept_set_version_title}
                 </Typography>
                 {closeFunc ? (

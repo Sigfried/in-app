@@ -1,4 +1,5 @@
 import { cloneElement, useMemo, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   // Placement,
   offset,
@@ -48,7 +49,9 @@ const Tooltip = ({
   return (
     <>
       {cloneElement(children, getReferenceProps({ ...children.props, ref }))}
-      {open && (
+      {/* Portaled to body so table scroll boxes don't clip it and dimmed
+          (sorted) header cells don't fade it. */}
+      {open && createPortal(
         <div
           ref={floating}
           className={classes}
@@ -61,7 +64,8 @@ const Tooltip = ({
           {...getFloatingProps()}
         >
           {content ?? label}
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

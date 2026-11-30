@@ -12,7 +12,7 @@ import {
   Chip,
 } from '@mui/material';
 // import { matchSorter } from 'match-sorter';
-import { get, keyBy, orderBy, difference, isNumber, isEmpty, flatten, uniq } from 'lodash';
+import { get, keyBy, orderBy, difference, isNumber, isEmpty, uniq } from 'lodash';
 import { computeOverlaps, refLetter, UNION_KEY } from './setOverlap';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
@@ -263,8 +263,15 @@ export function ConceptSetsPage () {
 
       let csmi = await dataGetter.fetchAndCacheItems(dataGetter.apiCalls.cset_members_items, codeset_ids);
 
-      let concept_ids = flatten(Object.values(csmi).map(d => Object.values(d))).map(d => d.concept_id);
-      concept_ids = concept_ids.concat(cids);
+      // The selection's concepts: the union of the selected sets' expansions
+      // (members, not definition items) plus added concepts. Each selected
+      // set (A, B, …) and this union are the reference sets for the
+      // similarity glyphs.
+      const refMembers = codeset_ids.map(id => new Set(
+        Object.values(csmi[id] || {}).filter(d => d.csm).map(d => d.concept_id)));
+      const union = new Set(cids.map(Number));
+      refMembers.forEach(s => s.forEach(c => union.add(c)));
+      const concept_ids = [...union];
 
       all_csets = await all_csets;
 
@@ -274,13 +281,6 @@ export function ConceptSetsPage () {
 
       let relatedCodesetIds = Object.keys(relatedCsetConceptCounts);
 
-      // Similarity glyphs: each selected cset (A, B, …) and the union of all
-      // selected concepts are reference sets; every row gets its overlap with
-      // each, on expansion members.
-      const refMembers = codeset_ids.map(id => new Set(
-        Object.values(csmi[id] || {}).filter(d => d.csm).map(d => d.concept_id)));
-      const union = new Set(cids.map(Number));
-      refMembers.forEach(s => s.forEach(c => union.add(c)));
       let overlapRefs = [
         ...codeset_ids.map((id, i) => ({ key: refLetter(i), codeset_id: Number(id), members: refMembers[i] })),
         { key: UNION_KEY, members: union },
@@ -288,7 +288,7 @@ export function ConceptSetsPage () {
       const { sizes, shared } = await dataGetter.axiosCall('cset-overlaps', {
         sendAlert: false, skipApiGroup: true, protocols: ['post'],
         data: {
-          concept_ids: [...union],
+          concept_ids,
           codeset_ids: uniq([...relatedCodesetIds, ...codeset_ids].map(Number)),
         },
       });

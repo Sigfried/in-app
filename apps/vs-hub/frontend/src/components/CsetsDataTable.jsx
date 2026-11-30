@@ -141,12 +141,12 @@ export function CsetsDataTable(props) {
 function overlapColdefs(overlapRefs) {
   return overlapRefs.map(ref => ({
     name: (
-      <Tooltip label={`${refTitle(ref)}. Top bar: that set; bottom bar: this row's set; dark: concepts in both. Hover a cell for numbers; sort is by Jaccard index.`}>
+      <Tooltip placement="top" label={`${refTitle(ref)}. Top bar: that set; bottom bar: this row's set; cross-hatched: concepts in both. Hover a cell for numbers; sort is by Jaccard index.`}>
         <span>{ref.key}</span>
       </Tooltip>
     ),
     selector: (row) => row.overlaps?.[ref.key]?.jaccard ?? 0,
-    cell: (row) => <OverlapGlyph stats={row.overlaps?.[ref.key]} refInfo={ref}/>,
+    cell: (row) => <OverlapGlyph stats={row.overlaps?.[ref.key]} refInfo={ref} rowKey={row.refKey}/>,
     compact: true,
     width: "64px",
     center: true,
