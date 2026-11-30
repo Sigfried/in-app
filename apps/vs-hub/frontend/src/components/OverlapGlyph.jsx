@@ -42,6 +42,21 @@ function HatchDefs({ id }) {
 
 const B = ({ children }) => <strong>{children}</strong>;
 
+// Key for the tooltip: a patch of the fill used for `kind` in the glyph.
+const SW_STYLE = { width: 14, height: 10, verticalAlign: 'middle', marginRight: '0.4em' };
+// Blank Swatch, to keep labels aligned.
+const NoSwatch = () => <span style={{ ...SW_STYLE, display: 'inline-block' }}/>;
+
+function Swatch({ kind }) {
+  const id = 'sw' + useId().replace(/[^\w-]/g, '');
+  return (
+    <svg width={14} height={10} style={SW_STYLE}>
+      <HatchDefs id={id}/>
+      <rect width={14} height={10} fill={`url(#${id}-${kind})`}/>
+    </svg>
+  );
+}
+
 // One-dimensional Venn diagram: the reference set's bar on top, the row's
 // below, overlapping by their shared members. Full width is their union, so
 // the overlap's share of the width is the Jaccard index.
@@ -52,12 +67,12 @@ export function OverlapGlyph({ stats, refInfo, rowKey }) {
   const [refOnly, both, rowOnly] = glyphSegments(stats, W);
   const k = <B>{refInfo.key}</B>;
   const rows = [
-    [<>This set{rowKey && <> (<B>{rowKey}</B>)</>}</>, fmt(stats.rowSize)],
-    [k, fmt(stats.refSize)],
-    ['Shared', fmt(stats.shared)],
-    [<>This in {k}</>, pct(stats.inRef)],
-    [<>{k} in this</>, pct(stats.ofRef)],
-    ['Jaccard', j_fmt(stats.jaccard)],
+    [<><Swatch kind="row"/>This set{rowKey && <> (<B>{rowKey}</B>)</>}</>, fmt(stats.rowSize)],
+    [<><Swatch kind="ref"/>{k}</>, fmt(stats.refSize)],
+    [<><Swatch kind="shared"/>Shared</>, fmt(stats.shared)],
+    [<><NoSwatch/>This in {k}</>, pct(stats.inRef)],
+    [<><NoSwatch/>{k} in this</>, pct(stats.ofRef)],
+    [<><NoSwatch/>Jaccard</>, j_fmt(stats.jaccard)],
   ];
   const tip = (
     <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: '1.5em' }}>
