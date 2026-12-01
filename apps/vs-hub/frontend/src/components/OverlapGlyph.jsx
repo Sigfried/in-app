@@ -75,18 +75,25 @@ function Swatch({ stats, set }) {
 const NoSwatch = () =>
   <span style={{ ...SW_STYLE, display: 'inline-block', width: SW_W }}/>;
 
+const isIdentical = ({ shared, refSize, rowSize }) =>
+  shared > 0 && shared === refSize && shared === rowSize;
+
 function tipRows(stats, refKey, rowKey) {
   const k = <B>{refKey}</B>;
   const jaccard = [<><NoSwatch/>Jaccard</>, j_fmt(stats.jaccard)];
   const { shared, refSize, rowSize } = stats;
-  if (shared === refSize && shared === rowSize) {
-    // Identical sets: the diagonal, or two sets with the same expansion.
-    const label = rowKey === refKey ? <>This set {k}</> : <>This set = {k}</>;
-    return [[<><Swatch stats={stats} set="shared"/>{label}</>, fmt(rowSize)], jaccard];
+  if (rowKey === refKey) {
+    return [[<><Swatch stats={stats} set="shared"/>This set {k}</>, fmt(rowSize)], jaccard];
   }
-  return [
+  const sets = [
     [<><Swatch stats={stats} set="row"/>This set{rowKey && <> (<B>{rowKey}</B>)</>}</>, fmt(rowSize)],
     [<><Swatch stats={stats} set="ref"/>{k}</>, fmt(refSize)],
+  ];
+  if (isIdentical(stats)) {
+    return [...sets, [<><NoSwatch/>Same concepts as {k}</>, ''], jaccard];
+  }
+  return [
+    ...sets,
     [<><Swatch stats={stats} set="shared"/>Shared</>, fmt(shared)],
     [<><NoSwatch/>This in {k}</>, pct(stats.inRef)],
     [<><NoSwatch/>{k} in this</>, pct(stats.ofRef)],
@@ -96,7 +103,9 @@ function tipRows(stats, refKey, rowKey) {
 
 // One-dimensional Venn diagram: the row's set on top, the reference set
 // below, overlapping by their shared members. Full width is their union, so
-// the overlap's share of the width is the Jaccard index.
+// the overlap's share of the width is the Jaccard index. Identical sets fuse
+// into one full-height bar, so they don't look like near-identical ones; on
+// the diagonal (a set against itself) the fused bar is faded.
 export function OverlapGlyph({ stats, refInfo, rowKey }) {
   // useId's colons/guillemets aren't safe inside url(#…)
   const id = 'ov' + useId().replace(/[^\w-]/g, '');
@@ -116,8 +125,13 @@ export function OverlapGlyph({ stats, refInfo, rowKey }) {
     <Tooltip content={tip}>
       <svg width={W} height={2 * BAR + GAP} style={{ display: 'block' }}>
         <HatchDefs id={id}/>
-        <Bars id={id} height={BAR} segs={barSegs('row', segs)}/>
-        <Bars id={id} y={BAR + GAP} height={BAR} segs={barSegs('ref', segs)}/>
+        {isIdentical(stats)
+          ? <rect width={W} height={2 * BAR + GAP} fill={`url(#${id}-shared)`}
+                  opacity={rowKey === refInfo.key ? 0.3 : 1}/>
+          : <>
+              <Bars id={id} height={BAR} segs={barSegs('row', segs)}/>
+              <Bars id={id} y={BAR + GAP} height={BAR} segs={barSegs('ref', segs)}/>
+            </>}
       </svg>
     </Tooltip>
   );

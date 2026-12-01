@@ -847,3 +847,9 @@ was not expected to shrink anything much.
   shares of the union (48/81), which they aren't: they're shared / that
   set's size. Identical pairs (diagonal, or same expansion) collapse to one
   line plus Jaccard.
+- Identical pairs: Siggie disliked "This set = B" (different csets, same
+  expansion) and wanted the glyph to separate identical from almost
+  identical (933777427 vs B differs by a ~2px sliver). Identical now fuses
+  into one full-height crossed bar, faded on the diagonal (self-comparison
+  says nothing); the tooltip lists both sets plus "Same concepts as B".
+  Rejected: an "=" overlay (another symbol to learn in a 56px cell).
