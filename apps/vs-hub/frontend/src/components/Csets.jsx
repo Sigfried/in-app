@@ -339,9 +339,6 @@ export function ConceptSetsPage () {
       let relatedCsets = Object.values(allRelatedCsets).
         filter(cset => !cset.selected);
       relatedCsets = orderBy(relatedCsets, ['selected', 'intersecting_concepts'], ['desc', 'desc']);
-      // This is here for making screenshots for paper. TODO:  Might want to make a user control
-      // for this.
-      // relatedCsets = relatedCsets.filter(d => d.precision < 1 || (d.counts||{}).Members > 10);
       // setData(current => ({...current, relatedCsets}));
 
       overlapRefs = overlapRefs.map(({ members, ...ref }, i) => ({
