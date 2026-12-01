@@ -839,3 +839,11 @@ was not expected to shrink anything much.
   layout. Colors: Siggie asked for the shared part to read as a mix of the
   two (blue + red = purple) or, more accessibly, hatching; did both: blue
   "/" for the ref, red "\" for the row, both crossed on purple for shared.
+- Siggie, after seeing the swatches: tooltip order (This, A, Shared) was
+  the reverse of the bar order, and my reason for ref-on-top (nearest the
+  column header that names it) was weak, so the row's bar is now on top.
+  Swatches became the glyph's own bars magnified (blank where the set
+  isn't), so they show proportions; Siggie had read "This in A" etc. as
+  shares of the union (48/81), which they aren't: they're shared / that
+  set's size. Identical pairs (diagonal, or same expansion) collapse to one
+  line plus Jaccard.

@@ -42,41 +42,69 @@ function HatchDefs({ id }) {
 
 const B = ({ children }) => <strong>{children}</strong>;
 
-// Key for the tooltip: a patch of the fill used for `kind` in the glyph.
-const SW_STYLE = { width: 14, height: 10, verticalAlign: 'middle', marginRight: '0.4em' };
-// Blank Swatch, to keep labels aligned.
-const NoSwatch = () => <span style={{ ...SW_STYLE, display: 'inline-block' }}/>;
+// One set's bar, as [x, width, fill kind] segments, from glyphSegments'
+// [ref only, shared, row only] widths.
+function barSegs(set, [refOnly, both, rowOnly]) {
+  return {
+    row: [[refOnly, both, 'shared'], [refOnly + both, rowOnly, 'row']],
+    ref: [[0, refOnly, 'ref'], [refOnly, both, 'shared']],
+    shared: [[refOnly, both, 'shared']],
+  }[set];
+}
 
-function Swatch({ kind }) {
+function Bars({ id, y = 0, height, segs }) {
+  return segs.map(([x, w, kind]) => w > 0 &&
+    <rect key={`${y}-${kind}`} x={x} y={y} width={w} height={height}
+          fill={`url(#${id}-${kind})`}/>);
+}
+
+// Tooltip key: one bar of the glyph, magnified, blank where the set isn't.
+const SW_W = 48, SW_H = 9;
+const SW_STYLE = { verticalAlign: 'middle', marginRight: '0.5em' };
+function Swatch({ stats, set }) {
   const id = 'sw' + useId().replace(/[^\w-]/g, '');
   return (
-    <svg width={14} height={10} style={SW_STYLE}>
+    <svg width={SW_W} height={SW_H} style={SW_STYLE}>
       <HatchDefs id={id}/>
-      <rect width={14} height={10} fill={`url(#${id}-${kind})`}/>
+      <rect width={SW_W} height={SW_H} fill="none" stroke="#777" strokeWidth={0.5}/>
+      <Bars id={id} height={SW_H} segs={barSegs(set, glyphSegments(stats, SW_W))}/>
     </svg>
   );
 }
+// Blank swatch, to keep labels aligned.
+const NoSwatch = () =>
+  <span style={{ ...SW_STYLE, display: 'inline-block', width: SW_W }}/>;
 
-// One-dimensional Venn diagram: the reference set's bar on top, the row's
+function tipRows(stats, refKey, rowKey) {
+  const k = <B>{refKey}</B>;
+  const jaccard = [<><NoSwatch/>Jaccard</>, j_fmt(stats.jaccard)];
+  const { shared, refSize, rowSize } = stats;
+  if (shared === refSize && shared === rowSize) {
+    // Identical sets: the diagonal, or two sets with the same expansion.
+    const label = rowKey === refKey ? <>This set {k}</> : <>This set = {k}</>;
+    return [[<><Swatch stats={stats} set="shared"/>{label}</>, fmt(rowSize)], jaccard];
+  }
+  return [
+    [<><Swatch stats={stats} set="row"/>This set{rowKey && <> (<B>{rowKey}</B>)</>}</>, fmt(rowSize)],
+    [<><Swatch stats={stats} set="ref"/>{k}</>, fmt(refSize)],
+    [<><Swatch stats={stats} set="shared"/>Shared</>, fmt(shared)],
+    [<><NoSwatch/>This in {k}</>, pct(stats.inRef)],
+    [<><NoSwatch/>{k} in this</>, pct(stats.ofRef)],
+    jaccard,
+  ];
+}
+
+// One-dimensional Venn diagram: the row's set on top, the reference set
 // below, overlapping by their shared members. Full width is their union, so
 // the overlap's share of the width is the Jaccard index.
 export function OverlapGlyph({ stats, refInfo, rowKey }) {
   // useId's colons/guillemets aren't safe inside url(#…)
   const id = 'ov' + useId().replace(/[^\w-]/g, '');
   if (!stats) return null;
-  const [refOnly, both, rowOnly] = glyphSegments(stats, W);
-  const k = <B>{refInfo.key}</B>;
-  const rows = [
-    [<><Swatch kind="row"/>This set{rowKey && <> (<B>{rowKey}</B>)</>}</>, fmt(stats.rowSize)],
-    [<><Swatch kind="ref"/>{k}</>, fmt(stats.refSize)],
-    [<><Swatch kind="shared"/>Shared</>, fmt(stats.shared)],
-    [<><NoSwatch/>This in {k}</>, pct(stats.inRef)],
-    [<><NoSwatch/>{k} in this</>, pct(stats.ofRef)],
-    [<><NoSwatch/>Jaccard</>, j_fmt(stats.jaccard)],
-  ];
+  const segs = glyphSegments(stats, W);
   const tip = (
     <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: '1.5em' }}>
-      {rows.map(([label, val], i) => (
+      {tipRows(stats, refInfo.key, rowKey).map(([label, val], i) => (
         <React.Fragment key={i}>
           <span>{label}</span>
           <span style={{ textAlign: 'right' }}>{val}</span>
@@ -84,15 +112,12 @@ export function OverlapGlyph({ stats, refInfo, rowKey }) {
       ))}
     </div>
   );
-  const bar = (y, segs) => segs.map(([x, w, kind]) => w > 0 &&
-    <rect key={`${y}-${kind}`} x={x} y={y} width={w} height={BAR}
-          fill={`url(#${id}-${kind})`}/>);
   return (
     <Tooltip content={tip}>
       <svg width={W} height={2 * BAR + GAP} style={{ display: 'block' }}>
         <HatchDefs id={id}/>
-        {bar(0, [[0, refOnly, 'ref'], [refOnly, both, 'shared']])}
-        {bar(BAR + GAP, [[refOnly, both, 'shared'], [refOnly + both, rowOnly, 'row']])}
+        <Bars id={id} height={BAR} segs={barSegs('row', segs)}/>
+        <Bars id={id} y={BAR + GAP} height={BAR} segs={barSegs('ref', segs)}/>
       </svg>
     </Tooltip>
   );
