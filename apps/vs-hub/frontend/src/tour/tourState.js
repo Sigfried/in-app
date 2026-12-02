@@ -4,8 +4,9 @@
  *
  * The tour package never interprets a query (in-app-tour FORMAT.md, "Changing
  * the app"); this file is VS-Hub's side of that seam. Some of the state is in
- * the URL (the page and `codeset_ids`) and some in sessionStorage reducers
- * (`cids`, `graphOptions`), so a query is not simply a URL to navigate to: it
+ * the URL (the page and `codeset_ids`), some in sessionStorage reducers
+ * (`cids`, `graphOptions`) and some in panelStore (which panels are open), so
+ * a query is not simply a URL to navigate to: it
  * is read here into a snapshot, and `useTourBridge` writes the snapshot back
  * through the router and the reducers.
  *
@@ -19,6 +20,8 @@
  *   show=rxNormExtension      ...or to show (graphOptions.specialConceptTreatment)
  *   nested=0 | 1              indented hierarchy or flat list
  *   expandAll=0 | 1           expand every row
+ *   open=legend               open panels (FlexibleContainer ids)
+ *   close=legend              ...or close them
  */
 
 import { isEqual } from 'lodash';
@@ -33,9 +36,10 @@ export const TREATMENT_GROUPS = [
 ];
 
 /** The state a tour can touch, read from the live app. */
-export function readSnapshot({ pathname, codeset_ids, cids, graphOptions }) {
+export function readSnapshot({ pathname, codeset_ids, cids, graphOptions, panels }) {
   return {
     page: pathname,
+    panels: [...(panels ?? [])].sort(),
     codeset_ids: (codeset_ids ?? []).map(Number),
     cids: (cids ?? []).map(Number),
     nested: graphOptions?.nested,
@@ -64,6 +68,8 @@ export function parseChange(query) {
     } else if (BOOL_KEYS.includes(key)) {
       if (!['0', '1'].includes(value)) problems.push(`${key}=${value}: expected 0 or 1`);
       ops[key] = value === '1';
+    } else if (key === 'open' || key === 'close') {
+      for (const id of value.split(',').filter(Boolean)) (ops.panels ??= {})[id] = key === 'open';
     } else if (key === 'hide' || key === 'show') {
       for (const group of value.split(',').filter(Boolean)) {
         if (!TREATMENT_GROUPS.includes(group)) problems.push(`${key}=${group}: unknown concept group`);
@@ -87,6 +93,14 @@ export function applyChange(snap, query, replace = false) {
     next[key] = replace ? ops[key] : [...snap[key], ...ops[key].filter(id => !snap[key].includes(id))];
   }
   for (const key of BOOL_KEYS) if (key in ops) next[key] = ops[key];
+  if (ops.panels) {
+    const panels = new Set(snap.panels);
+    for (const [id, on] of Object.entries(ops.panels)) {
+      if (on) panels.add(id);
+      else panels.delete(id);
+    }
+    next.panels = [...panels].sort();
+  }
   return next;
 }
 
@@ -147,6 +161,7 @@ export function changedParts(from, to) {
     page: from.page !== to.page,
     codeset_ids: !isEqual(from.codeset_ids, to.codeset_ids),
     cids: !isEqual(from.cids, to.cids),
+    panels: !isEqual(from.panels, to.panels),
     graph: graphFields.some(k => !isEqual(from[k], to[k])),
   };
 }

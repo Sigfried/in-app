@@ -142,6 +142,7 @@ export default function MuiAppBar() {
         let button = (
           <Button
             data-testid={page.name}
+            data-tour-id={`nav:${page.href.slice(1)}`}
             disabled={page.disable}
             key={page.name}
             // selected={page.href === window.location.pathname}

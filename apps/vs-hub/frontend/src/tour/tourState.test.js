@@ -47,6 +47,22 @@ describe('applyChange', () => {
   });
 });
 
+describe('panels', () => {
+  test('open= and close= add and remove panel ids', () => {
+    const opened = applyChange(base, 'open=legend,stats-options');
+    expect(opened.panels).toEqual(['legend', 'stats-options']);
+    expect(applyChange(opened, 'close=legend').panels).toEqual(['stats-options']);
+    expect(changedParts(base, opened).panels).toBe(true);
+  });
+
+  test('backing up closes a panel the step opened, unless the reader closed it', () => {
+    const after = applyChange(base, 'open=legend');
+    expect(unwind(after, after, base).panels).toEqual([]);
+    const live = { ...after, panels: ['legend', 'stats-options'] };
+    expect(unwind(live, after, base).panels).toEqual(['legend', 'stats-options']);
+  });
+});
+
 describe('unwind', () => {
   test('puts back what the step set', () => {
     const after = applyChange(base, 'page=cset-comparison&codeset_ids=2&hide=zeroRecord');
@@ -74,6 +90,6 @@ describe('writing a snapshot back', () => {
 
   test('changedParts names only what differs', () => {
     expect(changedParts(base, applyChange(base, 'hide=standard')))
-      .toEqual({ page: false, codeset_ids: false, cids: false, graph: true });
+      .toEqual({ page: false, codeset_ids: false, cids: false, panels: false, graph: true });
   });
 });

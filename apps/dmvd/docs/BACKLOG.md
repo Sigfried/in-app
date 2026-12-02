@@ -625,25 +625,15 @@ Enums already surface `comments` through `getExtendedDescription`.
 
 ### `multi-hole-scrim` — one dimming layer with several holes
 
-**Low priority; there is a working answer today.** A `Spotlight:` naming
-several elements draws one `.ia-spotlight` per target, and each carries its
-own `0 0 0 9999px` page-dimming shadow — so N rings give N layers of dimming,
-and each ring's hole is darkened by the others' shadows.
-
-`Highlight: ring` avoids it by dropping the scrim entirely, and **the stacked
-look is not a bug**: Siggie, 2026-09-17, on the `rows-and-dots` "an entity"
-beat — *"the dimming with two spotlights is a little weird, but i actually like
-it better than the legal behavior"*. The content test warns rather than fails.
-
-So this task is not a fix, it is a THIRD rendering: one overlay element with a
-`clip-path` punched once per spotlight, giving even dimming with several clean
-holes. Roughly: render a single `<div class="ia-scrim">` when there is more
-than one spotlight, build `clip-path: polygon(...)` or a `path()` from the
-spotlight rects, and drop the per-ring `9999px` shadow in that case.
-
-⚠️ **Do not treat it as a correctness fix and quietly delete the stacked
-look.** It is the authored default and Siggie prefers it on at least one step;
-if this lands, `Highlight:` gains a third value rather than losing one.
+**Done 2026-12-01, as the default.** Several rings now share one scrim with a
+hole per ring (`sharedScrim` in
+[AnchoredPopover.tsx](../../../packages/in-app-anchor/src/AnchoredPopover.tsx)),
+after Siggie found five stacked scrims in vs-hub "very dark". On 2026-09-17
+Siggie had preferred the stacked look on dmvd's `rows-and-dots` beat, but dmvd
+has drawn no package scrim since 2026-09-19 (`--ia-scrim: transparent` in
+[helpTheme.css](../src/explore/helpTheme.css)), so dmvd looks the same either
+way. If the stacked look is wanted back somewhere, it would be a new
+`Highlight:` value.
 
 ### `variable-box-width` — let a box be as wide as its longest row
 

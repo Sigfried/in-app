@@ -80,17 +80,9 @@
 /* `Spotlight:` resolved: each ring surrounds its own element instead of the
    anchor. The popover stays on the anchor; only the emphasis moves.
 
-   Several rings WITHOUT `Highlight: ring` stack their scrims: the default
-   `.ia-spotlight` dims the page with a `0 0 0 9999px` shadow, so N of them
-   give N layers of dimming and each ring's hole is darkened by the others.
-
-   That was treated as a bug until Siggie looked at it (2026-09-17, the
-   `rows-and-dots` "an entity" beat): *"the dimming with two spotlights is a
-   little weird, but i actually like it better than the legal behavior"*. So
-   it is a LOOK an author may choose, and `helpContent.test.ts` only warns.
-   One scrim with several holes -- `clip-path` on a single overlay -- is
-   BACKLOG `multi-hole-scrim`, and would make this a choice between two good
-   renderings instead. */
+   Several rings share one scrim with a hole per ring (`.ia-scrim`, below),
+   so the page is dimmed once however many there are. Until 2026-12-01 each
+   ring brought its own 9999px shadow and they stacked. */
 .ia-spotlight[data-on-spotlight="0"] { position-anchor: --ia-spotlight-0; }
 .ia-spotlight[data-on-spotlight="1"] { position-anchor: --ia-spotlight-1; }
 .ia-spotlight[data-on-spotlight="2"] { position-anchor: --ia-spotlight-2; }
@@ -106,6 +98,25 @@
    context the step is talking about (Siggie, 2026-08-28). */
 .ia-spotlight-ring {
   box-shadow: 0 0 0 3px rgb(2 132 199 / 25%);
+}
+
+/* The shared scrim under several rings (`sharedScrim` in AnchoredPopover):
+   one full-screen layer, holes cut by an inline `clip-path`. It carries
+   `.ia-spotlight` only so that the host knob below, `--ia-scrim`, reaches it;
+   everything geometric in that rule is undone here. Just under the rings. */
+.ia-spotlight.ia-scrim {
+  position-anchor: none;
+  inset: 0;
+  left: 0;
+  top: 0;
+  width: auto;
+  height: auto;
+  z-index: 2147482998;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: var(--ia-scrim);
+  transition: none;
 }
 
 /* THE SCRIM'S COLOUR IS A KNOB, so a host that dims its own elements can turn
@@ -251,6 +262,11 @@
    `fixed` is still right there, and only there. */
 .ia-popover:not([data-ia-scope] *) {
   position: fixed;
+  /* Above the rings (2147482999) and their scrim. At body level nothing else
+     orders the two, and at `z-index: 100` the scrim greyed the popover and a
+     ring could cross its text (vs-hub, Siggie, 2026-12-01). Inside a mount
+     point the popover stays at 100 among the host's content. */
+  z-index: 2147483000;
 }
 /* Last-resort fallback: an anchor with no room on any of the four sides.
    SPANS the whole viewport across the anchor rather than picking a side, so the

@@ -236,6 +236,25 @@ describe('the tour map', () => {
     expect(stepTitles()).toHaveLength(2);
   });
 
+  test('with ONE tour, the overview is that tour, not a list of one', () => {
+    renderMap('all', {
+      tourName: undefined, tourIndex: null, position: undefined,
+      tourMeta: new Map([['Demo', { description: 'A demo tour' } as TourMeta]]),
+    });
+    expect(document.querySelector('.ia-map-head h2')?.textContent).toBe('Demo');
+    expect(screen.getByText('A demo tour')).toBeTruthy();
+    expect(document.querySelector('.ia-map-tour')).toBeNull();
+    expect(stepTitles()).toHaveLength(2);
+  });
+
+  test('with several tours, each gets its own section', () => {
+    renderMap('all', {
+      tours: ['Demo', 'Other'], tourName: undefined, tourIndex: null, position: undefined,
+    });
+    expect(document.querySelector('.ia-map-head h2')?.textContent).toBe('Tours');
+    expect(document.querySelectorAll('.ia-map-tour')).toHaveLength(2);
+  });
+
   test('the overview starts a tour that is not running, AT the clicked step', () => {
     /*
      * One call, not `startTour` then a deferred `goToStep`. That pair was the

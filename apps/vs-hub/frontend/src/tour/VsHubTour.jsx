@@ -15,6 +15,7 @@ import Button from '@mui/material/Button';
 import { ProseProvider } from '@sigfried/in-app-markdown';
 import { TourLayer, TourMap, TourProvider, useTour } from '@sigfried/in-app-tour';
 import { useCids, useCodesetIds, useGraphOptions } from '../state/AppState';
+import { setPanelShown, useShownPanels } from '../state/panelStore';
 import {
   applyChange, changedParts, graphOptionsFrom, readSnapshot, unwind,
 } from './tourState';
@@ -35,6 +36,7 @@ function useTourBridge() {
   const [codeset_ids, codesetIdsDispatch] = useCodesetIds();
   const [cids, cidsDispatch] = useCids();
   const [graphOptions, graphOptionsDispatch] = useGraphOptions();
+  const panels = useShownPanels();
 
   /*
    * The live state, refreshed every render, and overwritten at once by a
@@ -42,7 +44,7 @@ function useTourBridge() {
    * other rather than both on the render before them.
    */
   const live = useRef();
-  live.current = readSnapshot({ pathname: location.pathname, codeset_ids, cids, graphOptions });
+  live.current = readSnapshot({ pathname: location.pathname, codeset_ids, cids, graphOptions, panels });
   const writers = useRef();
   writers.current = { navigate, codesetIdsDispatch, cidsDispatch, graphOptionsDispatch, graphOptions };
   const frames = useRef([]);
@@ -52,6 +54,11 @@ function useTourBridge() {
     const parts = changedParts(live.current, snap);
     if (parts.codeset_ids) w.codesetIdsDispatch({ type: 'set_all', codeset_ids: snap.codeset_ids });
     if (parts.cids) w.cidsDispatch({ type: 'reset', resetValue: snap.cids });
+    if (parts.panels) {
+      for (const id of new Set([...live.current.panels, ...snap.panels])) {
+        setPanelShown(id, snap.panels.includes(id));
+      }
+    }
     if (parts.graph) w.graphOptionsDispatch({ type: 'reset', resetValue: graphOptionsFrom(snap, w.graphOptions) });
     if (parts.page) {
       /* After the codeset_ids dispatch, which has already rewritten the query
@@ -133,7 +140,7 @@ export function ToursButton() {
         onClick={() => setOverview(true)}
         sx={{ my: 2, color: 'white', display: 'block' }}
       >
-        Tours
+        {tours.length === 1 ? 'Tour' : 'Tours'}
       </Button>
       {overview && <TourMap scope="all" onClose={() => setOverview(false)} />}
     </>

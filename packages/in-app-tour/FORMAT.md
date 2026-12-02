@@ -290,4 +290,5 @@ popover in every build, for tests to navigate by.
 - **`<TourMap scope="tour" | "all">`** is the tour outline. `<TourLayer>`
   opens the running tour's from the ⊞ on the counter line; the all-tours
   overview is the host's to open and render (`<TourMap scope="all"
-  onClose={…}>`), with its own open/closed state.
+  onClose={…}>`), with its own open/closed state. With one tour, the
+  overview is that tour's outline under its own name and description.

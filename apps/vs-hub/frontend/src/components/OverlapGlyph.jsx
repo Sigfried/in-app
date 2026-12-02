@@ -106,7 +106,7 @@ function tipRows(stats, refKey, rowKey) {
 // the overlap's share of the width is the Jaccard index. Identical sets fuse
 // into one full-height bar, so they don't look like near-identical ones; on
 // the diagonal (a set against itself) the fused bar is faded.
-export function OverlapGlyph({ stats, refInfo, rowKey }) {
+export function OverlapGlyph({ stats, refInfo, rowKey, tourId }) {
   // useId's colons/guillemets aren't safe inside url(#…)
   const id = 'ov' + useId().replace(/[^\w-]/g, '');
   if (!stats) return null;
@@ -123,7 +123,7 @@ export function OverlapGlyph({ stats, refInfo, rowKey }) {
   );
   return (
     <Tooltip content={tip}>
-      <svg width={W} height={2 * BAR + GAP} style={{ display: 'block' }}>
+      <svg width={W} height={2 * BAR + GAP} style={{ display: 'block' }} data-tour-id={tourId}>
         <HatchDefs id={id}/>
         {isIdentical(stats)
           ? <rect width={W} height={2 * BAR + GAP} fill={`url(#${id}-shared)`}

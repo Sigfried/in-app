@@ -5,6 +5,7 @@ import CloseIcon from "@mui/icons-material/Close";
 import Draggable from "react-draggable";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import { setPanelShown, useShownPanels } from "../state/panelStore";
 // import zIndex from "@mui/material/styles/zIndex";
 
 export function ErrorAlert(props) {
@@ -103,7 +104,7 @@ const itemContent = once(() => {
     const displayedContent = (
         <Box
             ref={draggableRef}
-            // closeFunc={() => setDisplay("hidden")}
+            data-tour-id={`panel:${props.id}`}
             sx={style}
         >
           <div className="handle" data-testid={`flexcontainer-${props.id}`} style={{display: 'flex', flexDirection: 'row', cursor: "move", }}>
@@ -153,13 +154,23 @@ const itemContent = once(() => {
 
 export function FlexibleContainer(props) {
   let { startHidden=true, openOnly=false, id, } = props;
-  const [display, setDisplay] = useState((startHidden && !openOnly) ? "hidden" : "shown");
-  const draggableRef = useRef(null);
-  const [zIndex, setZIndex] = useState(); // this is just to force render on zindex change
-
   if (typeof(id) === 'undefined') {
     throw new Error("all containers need an ID");
   }
+  // Open/closed lives in panelStore so the tour can open a panel too. Opened
+  // on mount if it starts shown; closed on unmount, as with local state.
+  // `mounted` covers the first render, before the effect has opened it.
+  const mounted = useRef(false);
+  const display = (useShownPanels().includes(id) || (!startHidden && !mounted.current))
+    ? "shown" : "hidden";
+  const setDisplay = (d) => setPanelShown(id, d === "shown");
+  useEffect(() => {
+    mounted.current = true;
+    if (!startHidden || openOnly) setPanelShown(id, true);
+    return () => setPanelShown(id, false);
+  }, [id]);
+  const draggableRef = useRef(null);
+  const [zIndex, setZIndex] = useState(); // this is just to force render on zindex change
 
   const [showButton, showContent, stackAdd, ] = itemContent();
 

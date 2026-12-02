@@ -369,7 +369,45 @@ export default function AnchoredPopover({
   const centerRect = (): DOMRect | null =>
     centerOn ? resolveAnchor(parseAnchor(centerOn, centerOn), targetAttr)?.getBoundingClientRect() ?? null : null;
 
-  const ringClass = `ia-spotlight${highlight === 'ring' ? ' ia-spotlight-ring' : ''}`;
+  /*
+   * SEVERAL rings share ONE scrim. Each ring's own `0 0 0 9999px` shadow
+   * stacks, so N rings dimmed the page N times over and darkened each other's
+   * holes (Siggie, 2026-12-01, five column letters in vs-hub: "very dark").
+   * So with more than one ring the rings drop their shadows and a single
+   * full-screen layer is cut with a hole per ring: a `clip-path` built from
+   * the rings' boxes.
+   *
+   * ⚠️ This is the one place the package reads screen positions every frame.
+   * The rings themselves are still placed by CSS anchors; the loop only
+   * copies where they ended up into the clip path, and writes only when it
+   * changed. A clip path cannot name anchors, so there is no CSS-only form.
+   */
+  const sharedScrim = spotlitCount > 1 && highlight === 'dim' && !!showing;
+  const ringRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const scrimRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!sharedScrim) return;
+    let frame = 0;
+    let last = '';
+    const tick = () => {
+      const scrim = scrimRef.current;
+      if (scrim) {
+        const holes = ringRefs.current.slice(0, spotlitCount)
+          .map(r => r?.getBoundingClientRect())
+          .filter((r): r is DOMRect => !!r && r.width > 0)
+          .map(r => `M${r.left},${r.top}h${r.width}v${r.height}h${-r.width}Z`)
+          .join('');
+        const { innerWidth: w, innerHeight: h } = window;
+        const clip = `path(evenodd, "M0,0H${w}V${h}H0Z${holes}")`;
+        if (clip !== last) scrim.style.clipPath = last = clip;
+      }
+      frame = requestAnimationFrame(tick);
+    };
+    tick();
+    return () => cancelAnimationFrame(frame);
+  }, [sharedScrim, spotlitCount]);
+
+  const ringClass = `ia-spotlight${highlight === 'ring' || sharedScrim ? ' ia-spotlight-ring' : ''}`;
 
   return (
     <>
@@ -383,10 +421,13 @@ export default function AnchoredPopover({
       {(spotlit || anchored) && showing && highlight !== 'none' && (
         spotlit
           ? Array.from({ length: spotlitCount }, (_, i) => (
-            <div key={i} className={ringClass} data-on-spotlight={i} />
+            <div key={i} ref={el => { ringRefs.current[i] = el; }}
+                 className={ringClass} data-on-spotlight={i} />
           ))
           : <div className={ringClass} />
       )}
+
+      {sharedScrim && <div ref={scrimRef} className="ia-spotlight ia-scrim" />}
 
       {mountInto(mount,
       <div

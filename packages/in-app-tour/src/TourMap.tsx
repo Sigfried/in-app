@@ -12,7 +12,8 @@
  *  - `scope: 'tour'` — the running tour's steps, opened from the ⊞ beside the
  *    popover's counter. Clicking a step jumps to it.
  *  - `scope: 'all'` — every tour with its steps, opened from the chooser's
- *    **Overview** row. Clicking a step starts that tour and jumps.
+ *    **Overview** row. Clicking a step starts that tour and jumps. With only
+ *    one tour, it is that tour's outline, headed by the tour's name.
  *
  * **Why a panel and not an expansion of the popover.** It was drafted as a
  * collapsible outline inside the popover; Siggie: *"if it's hanging off the
@@ -177,6 +178,16 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
    */
   const running = tourIndex === null ? undefined : tourName;
 
+  /*
+   * A host with ONE tour gets an overview of that tour, not a list of one:
+   * its name as the heading, its description under it, and its steps with no
+   * section around them. Listed as a list, the same name showed three times
+   * over ("Tours", the section, and usually step 1's title) -- Siggie,
+   * 2026-12-01, from vs-hub.
+   */
+  const only = scope === 'all' && tours.length === 1 ? tours[0] : undefined;
+  const onlyBlurb = only && tourMeta.get(only)?.description;
+
   const stepButton = (r: Row, current: boolean, onClick: () => void) => (
     <button
       key={r.index}
@@ -204,6 +215,29 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
     </button>
   );
 
+  const tourSteps = (name: string, rows: Row[]) => rows.map(r => stepButton(
+      r,
+      running === name && r.step === here,
+      /*
+       * A tour already running is a JUMP -- no restart, which
+       * would throw away the frames the viewer walked in. Any
+       * other tour is started AT the step, in one call.
+       *
+       * That second argument exists because doing it in two here
+       * did not work: `startTour(name)` then
+       * `requestAnimationFrame(() => goToStep(i))` deferred into a
+       * closure holding the PRE-start `goToStep`, whose
+       * `tourIndex` was still null, so the jump hit that guard and
+       * vanished. The provider settles both moves against the same
+       * freshly computed positions instead.
+       */
+      () => {
+        if (running === name) goToStep(r.index);
+        else startTour(name, r.index);
+        onClose();
+      },
+    ));
+
   /*
    * Portalled to `document.body`, and NOT rendered where it is called from.
    *
@@ -223,7 +257,7 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
     >
       <div
         role="dialog"
-        aria-label={scope === 'all' ? 'All tours' : 'Tour outline'}
+        aria-label={scope === 'tour' || only ? 'Tour outline' : 'All tours'}
         className="ia-map"
         /* The backdrop closes on mousedown; the panel must not, or every click
            inside it would close the thing being clicked. */
@@ -231,11 +265,12 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
       >
         <div className="ia-map-head">
           <div>
-            <h2>{scope === 'all' ? 'Tours' : (running ?? 'This tour')}</h2>
+            <h2>{scope === 'tour' ? (running ?? 'This tour') : (only ?? 'Tours')}</h2>
+            {onlyBlurb && <p>{onlyBlurb}</p>}
             <p>
-              {scope === 'all'
-                ? 'Every guided walk, and what is in it. Click any step to start there.'
-                : 'Click any step to jump to it.'}
+              {scope === 'tour' ? 'Click any step to jump to it.'
+                : only ? 'Click any step to start there.'
+                : 'Every guided walk, and what is in it. Click any step to start there.'}
             </p>
           </div>
           <button onClick={onClose} title="Close (Esc)" className="ia-map-close">✕</button>
@@ -248,6 +283,7 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
               r.step === here,
               () => { goToStep(r.index); onClose(); },
             ))
+            : only ? tourSteps(only, allRows[0].rows)
             : allRows.map(({ name, rows }) => (
               <section key={name} className="ia-map-tour">
                 <button
@@ -259,28 +295,7 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
                 {tourMeta.get(name)?.description && (
                   <p className="ia-map-blurb">{tourMeta.get(name)!.description}</p>
                 )}
-                {rows.map(r => stepButton(
-                  r,
-                  running === name && r.step === here,
-                  /*
-                   * A tour already running is a JUMP -- no restart, which
-                   * would throw away the frames the viewer walked in. Any
-                   * other tour is started AT the step, in one call.
-                   *
-                   * That second argument exists because doing it in two here
-                   * did not work: `startTour(name)` then
-                   * `requestAnimationFrame(() => goToStep(i))` deferred into a
-                   * closure holding the PRE-start `goToStep`, whose
-                   * `tourIndex` was still null, so the jump hit that guard and
-                   * vanished. The provider settles both moves against the same
-                   * freshly computed positions instead.
-                   */
-                  () => {
-                    if (running === name) goToStep(r.index);
-                    else startTour(name, r.index);
-                    onClose();
-                  },
-                ))}
+                {tourSteps(name, rows)}
               </section>
             ))}
         </div>

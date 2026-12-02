@@ -853,3 +853,73 @@ was not expected to shrink anything much.
   into one full-height crossed bar, faded on the diagonal (self-comparison
   says nothing); the tooltip lists both sets plus "Same concepts as B".
   Rejected: an "=" overlay (another symbol to learn in a 56px cell).
+
+## 2026-12-01 — vs-hub tour rewritten on the home page's example; one-tour overview
+
+- Siggie asked for: no multi-tour chrome with one tour (fix in the package),
+  the home page's example in place of casirivimab/imdevimab, coverage of
+  selecting/deselecting, the tables, the cards and the similarity glyphs, and
+  the Legend actually appearing when the tour talks about it.
+- **in-app-tour `TourMap`**: `scope="all"` with one tour renders that tour
+  under its own name and description, with no "Tours" heading and no section.
+  Done in the map, not by skipping the map in the host, so every host gets
+  it. vs-hub's navbar button says *Tour* when there's one. Tests in dmvd's
+  `tourMap.test.tsx` (role queries can't see into the popover in jsdom; they
+  query `.ia-map-head h2`).
+- **Panels opened by the tour**: `FlexibleContainer`'s open state moved from
+  local `useState` into `state/panelStore.js` (module store,
+  `useSyncExternalStore`), so the bridge can read and write it. New tour
+  vocabulary `open=` / `close=` (panel ids), unwound like the rest. A panel
+  still closes on unmount, as before. Opening a panel in the SAME step that
+  changes page would likely fail in dev: StrictMode's mount/unmount/mount runs
+  the unmount close after the tour opened it. So the Legend opens in its own
+  step after the comparison page is up. The panel Box carries
+  `data-tour-id="panel:<id>"`.
+- **Content facts** (probed with duckdb on `data/public` parquet): A
+  369143650 VSAC AMI lists 63 concepts, no D; B 673422393 VSAC MI 53
+  definition rows / 48 members, 6 of its D items (604xxx, newer SNOMED) are
+  missing from its recorded expansion (mismatch cells); C 944073846 N3C MI v5
+  is 3 D items → 137, contains all of A; D 952598834 HCUP is 12 D items → 106,
+  105 in C. Union 139, 71 with zero records. Old MI (314666) is in C and D
+  only and is the most-used concept (3.27M records, 578,671 patients); A's
+  card excludes chronic conditions, C's intention cites Charlson ("old,
+  current, and subsequent MIs"); that contrast carries the tour.
+- The comparison step sets `expandAll=1`: by default only roots and
+  definition rows show, and beats anchor non-definition rows (Old MI,
+  604425).
+- Dropped the old "More than two" step (four sets from the start). Closed
+  TASKS rows `vh-click-to-compare`, `vh-legend-text`, `vh-similarity-tour`,
+  `vh-drc`.
+- Not run in a browser. Unchecked: popover placement on the glyph anchors
+  and on the Legend panel, whether the Legend panel overlaps the concept rows
+  the later steps point at, and the similarity sort direction ("click again
+  for most similar first" assumes react-data-table sorts ascending first).
+- Filed `vh-nan-new-cset` (Siggie's DuckDB `NaN` error); only read the code,
+  no probe.
+
+### Same day, round 2: Siggie's eyeball of the rewrite
+
+- Popover looked greyed (and rings crossed it): the unscoped popover (no
+  mount point, vs-hub's case) was `z-index: 100` under the rings'
+  `2147482999`, so their 9999px scrim painted over it. Now `2147483000` for
+  `.ia-popover:not([data-ia-scope] *)` only; mounted popovers stay at 100.
+  Diagnosed from the CSS, not measured.
+- Several spotlights went very dark: each ring had its own 9999px shadow.
+  Now rings share one `.ia-scrim` with a `clip-path` hole per ring, computed
+  in a rAF loop from the rings' rects (`sharedScrim` in AnchoredPopover).
+  This was dmvd BACKLOG `multi-hole-scrim`, which warned that Siggie once
+  preferred the stacked look; dmvd draws no package scrim since 2026-09-19,
+  so made it the default rather than a new `Highlight:` value. Told Siggie.
+- Similarity sort: first click should be most similar first. The table sorts
+  ascending on first click, so the column selector returns `-jaccard`.
+- Siggie: too many glyph steps; the similarity step is now description plus
+  one beat (A vs C). Selection text uses Siggie's wording for definition
+  concepts.
+- My eyeball list named an "alerts panel" that doesn't exist: `AlertMessages`
+  is commented out in App.jsx. The panel that starts open is row-info.
+- Popover overlapping its anchor (picker step, selection step): NOT
+  diagnosed. Ring is on the anchor, popover sits partly over it, which the
+  `position-area` + fallbacks shouldn't produce. Probe spec written
+  (`apps/dmvd/e2e/vshub-tour-probe.spec.ts`, throwaway: logs anchor, ring,
+  popover rects, computed position-area, and ancestors that could become the
+  fixed popover's containing block); needs Siggie's probe browser.

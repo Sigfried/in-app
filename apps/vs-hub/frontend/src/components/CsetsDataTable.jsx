@@ -141,12 +141,15 @@ export function CsetsDataTable(props) {
 function overlapColdefs(overlapRefs) {
   return overlapRefs.map(ref => ({
     name: (
-      <Tooltip placement="top" label={`${refTitle(ref)}. Top bar: this row's set; bottom bar: that set; cross-hatched: concepts in both; one solid bar: identical concepts. Hover a cell for numbers; sort is by Jaccard index.`}>
-        <span>{ref.key}</span>
+      <Tooltip placement="top" label={`${refTitle(ref)}. Top bar: this row's set; bottom bar: that set; cross-hatched: concepts in both; one solid bar: identical concepts. Hover a cell for numbers. Click to sort by Jaccard index, most similar first.`}>
+        <span data-tour-id={`similarity:${ref.key}`}>{ref.key}</span>
       </Tooltip>
     ),
-    selector: (row) => row.overlaps?.[ref.key]?.jaccard ?? 0,
-    cell: (row) => <OverlapGlyph stats={row.overlaps?.[ref.key]} refInfo={ref} rowKey={row.refKey}/>,
+    // Negated: the table sorts ascending on the first click, and the first
+    // click should put the most similar sets on top.
+    selector: (row) => -(row.overlaps?.[ref.key]?.jaccard ?? 0),
+    cell: (row) => <OverlapGlyph stats={row.overlaps?.[ref.key]} refInfo={ref} rowKey={row.refKey}
+                                tourId={`overlap:${row.codeset_id}:${ref.key}`}/>,
     compact: true,
     width: "64px",
     center: true,

@@ -29,7 +29,7 @@ describe('tour-content.md', () => {
 
   test('every Change: is in the vocabulary tourState.js reads', () => {
     // `Only:` lands in `change` too, with `replace` set.
-    expect(changes.map(c => c.at)).toEqual(['picking-sets', 'comparison', 'hide-zero', 'second-pair']);
+    expect(changes.map(c => c.at)).toEqual(['picking-sets', 'comparison', 'legend', 'hierarchy', 'hide-zero']);
     for (const { at, change } of changes) {
       expect(parseChange(change).problems, at).toEqual([]);
     }
