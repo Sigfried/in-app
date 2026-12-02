@@ -175,8 +175,9 @@ need attention with `[!]`:
 | Classes that lost every inbound reference | A class now renders with nothing pointing at it (the `Assay` case above). | Usually a slot's range widened to `Entity`. Decide whether that's acceptable. |
 
 To fix something, make the change on the sync branch (`make sync-checkout`),
-push, and re-run `make sync-review`. Merge the same day: the next daily run
-force-pushes over the branch if upstream has moved again.
+push, and re-run `make sync-review`. Once you've pushed to the branch, the
+daily sync leaves that PR alone until it's merged; if upstream changes again
+in the meantime, the next sync after the merge opens a new PR.
 
 ### Getting Started
 

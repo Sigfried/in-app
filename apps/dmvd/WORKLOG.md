@@ -8,6 +8,19 @@ Newest first.
 
 
 ---
+## 2026-12-01 — Sync PR guard ported from the JHU copy
+
+- Ported bdchm-explorer 97ef4dd: `schema-sync.yml` skips when the open sync PR
+  has commits not committed by the bot. The reasoning (create-pull-request v7
+  resets the branch on every run until merge; match on committer, not author;
+  only an open PR counts) is in bdchm-explorer's WORKLOG for that date.
+- The workflow change goes in through the standalone clone, since the Action
+  runs from Sigfried/dynamic-model-var-docs, then `git subtree pull`. The README
+  wording ("Merge the same day…") was replaced here in in-app; it is only true
+  once that workflow change is on the standalone repo's main.
+
+
+---
 ## 2026-09-28 — HELP_PACKAGE_PLAN rewritten for separate packages + vs-hub
 
 - An earlier planning session (help package for vs-hub) is lost: not in any
