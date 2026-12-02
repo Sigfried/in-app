@@ -127,7 +127,7 @@ concepts, B 48, C 137, D 106; 139 in all, 71 of them with no records.
 - **Tour:** Comparing concept sets
 - **Anchor:** nav:cset-comparison
 - **Description:**
-  **Analyze and author** compares the selected sets concept by concept. The
+  **Compare / author** lines up the selected sets concept by concept. The
   tour opens it next.
 
 ### comparison

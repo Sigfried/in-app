@@ -14,8 +14,6 @@ import {
 // import { matchSorter } from 'match-sorter';
 import { get, keyBy, orderBy, difference, isNumber, isEmpty, uniq } from 'lodash';
 import { computeOverlaps, refLetter, UNION_KEY } from './setOverlap';
-import Card from '@mui/material/Card';
-import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
 import { BlankSearchIntro } from './AboutPage';
 import { useDataGetter, getResearcherIdsFromCsets } from '../state/DataGetter';
@@ -117,14 +115,7 @@ export function CsetSearch (props = {}) {
         }
       }}
 
-      sx={{
-        width: '80%',
-        minWidth: '70%',
-        maxWidth: '1000px',
-        margin: '0 auto',
-        marginTop: '10px',
-        marginBottom: '10px',
-      }}
+      sx={{ marginTop: '10px', marginBottom: '4px' }}
       renderInput={(params) => (
         <TextField
           {...params}
@@ -189,34 +180,15 @@ export function CsetSearch (props = {}) {
       // clearOnBlur={true}
     />
   );
-  const tt = (
-    <Card variant="elevation" sx={{ border: '1px solid steelblue' }}>
-      <CardContent sx={{ background: 'aliceblue' }}>
-        <Typography variant="h6" color="text.primary" gutterBottom>
-          Select concept sets to view, compare, and edit.
-        </Typography>
-        <ul>
-          <li>Click dropdown for full list</li>
-          <li>Type concept set name or version ID to filter</li>
-        </ul>
-      </CardContent>
-    </Card>
-  );
   return (
     <Box data-testid="csetsearch"
-         sx={{ display: 'flex', flexDirection: 'row', width: '95%' }}>
-      {/*<Tooltip content={tt} classes="help-card" placement="top-end">*/}
+         sx={{ width: '80%', minWidth: '70%', maxWidth: '1000px', margin: '0 auto' }}>
       {autocomplete}
-      {tt}
-      {/*</Tooltip>*/}
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
+        Select concept sets to view, compare, and edit. Click the dropdown for
+        the full list, or type a concept set name or ID to filter.
+      </Typography>
       {largeCsetWarning}
-      {/*<Button data-testid="load-concept-sets" onClick={() => {*/}
-      {/*  codesetIdsDispatch({type: "set_all", codeset_ids: codesetIdsSelected});*/}
-      {/*  // changeCodesetIds(value, "set");*/}
-      {/*  // setKeyForRefreshingAutocomplete((k) => k + 1);*/}
-      {/*}}>*/}
-      {/*  Load concept sets*/}
-      {/*</Button>*/}
     </Box>
   );
   /*

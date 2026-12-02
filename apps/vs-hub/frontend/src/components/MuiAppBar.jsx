@@ -15,6 +15,7 @@ import MenuItem from "@mui/material/MenuItem";
 import Tooltip from "@mui/material/Tooltip";
 import { NavLink, useLocation } from "react-router-dom";
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import GitHubIcon from '@mui/icons-material/GitHub';
 
 // import ChevronLeftIcon from "@mui/icons-material/ChevronLeft";
 // import ChevronRightIcon from "@mui/icons-material/ChevronRight";
@@ -27,28 +28,23 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 // import { styled, useTheme } from "@mui/material/styles";
 // import ListItemText from "@mui/material/ListItemText";
 import { cloneDeep } from "lodash";
-import {VERSION, DEPLOYMENT} from "../env";
+import {VERSION, REPO_URL} from "../env";
 import {urlWithSessionStorage, useCodesetIds, useCids, } from '../state/AppState';
 import {ToursButton} from '../tour/VsHubTour';
 // import {client} from "./utils";
 
 const drawerWidth = 240;
 
-let _pages = [
-  { name: "Load value sets", href: "/OMOPConceptSets" },
-  { name: "Analyze and author", href: "/cset-comparison" },
+const _pages = [
+  { name: "Select value sets", href: "/OMOPConceptSets" },
+  { name: "Compare / author", href: "/cset-comparison" },
   { name: "Add concepts", href: "/add-concepts" },
-  // { name: "Graph", href: "/graph" },
   // {name: 'Upload CSV', href: '/upload-csv', noSearch: true, },
   // TODO: re-add Download (CSets, bundles, json...) at some point
   //{name: 'Download CSet JSON', href: '/download-json', noSearch: true, },
-  { name: "Help / About", href: "/about" },
+  // right: shown after the Tour button, at the right end of the bar
+  { name: "Help / About", href: "/about", right: true },
 ];
-if (DEPLOYMENT === 'local') {
-  _pages.push(
-      { name: "Graph", href: "/graph" },
-      );
-}
 export function getPages(codeset_ids, cids) {
   let pages = cloneDeep(_pages);
   // if there are no codesets, disable the comparison page
@@ -134,38 +130,44 @@ export default function MuiAppBar() {
       </Menu>
     </Box>
   );
+  const navButton = (page) => {
+    let button = (
+      <Button
+        data-testid={page.name}
+        data-tour-id={`nav:${page.href.slice(1)}`}
+        disabled={page.disable}
+        key={page.name}
+        // selected={page.href === window.location.pathname}
+        component={NavLink} // NavLink is supposed to show different if it's active; doesn't seem to be working
+        variant={
+          page.href === window.location.pathname ? "contained" : "text"
+        } // so, this instead
+        to={`${page.href}${page.noSearch ? "" : search}`}
+        onClick={handleCloseNavMenu}
+        sx={{ my: 2, color: "white", display: "block" }}
+      >
+        {page.name}
+      </Button>
+    );
+    if (page.tt) {
+      button = (
+        <Tooltip title={page.tt} key={page.name}>
+          <div>{button}</div>
+        </Tooltip>
+      );
+    }
+    return button;
+  };
   let horizontalMenu = (
     <Box /* This is the main, horizontal menu */
       sx={{ flexGrow: 1, display: { xs: "none", md: "flex" } }}
     >
-      {pages.map((page) => {
-        let button = (
-          <Button
-            data-testid={page.name}
-            data-tour-id={`nav:${page.href.slice(1)}`}
-            disabled={page.disable}
-            key={page.name}
-            // selected={page.href === window.location.pathname}
-            component={NavLink} // NavLink is supposed to show different if it's active; doesn't seem to be working
-            variant={
-              page.href === window.location.pathname ? "contained" : "text"
-            } // so, this instead
-            to={`${page.href}${page.noSearch ? "" : search}`}
-            onClick={handleCloseNavMenu}
-            sx={{ my: 2, color: "white", display: "block" }}
-          >
-            {page.name}
-          </Button>
-        );
-        if (page.tt) {
-          button = (
-            <Tooltip title={page.tt} key={page.name}>
-              <div>{button}</div>
-            </Tooltip>
-          );
-        }
-        return button;
-      })}
+      {pages.filter(page => !page.right).map(navButton)}
+    </Box>
+  );
+  let rightMenu = (
+    <Box sx={{ display: { xs: "none", md: "flex" }, alignItems: "center" }}>
+      {pages.filter(page => page.right).map(navButton)}
     </Box>
   );
   const handleCopyAppStateToClipboard = async () => {
@@ -259,6 +261,15 @@ export default function MuiAppBar() {
           {horizontalMenu}
 
           <ToursButton />
+          {rightMenu}
+          <IconButton
+              href={REPO_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              title="VS-Hub on GitHub"
+          >
+            <GitHubIcon sx={{ color: 'white' }} />
+          </IconButton>
 
           {/*
           <Box sx={{ flexGrow: 0 }}>

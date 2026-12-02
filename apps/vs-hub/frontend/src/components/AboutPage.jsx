@@ -8,7 +8,7 @@ import {useNavigate} from 'react-router-dom';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import {Link, useLocation} from 'react-router-dom';
-import {VERSION} from '../env';
+import {NEW_ISSUE_URL} from '../env';
 import {useDataCache} from '../state/DataCache';
 import {useDataGetter} from '../state/DataGetter';
 import {
@@ -92,22 +92,11 @@ export function AboutPage() {
   return (
       <div style={{margin: '15px 30px 15px 40px'}}>
         <TextH1>About VS-Hub</TextH1>
-        <TextBody>
-          VS-Hub is a tool for comparing, analyzing, updating, and (soon)
-          creating concept sets. At the current time it only handles concept
-          sets in the <a href="https://covid.cd2h.org/enclave">N3C Enclave</a>,
-          but is charted to expand beyond N3C (to work with FHIR, VSAC,
-          OHDSI/ATLAS, and other sources of code sets and targets for new code
-          set development) in the near future.
-        </TextBody>
+        <TextBody><VsHubDescription/></TextBody>
         <TextBody>
           This <a href="https://youtu.be/EAwBZUiNUUk?t=2130">demo video</a> from
-          the October 31, 2022 N3C Forum provides a brief introduction. (VS-Hub
-          has evolved since the video was made. Use the <a
-            href="https://github.com/jhu-bids/termhub/issues/new/choose"
-            target="_blank" rel="noopener noreferrer">create issue</a> button
-            below to clamor for a new video and we will push that up on our
-            priority list.)
+          the October 31, 2022 N3C Forum introduces TermHub. The app has
+          changed since the video was made.
         </TextBody>
 
         <TextH1>Bug reports & feature requests</TextH1>
@@ -118,7 +107,7 @@ export function AboutPage() {
         <TextBody>
           {/*<p><Button variant={"outlined"}>*/}
           <Button variant={'contained'}
-                  href="https://github.com/jhu-bids/TermHub/issues/new/choose"
+                  href={NEW_ISSUE_URL}
                   target="_blank" rel="noreferrer"
           >
             Create an issue
@@ -168,11 +157,8 @@ export function AboutPage() {
             Clear application state
           </Button>
           </LI>
-          <LI>File a report: via <a
-              href="https://github.com/jhu-bids/termhub/issues/new/choose"
-              target="_blank"
-              rel="noopener noreferrer">GitHub issue</a> or <a
-              href="mailto:termhub-support@jhu.edu">termhub-support@jhu.edu</a></LI>
+          <LI>File a report: <a href={NEW_ISSUE_URL} target="_blank"
+              rel="noopener noreferrer">GitHub issue</a></LI>
         </ol>
         <TextH2>How to: Load a set of concept sets</TextH2>
         <LoadCodesetIds loadCsetsRef={loadCSetsRef}/>
@@ -230,9 +216,9 @@ function LoadCodesetIds(props) {
         <TextBody>
           You can add concept sets one at a time
           {containingPage === 'OMOPConceptSets'
-              ? ' in the select box above '
-              : ' on the Cset Search page '}
-          or paste several in here.
+              ? ' in the dropdown above, '
+              : <> on the <Link to="/OMOPConceptSets">Select value sets</Link> page, </>}
+          or paste several IDs here.
           <Button style={{display: 'inline-block'}} variant="text"
                   onClick={(evt) => {
                     setLocalCodesetIds(testCodesetIds);
@@ -248,7 +234,7 @@ function LoadCodesetIds(props) {
         <TextField fullWidth multiline
                    label={codeset_ids.length
                        ? ''
-                       : 'Enter codeset_ids separated by spaces, commas, or newlines and click button below'}
+                       : 'Enter concept set IDs separated by spaces, commas, or newlines and click the button below'}
                    onChange={handleCodesetIdsTextChange}
                    defaultValue={codeset_ids.join(', ')}
                    inputRef={loadCsetsRef}
@@ -264,11 +250,12 @@ function LoadCodesetIds(props) {
                       type: 'set_all',
                       codeset_ids: localCodesetIds,
                     });
-                    // the dispatch has already put codeset_ids in the query string
-                    navigate({pathname: '/cset-comparison', search: window.location.search});
+                    // the dispatch has already put codeset_ids in the query string.
+                    // Lands on the selection page (a no-op move from the home page)
+                    navigate({pathname: '/OMOPConceptSets', search: window.location.search});
                   }}
               >
-                Load code sets {localCodesetIds.join(', ')}
+                Load concept sets {localCodesetIds.join(', ')}
               </Button>
               : null
         }
@@ -401,75 +388,90 @@ export const PRE = (props) => (
     </Typography>
 );
 
-export function BlankSearchIntro() {
+export function VsHubDescription() {
+  return (
+      <>
+        VS-Hub is a serverless demo of <a
+          href="https://github.com/jhu-bids/TermHub">TermHub</a>, a tool for
+        comparing, analyzing, and authoring concept sets in the N3C Enclave. It
+        runs entirely in your browser, over a partial export of N3C data: the
+        475 concept sets in N3C's curated bundles (N3C Recommended, drug
+        classes, COVID measures, and others), up to three versions each, with
+        their concepts and patient counts. Nothing here writes back to the
+        Enclave.
+      </>
+  );
+}
 
+export function BlankSearchIntro() {
   return (
       <div style={{position: 'relative', minHeight: '100vh'}}>
         <div style={{paddingBottom: '60px', paddingLeft: '20px'}}>
-          <h1>Welcome to VS-Hub! Beta version {VERSION}</h1>
+          <h1>Welcome to VS-Hub</h1>
           <p style={{paddingLeft: '12px', paddingRight: '130px'}}>
-            VS-Hub is a tool for comparing, analyzing, updating, and creating
-            concept
-            sets. At the current time it only handles concept sets in the N3C
-            Enclave,
-            but is charted to expand beyond N3C in the near future.
+            <VsHubDescription/>
           </p>
           <h2>Within VS-Hub you can:</h2>
 
           <div style={{paddingLeft: '12px', paddingRight: '130px'}}>
             <p>
-              <strong>CSET SEARCH</strong>
+              <strong>SELECT VALUE SETS</strong>
             </p>
             <ul>
               <LI>
-                Perform searches for existing concept sets currently in the
-                N3C
-                Enclave.
+                Find concept sets by name or ID and select them for comparison.
+              </LI>
+              <LI>
+                See related concept sets that share concepts with your
+                selection, and how much each one overlaps it.
+              </LI>
+            </ul>
+            <LoadCodesetIds containingPage="OMOPConceptSets"/>
+
+            <p>
+              <strong>COMPARE / AUTHOR</strong>
+            </p>
+            <ul>
+              <LI>
+                Compare the selected concept sets concept by concept, laid out
+                in the vocabulary hierarchy, with each set's definition
+                (descendants, exclusions, mappings) and expansion.
+              </LI>
+              <LI>
+                Add and remove concepts to make a new version of a concept set,
+                and copy it as ATLAS JSON.
+              </LI>
+              <LI>Download the comparison as CSV or TSV.</LI>
+            </ul>
+
+            <p>
+              <strong>ADD CONCEPTS</strong>
+            </p>
+            <ul>
+              <LI>
+                Search concepts by name, or paste concept IDs, and add them to
+                the comparison alongside the selected sets.
               </LI>
             </ul>
 
             <p>
-              <strong>CSET COMPARISON</strong>
-            </p>
-            <ul>
-              <LI>Compare selected concept sets.</LI>
-              <LI>
-                Add and remove concepts by reviewing and selecting concept
-                mappings,
-                descendants, exclusions.
-              </LI>
-              <LI>
-                Export JSON of modified concept set. (Required in order to put
-                changes
-                in Enclave, for now.)
-              </LI>
-            </ul>
-
-            <p>
-              <strong>LOAD A LIST OF CONCEPT SETS (codeset_ids)</strong>
-            </p>
-            <LoadCodesetIds containingPage="OMOPConceptSet"/>
-            <p>
-              <strong>HELP/ABOUT</strong>
+              <strong>HELP / ABOUT</strong>
             </p>
             <ul>
               <LI>
-                Learn more about VS-Hub and review the step by step <Link
-                  to="/about">“How To” section</Link>.
+                Learn more about VS-Hub, see the <Link to="/about">how-to
+                section</Link>, and browse reports on N3C Recommended and other
+                bundles.
               </LI>
-              <LI>Provide feedback by creating a <a
-                  href="https://github.com/jhu-bids/termhub/issues/new/choose"
-                  target="_blank" rel="noopener noreferrer">GitHub
-                issue.</a></LI>
               <LI>
-                Let us know of any bug or a poor user experience, or share a
-                feature
-                request.
+                Report a bug or a poor user experience, or request a feature,
+                with a <a href={NEW_ISSUE_URL} target="_blank"
+                          rel="noopener noreferrer">GitHub issue</a>.
               </LI>
             </ul>
           </div>
           {/* Copyright notice */}
-          <div style={{
+          <footer style={{
             position: 'fixed',
             bottom: 0,
             left: 0,
@@ -479,10 +481,10 @@ export function BlankSearchIntro() {
             paddingLeft: '20px',
             borderTop: '1px solid #eee'
           }}>
-            &#169; Johns Hopkins University 2023, 2024. Available open source on{' '}
-            <a href="https://github.com/jhu-bids/TermHub">GitHub</a> under a{' '}
-            <a href="https://github.com/jhu-bids/TermHub/blob/develop/LICENSE">GPL 3 License</a>.
-          </div>
+            VS-Hub demo &#169; 2026 Sigfried Gold.
+            Based on <a href="https://github.com/jhu-bids/TermHub">TermHub</a>{' '}
+            &#169; 2023&ndash;2024 Johns Hopkins University.
+          </footer>
         </div>
       </div>
   )

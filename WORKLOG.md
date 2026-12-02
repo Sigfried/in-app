@@ -977,3 +977,32 @@ was not expected to shrink anything much.
   topic open) is help/tour interaction that goes away when dmvd's help is
   turned off, which is still queued. The e2e specs had passed 6/6 through the
   probe browser; the hermetic run was a second check of the same specs.
+
+## 2026-12-02 — vs-hub landing page, navbar and About fixes
+
+From Siggie's list against screenshots of the home page and About page.
+- Navbar tabs renamed: *Select value sets*, *Compare / author* (tour step
+  `click-to-compare` names the tab; updated). *Graph* removed: it was pushed
+  only when `DEPLOYMENT === 'local'` and its route was already commented out.
+  *Help / About* is flagged `right: true` in `_pages` and rendered after the
+  Tour button by a shared `navButton`; a GitHub icon links the repo.
+  `REPO_URL` / `NEW_ISSUE_URL` live in env.js (issues/new, not /new/choose:
+  vs-hub has no issue templates that I know of).
+- Version 0.4.0 (Beta) → 0.5.0 (demo), Siggie's pick. It also goes into
+  exported ATLAS JSON as `source_application_version`. Siggie asked to be
+  reminded to bump it in future: the reminder is in CLAUDE.md's deploy
+  section, since deploy is the moment it matters.
+- The "Cset Search page" text was a bug, not only wording: the home page
+  passed `containingPage="OMOPConceptSet"` and the check was for
+  `'OMOPConceptSets'`, so the home page got the other branch.
+- *Load concept sets* (formerly "Load code sets") now navigates to
+  `/OMOPConceptSets`, not the comparison (Siggie: stay on the selection
+  page). This reverses the 2026-10 change that sent it to the comparison.
+- Description: one `VsHubDescription` used by home and About. Counts
+  measured from data/public: 475 concept set names, 950 versions
+  (498 codeset_ids in bundle_cache.json before the version expansion/cap).
+  The termhub-support@jhu.edu address was dropped from About; the "clamor
+  for a new video" line (JHU team voice) rewritten.
+- Footer text is Siggie's verbatim, still fixed to the bottom.
+- Blue help card next to the dropdown replaced by a caption under it; the
+  dropdown and caption share one 80%-wide box.
