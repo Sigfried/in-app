@@ -960,3 +960,14 @@ was not expected to shrink anything much.
   Cleanup: dropped `vh-related-pos` (re-measured: related-sets popover now
   above its table) and `vh-card-dimmed` (popover z-index now above the ring
   scrims; not re-measured on the card step, Siggie saw no dimming in round 3).
+
+## 2026-12-02 — JHU copy handed off; dmvd docs cleanup ported
+
+- Siggie: everything on the JHU copy (`jhu-bids/bdchm-explorer`) has been
+  passed to Stephanie. Dropped TASKS' "JHU copy: in progress" block; its
+  items were done (`7dc67c4` pushed, sync PR #1 merged as `6c8c198` and
+  walked through 2026-11-23, MAINTAINING.md handed over). CLAUDE.md's
+  description of the JHU copy stays: it says how changes to it are made.
+- Ported bdchm-explorer's docs cleanup `e8b59b9` into `apps/dmvd`
+  (`44c1c13`), numbers re-measured here; details in apps/dmvd/WORKLOG.md.
+  Not repeated in the standalone dmvd clone: no work there while absorbed.
