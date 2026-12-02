@@ -12,8 +12,8 @@ Interactive documentation browser for the [BioData Catalyst Harmonized Model (BD
 
 The BioData Catalyst Harmonized Model (BDCHM) is a LinkML schema that defines:
 - **54 classes** organized by inheritance (e.g., `MeasurementObservation is_a Observation`)
-- **52 enums** (constrained value sets like condition types, specimen types)
-- **337 induced slots** (attributes, resolved per class through the inheritance chain)
+- **54 enums** (constrained value sets like condition types, specimen types)
+- **332 induced slots** (attributes, resolved per class through the inheritance chain)
 - **155 variables** (specific measurements/observations mapped to classes)
 
 Counts are from [`public/source_data/HM/bdchm.processed.json`](public/source_data/HM/bdchm.processed.json) and the variable
@@ -207,7 +207,7 @@ npm run deploy
 
 ### Testing
 
-The project has 500 tests across 40 test files, covering schema loading and
+The project has about 835 tests across 62 test files, covering schema loading and
 transformation, ownership classification, the subgraph and merged-box view
 models, edge routing and ports, help/tour content, and component rendering.
 
@@ -217,16 +217,16 @@ the schema changed rather than the code broke. [`mergedEdges.test.ts`](src/test/
 
 See [TESTING.md](docs/TESTING.md) for testing philosophy and how to write tests.
 
-⚠️ `npx vitest` needs **node 22+**; the default `node` is v16 and fails with a
-`node:fs/promises` error that looks like a broken setup but is not.
+⚠️ Use Node 24 ([.nvmrc](.nvmrc)). On Node 26, 41 tests fail; on Node 16,
+Vite fails with a `node:fs/promises` error that looks like a broken setup.
 
 ### Contributing
 
 1. Extract testable logic into utility functions
 2. Write tests for data transformations and calculations
-3. **Verify with `npm run build`** — `npx tsc --noEmit` is too weak and has let
-   breakage through
-4. Run the suite: `npx vitest run`
+3. **Verify with `npm run build`** — `npx tsc --noEmit` misses errors the build
+   catches
+4. Run the suite: `npm test`
 
 More rules, and the traps worth knowing before you run anything, are in
 [docs/CLAUDE.md](docs/CLAUDE.md).

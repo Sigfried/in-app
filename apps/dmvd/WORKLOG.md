@@ -8,6 +8,31 @@ Newest first.
 
 
 ---
+## 2026-12-02 — Doc cleanup pass, ported from the JHU copy
+
+Ported from bdchm-explorer `e8b59b9`, with the numbers re-measured here
+rather than copied:
+
+- Schema counts match JHU (same `bdchm.processed.json`): 54 enums (README said
+  52), 332 slots (was 337). The "about 19 exceptions, 149 edges" ownership
+  figure in README was not re-checked.
+- Tests: 836 in 62 files here (JHU has 821 in 58; dmvd has more test files).
+  Lint baseline 23 errors here (JHU 29; CLAUDE.md said 33 in both).
+- Moved out of docs/CLAUDE.md: `tsc -b` caught 4 errors one session and 46
+  when introduced; the stale-union cases were `'own-flip'` leaving
+  `OwnershipVerdict` and `MergeMode` `'full'`→`'bend'`; `git add -A` put ~1128
+  lines of implementation into docs-only commit `b17db08`; the measure-first
+  rule came from four bad guesses in one session ("context nodes shouldn't
+  merge", "DimensionalObservation narrows observation_type"). Dropped the
+  `devError()` "future" note: never built, nothing tracks it.
+- README's "node 22+, default node is v16" warning predated `.nvmrc`; replaced
+  with the Node 24/26 facts.
+- TASKS `style-config` cited `project_dark_mode_off`, an auto-memory note that
+  no longer exists; reference removed.
+- JHU's link checker also covers MAINTAINING.md; that part was not ported,
+  since MAINTAINING.md exists only in the JHU copy.
+
+---
 ## 2026-12-01 — Sync PR guard ported from the JHU copy
 
 - Ported bdchm-explorer 97ef4dd: `schema-sync.yml` skips when the open sync PR

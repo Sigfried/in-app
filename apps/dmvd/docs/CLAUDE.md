@@ -112,13 +112,11 @@ if (!element) return null;  // Silently swallows the problem
 ```typescript
 const element = lookup.get(id);
 if (!element) {
-  throw new Error(`Element not found: ${id}`);  // Or use devError() once implemented
+  throw new Error(`Element not found: ${id}`);
 }
 ```
 
 **Why this matters**: Silent failures hide bugs. An ID lookup that fails means something is wrong upstream - we need to know about it immediately, not discover it later through mysterious UI behavior.
-
-**Future**: Implement `devError()` utility that throws in development but logs quietly in production.
 
 ---
 
@@ -144,26 +142,24 @@ if (!element) {
 - **Session start, if the work touches popover placement:** ask Siggie to run
   `make probe-browser` and leave it up. That is the whole setup — it is what
   lets Claude run `make e2e-probe`. Nothing else needs starting.
-- **Verify with `npm run build`** (~2s). `npx tsc --noEmit` is too weak and has
-  let breakage through; `npm run typecheck` is `tsc -b --noEmit`, which caught
-  four real errors in one session that the bare form did not, and 46 hidden ones
-  when it was introduced. TypeScript 5.9.3, strict mode. (In a sandbox `tsc -b`
+- **Verify with `npm run build`** (~2s). `npx tsc --noEmit` misses errors that
+  `npm run typecheck` (`tsc -b --noEmit`) and the build catch. TypeScript 5.9.3,
+  strict mode. (In a sandbox `tsc -b`
   fails EPERM on `node_modules/.tmp`; the workaround is
   `npx tsc --noEmit -p tsconfig.app.json --tsBuildInfoFile "$TMPDIR/app.tsbuildinfo"`.)
-- **The stale-union trap (global §Code style) has bitten this repo twice:**
-  `'own-flip'` leaving `OwnershipVerdict`, then `MergeMode` (`'bend'`, not
-  `'full'`). Grep for the old literal.
+- **The stale-union trap (global §Code style) applies here** (`OwnershipVerdict`,
+  `MergeMode` are past cases). Grep for the old literal.
 - **`console.log` is swallowed in vitest here.** To surface a value, assert it
   against a sentinel string and read the diff.
-- **Lint baseline is 33 errors**, all pre-existing. Compare against the baseline
+- **Lint baseline is 23 errors** (2026-12-02), all pre-existing. Compare against the baseline
   rather than expecting zero.
 - **jsdom does not do layout**, and does no CSS anchor positioning at all — see
   [TESTING.md](TESTING.md#placement-in-a-real-browser-playwright) before writing
   a test that measures positions. Popover placement needs the browser suite;
   `make e2e-probe` is the half Claude can run, given `make probe-browser`.
-- **NEVER `git add -A`, `git add .`, or `git commit -a`.** Stage explicit paths.
-  One such mistake put ~1128 lines of two sessions' implementation inside
-  `b17db08`, a commit whose message claims it is docs-only.
+- **NEVER `git add -A`, `git add .`, or `git commit -a`.** Stage explicit paths:
+  unrelated work in the tree ends up inside a commit whose message doesn't
+  describe it.
 
 ### Documentation rules live in the global CLAUDE.md
 
@@ -209,11 +205,8 @@ EOF
 ### Measure before diagnosing
 
 **When a render looks wrong, write a probe test that prints the actual view
-model before proposing a cause.** Four bugs in one session came from reasoning
-about the render instead of measuring the data, and each was settled in ~30
-seconds by a throwaway probe once someone bothered. Wrong guesses included
-"context nodes shouldn't merge" (they should) and "DimensionalObservation
-narrows observation_type" (it does not).
+model before proposing a cause.** Guesses from the render have repeatedly been
+wrong; a throwaway probe settles it in seconds.
 
 The pipeline is `getOwnershipSubgraph → buildViewModel → mergeSiblings`, and all
 three are exported specifically so a probe can call them. See
