@@ -971,3 +971,9 @@ was not expected to shrink anything much.
 - Ported bdchm-explorer's docs cleanup `e8b59b9` into `apps/dmvd`
   (`44c1c13`), numbers re-measured here; details in apps/dmvd/WORKLOG.md.
   Not repeated in the standalone dmvd clone: no work there while absorbed.
+- Also dropped from TASKS' *Siggie's*: "Eyeball the second pass (PLAN §3.2)"
+  and "Run the hermetic e2e", both from October; Siggie doesn't remember them.
+  Most of the eyeball list (help menu greyed during tours, `?` with a help
+  topic open) is help/tour interaction that goes away when dmvd's help is
+  turned off, which is still queued. The e2e specs had passed 6/6 through the
+  probe browser; the hermetic run was a second check of the same specs.

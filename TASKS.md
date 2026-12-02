@@ -44,26 +44,10 @@ numbers in the older rows no longer match.
 
 ## Siggie's
 
-- **Eyeball the second pass (PLAN §3.2) in dmvd.** All five steps are in
-  (`ee415b2`..`e4a8562`). Things to check:
-  - With a help topic open (Help ▾ → *Closing a box*), `Guided tours` is
-    greyed and does not open on hover, and `?` does nothing. Close the
-    popover and both work again.
-  - During a tour, Help ▾ still opens, but its help topics are greyed (with
-    a line saying why); the legend, cases and *Show content ids* still work,
-    since they open no help popover and *Show content ids* is used mid-tour.
-    Want the whole menu off instead?
-  - `?` opens and closes the Overview; during a tour it ends the tour.
-  - A tour on an LR diagram still puts popovers below boxes.
-  - Popover styling unchanged after the `ia-` rename (font size, rings,
-    dimming, map, alert box).
-- **Run the hermetic e2e**: `cd apps/dmvd && make e2e`. Claude ran the same
-  specs through the probe browser against the dev server (6/6).
 - **The default anchor kind is still called `help-id`** (`Anchor:` with no
   value, or a bare id, means `help-id:<id>`). It is content syntax rather
   than an attribute, so the rename left it. Rename to something neutral, or
   keep?
-
 - **Mine dmvd's help-only entries into tours, then turn help off.** Siggie
   kept dmvd's help to check whether its entries carry anything the tours
   don't. With help gone, dmvd has one popover and the help-on-tour
