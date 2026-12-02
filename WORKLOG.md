@@ -1022,3 +1022,19 @@ From Siggie's list against screenshots of the home page and About page.
 - Support email is Siggie's (`SUPPORT_EMAIL` in env.js), on About and home.
 - Footer is in the page flow now: fixed with a 40px height, it covered
   content on narrow screens once its text wrapped.
+
+### Same day, round 3: related-sets summary sentence
+
+- StatsMessage said "N sets selected and 0 more from the Add Concepts tab,
+  plus their descendants, contain 140 concepts". Measured with the MI
+  example + added 201826: the related-sets basis (`concept_ids` in
+  ConceptSetsPage) is the 4 sets' expansions (139) + the added concept = 140,
+  with no descendants. The comparison's 154 is conceptGraph's one-hop
+  successors of every kept concept: 13 children of 201826 + 1 child of a set
+  member that no set includes. 201826 has 19 descendants in the data (depth
+  2), so the comparison omits 6 grandchildren; its "13 / 13" column counts
+  within the displayed graph, so it can't show that. The one-hop design is
+  ported from TermHub (`g.successors`). Sentence rewritten conditionally,
+  without the descendants claim. Whether added concepts should bring full
+  descendants, and whether the related basis should include them, is put to
+  Siggie, not decided.

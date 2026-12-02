@@ -590,20 +590,25 @@ export function ViewCurrentState () {
   );
 } */
 
-export function StatsMessage (props) {
-  const { codeset_ids = [], all_csets = [], relatedCsets, concept_ids, cids = [], } = props;
+const plural = (n, word) => `${n.toLocaleString()} ${word}${n === 1 ? '' : 's'}`;
 
+export function StatsMessage (props) {
+  const { codeset_ids = [], all_csets = [], relatedCsets, concept_ids = [], cids = [], } = props;
+  // concept_ids is the basis for related sets: the selected sets' expansions
+  // plus added concepts, no descendants (see ConceptSetsPage)
+  const fromSets = codeset_ids.length
+    ? <>the {plural(codeset_ids.length, 'selected concept set')}</> : null;
+  const fromAdded = cids.length
+    ? <>{plural(cids.length, 'concept')} added on the Add Concepts tab</> : null;
   const relcsetsCnt = relatedCsets.length;
   return (
     <p style={{ margin: 0, fontSize: 'small' }}>
-      The <strong>{codeset_ids.length} concept sets </strong> selected
-      and <strong>{cids.length} more</strong> from the Add Concepts tab,
-      plus their descendants, contain{' '}
-      <strong>{(concept_ids || []).length.toLocaleString()} distinct
-        concepts</strong>. The
-      following <strong>{relcsetsCnt.toLocaleString()} concept sets </strong>(
-      {pct_fmt(relcsetsCnt / all_csets.length)}) contain at least one of these.
-      Click rows below to select or deselect concept sets.
+      <strong>{plural(concept_ids.length, 'distinct concept')}</strong> in the
+      selection: {fromSets && <>those in {fromSets}</>}
+      {fromSets && fromAdded ? ', plus ' : null}{fromAdded}.{' '}
+      <strong>{plural(relcsetsCnt, 'other concept set')}</strong> (
+      {pct_fmt(relcsetsCnt / all_csets.length)} of all) contain at least one
+      of them. Click a row to add it to the selection.
     </p>
   );
 }
