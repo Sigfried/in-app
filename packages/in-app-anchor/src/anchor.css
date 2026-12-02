@@ -290,6 +290,19 @@
   position-area: inline-end span-all;
 }
 
+/* BELOW, then ABOVE, centred on the anchor -- tried before the spanning
+   last resorts. A wide anchor (a whole table) leaves no room on either SIDE,
+   and the side-spanning fallbacks then fail too; with every try failing, the
+   browser keeps the base placement and slides the box back inside the
+   viewport, onto the anchor. Measured in vs-hub, 2026-12-02: anchor x
+   203-1397, popover 932-1588 in a 1600px viewport. */
+@position-try --ia-below {
+  position-area: block-end span-all;
+}
+@position-try --ia-above {
+  position-area: block-start span-all;
+}
+
 /* And if even that has no room: the other side, still spanning. Two spanning
    fallbacks cover a narrow viewport where the anchor is hard against one edge,
    without either of them giving up the anchor. */
@@ -326,10 +339,10 @@
   position-anchor: --ia-anchor;
   /* Flip out of the preferred side rather than hang off the screen, against the
      popover's REAL height. `flip-block` and `flip-inline` cover a popover placed
-     beside or below its anchor; `--ia-shift` is the last resort when neither
-     flip has room. */
+     beside or below its anchor; then below and above (`--ia-below`,
+     `--ia-above`); `--ia-shift` is the last resort when none has room. */
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline,
-                          --ia-shift, --ia-shift-start;
+                          --ia-below, --ia-above, --ia-shift, --ia-shift-start;
 }
 
 .ia-popover[data-open] {

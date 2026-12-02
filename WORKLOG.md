@@ -923,3 +923,34 @@ was not expected to shrink anything much.
   (`apps/dmvd/e2e/vshub-tour-probe.spec.ts`, throwaway: logs anchor, ring,
   popover rects, computed position-area, and ancestors that could become the
   fixed popover's containing block); needs Siggie's probe browser.
+
+### 2026-12-02, round 3
+
+- Placement MEASURED (probe through Siggie's headless browser, 1600x1000):
+  the selection step's anchor spans x 203-1397 and the 626px popover had no
+  room on either side; every fallback failed and Chrome kept the base
+  placement and slid the box back into the viewport, onto the anchor. No
+  containing-block oddity (no transformed ancestors). Fix in
+  in-app-anchor: `--ia-below` / `--ia-above` (`block-end|start span-all`)
+  tried before the spanning last resorts. Re-measured: selection popover now
+  below, related-sets above, similarity below-left of the letters (authored
+  `Position: block-end span-inline-start`, so it doesn't cover B-∪). Probe
+  spec deleted; it logged anchor/ring/popover rects, computed
+  `position-area`, and ancestors with transform/filter/contain.
+- Sort arrow: react-data-table keeps the table's current direction when a
+  new column is clicked (only re-clicking toggles), so no column can start
+  descending. Kept the `-jaccard` selector, hid the table's ▲ on similarity
+  columns (CSS `:has([data-sim-col])` in App.css) and draw ▼/▲ inside the
+  tooltip's own span via `onSort` state; that also fixes the tooltip not
+  covering the arrow.
+- One-tour overview: the name is a button that starts the tour; Enter starts
+  it unless focus is on a control (a step button's Enter is its own click).
+  The panel takes focus on open in overview scope, because focus left on the
+  navbar button made Enter re-press that button. Not offered while the tour
+  is running.
+- Selection step retitled "Selected concept sets table", text from Siggie's
+  draft.
+- Draggable popovers: dmvd dropped `useDragged` from AnchoredPopover on
+  2026-10-07 because its popover is `absolute` inside a zoomed canvas and the
+  canvas's pan took the pointer. vs-hub's popover is `position: fixed` at
+  body level, which is what `useDragged` suits. Answered Siggie, not built.

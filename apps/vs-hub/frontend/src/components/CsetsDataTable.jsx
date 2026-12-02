@@ -46,7 +46,10 @@ export function CsetsDataTable(props) {
   const all_csets = show_selected ? null : props.all_csets;
   const concept_ids = show_selected ? null : props.concept_ids;
 
-  let coldefs = getColdefs(show_selected, overlapRefs);
+  // Which column the table is sorted on, so the similarity columns can draw
+  // their own arrow (see overlapColdefs).
+  const [sort, setSort] = useState({});
+  let coldefs = getColdefs(show_selected, overlapRefs, sort);
   /* const conditionalRowStyles = [{ when: row => row.selected,
         style: { backgroundColor: 'rgba(63, 195, 128, 0.9)', color: 'white',
                 '&:hover': { cursor: 'pointer', }, } }]; */
@@ -95,6 +98,7 @@ export function CsetsDataTable(props) {
         selectableRowSelected={rowSelectCritera}
         // onSelectedRowsChange={handleSelectionChange}
         onRowClicked={clickable ? handleRowClick : (() => {})}
+        onSort={(column, dir) => setSort({ id: column.id, dir })}
         // onRowMouseEnter={handleRowMouseEnter}
         // onRowMouseLeave={handleRowMouseLeave}
         customStyles={customStyles}
@@ -138,26 +142,35 @@ export function CsetsDataTable(props) {
 
 // One glyph column per reference set (selected csets A, B, …, then their
 // union); sorts by Jaccard. Header tooltip names the set.
-function overlapColdefs(overlapRefs) {
-  return overlapRefs.map(ref => ({
-    name: (
-      <Tooltip placement="top" label={`${refTitle(ref)}. Top bar: this row's set; bottom bar: that set; cross-hatched: concepts in both; one solid bar: identical concepts. Hover a cell for numbers. Click to sort by Jaccard index, most similar first.`}>
-        <span data-tour-id={`similarity:${ref.key}`}>{ref.key}</span>
-      </Tooltip>
-    ),
-    // Negated: the table sorts ascending on the first click, and the first
-    // click should put the most similar sets on top.
-    selector: (row) => -(row.overlaps?.[ref.key]?.jaccard ?? 0),
-    cell: (row) => <OverlapGlyph stats={row.overlaps?.[ref.key]} refInfo={ref} rowKey={row.refKey}
-                                tourId={`overlap:${row.codeset_id}:${ref.key}`}/>,
-    compact: true,
-    width: "64px",
-    center: true,
-    sortable: true,
-  }));
+//
+// The first click should put the most similar sets on top, but the table
+// starts every column ascending, so the selector is the NEGATED Jaccard. The
+// table's own ▲ would then point the wrong way, and sits outside the tooltip,
+// so App.css hides it on these columns ([data-sim-col]) and the arrow is drawn
+// here, inside the tooltip's target: ▼ most similar first.
+function overlapColdefs(overlapRefs, sort) {
+  return overlapRefs.map(ref => {
+    const id = `sim-${ref.key}`;
+    const arrow = sort.id === id ? (sort.dir === 'asc' ? ' ▼' : ' ▲') : '';
+    return {
+      id,
+      name: (
+        <Tooltip placement="top" label={`${refTitle(ref)}. Top bar: this row's set; bottom bar: that set; cross-hatched: concepts in both; one solid bar: identical concepts. Hover a cell for numbers. Click to sort by Jaccard index, most similar first.`}>
+          <span data-sim-col="" data-tour-id={`similarity:${ref.key}`}>{ref.key}{arrow}</span>
+        </Tooltip>
+      ),
+      selector: (row) => -(row.overlaps?.[ref.key]?.jaccard ?? 0),
+      cell: (row) => <OverlapGlyph stats={row.overlaps?.[ref.key]} refInfo={ref} rowKey={row.refKey}
+                                  tourId={`overlap:${row.codeset_id}:${ref.key}`}/>,
+      compact: true,
+      width: "64px",
+      center: true,
+      sortable: true,
+    };
+  });
 }
 
-function getColdefs(show_selected, overlapRefs) {
+function getColdefs(show_selected, overlapRefs, sort) {
   /*
     const descending = (rows, selector, direction) => {
         return orderBy(rows, selector, ['desc']);
@@ -248,7 +261,7 @@ function getColdefs(show_selected, overlapRefs) {
       center: true,
       sortable: true,
     },
-    ...overlapColdefs(overlapRefs),
+    ...overlapColdefs(overlapRefs, sort),
       /*
     {
       name: (

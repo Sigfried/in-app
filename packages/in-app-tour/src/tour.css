@@ -360,6 +360,18 @@
   border-bottom: 1px solid #e2e8f0;
 }
 .ia-map-head h2 { margin: 0; font-size: 1.3em; font-weight: 600; }
+/* The lone tour's name, as the button that starts it (TourMap `startOnly`). */
+.ia-map-start {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.ia-map-start:hover { color: #0284c7; }
+.ia-map:focus { outline: none; }
 .ia-map-head p { margin: 3px 0 0; font-size: 0.92em; color: #64748b; }
 .ia-map-close {
   border: 0;

@@ -323,3 +323,8 @@ textarea {
   padding: 0 0.5rem;
   line-height: 30px;
 }
+/* Similarity columns draw their own sort arrow (overlapColdefs in
+   CsetsDataTable.jsx); hide the table's. */
+.csets-data-table .rdt_TableCol_Sortable:has([data-sim-col]) > span:not([data-sim-col]) {
+  display: none;
+}

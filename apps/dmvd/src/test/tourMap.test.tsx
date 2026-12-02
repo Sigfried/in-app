@@ -10,7 +10,7 @@
  */
 
 import { describe, test, expect, vi } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, cleanup } from '@testing-library/react';
 import { TourContext, TourMap, tourPositions, type TourApi, type TourMeta } from '@sigfried/in-app-tour';
 import { HelpContext, type HelpApi } from '../help/helpContext';
 import { parseHelpContent } from '../help/parseHelpContent';
@@ -232,7 +232,7 @@ describe('the tour map', () => {
     // each tour's rows from `content` — otherwise a tour that is not running
     // shows a name and no steps.
     renderMap('all', { tourName: undefined, tourIndex: null, position: undefined });
-    expect(screen.getByText('Demo')).toBeTruthy();
+    expect(screen.getByText(/^Demo/)).toBeTruthy();
     expect(stepTitles()).toHaveLength(2);
   });
 
@@ -241,10 +241,36 @@ describe('the tour map', () => {
       tourName: undefined, tourIndex: null, position: undefined,
       tourMeta: new Map([['Demo', { description: 'A demo tour' } as TourMeta]]),
     });
-    expect(document.querySelector('.ia-map-head h2')?.textContent).toBe('Demo');
+    expect(document.querySelector('.ia-map-head h2')?.textContent).toBe('Demo ▸');
     expect(screen.getByText('A demo tour')).toBeTruthy();
     expect(document.querySelector('.ia-map-tour')).toBeNull();
     expect(stepTitles()).toHaveLength(2);
+  });
+
+  test('with one tour not running, its title and Enter start it at step 1', () => {
+    const startTour = vi.fn();
+    const idle = { tourName: undefined, tourIndex: null, position: undefined, startTour };
+    renderMap('all', idle);
+    fireEvent.click(document.querySelector('.ia-map-start')!);
+    expect(startTour).toHaveBeenLastCalledWith('Demo');
+    cleanup();
+
+    startTour.mockClear();
+    renderMap('all', idle);
+    fireEvent.keyDown(document.querySelector('.ia-map')!, { key: 'Enter' });
+    expect(startTour).toHaveBeenCalledWith('Demo');
+  });
+
+  test("Enter on a step button doesn't also start the tour", () => {
+    const startTour = vi.fn();
+    renderMap('all', { tourName: undefined, tourIndex: null, position: undefined, startTour });
+    fireEvent.keyDown(document.querySelector('.ia-map-step')!, { key: 'Enter' });
+    expect(startTour).not.toHaveBeenCalled();
+  });
+
+  test('a running lone tour has no start button', () => {
+    renderMap('all');
+    expect(document.querySelector('.ia-map-start')).toBeNull();
   });
 
   test('with several tours, each gets its own section', () => {

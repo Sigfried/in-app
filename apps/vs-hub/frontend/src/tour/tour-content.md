@@ -50,14 +50,16 @@ concepts, B 48, C 137, D 106; 139 in all, 71 of them with no records.
 
 ### selected-sets
 
-- **Title:** The selection
+- **Title:** Selected concept sets table
 - **Tour:** Comparing concept sets
 - **Anchor:** selected-csets
 - **Description:**
-  Each selected set has a row and a letter, **A** to **D**, used again in the
-  columns at the right. Two VSAC value sets, *Acute Myocardial Infarction*
-  (A) and *Myocardial Infarction* (B); N3C's *MYOCARDIAL INFARCTION* (C); and
-  HCUP's *Acute myocardial infarction* (D).
+  Each selected concept set has a row here, and a letter, **A** to **D**,
+  for as long as it stays selected. The letters label comparisons between
+  each selected set and every set in this table and the one below; a later
+  step explains them. Here A and B are VSAC's *Acute Myocardial Infarction*
+  and *Myocardial Infarction*, C is N3C's *MYOCARDIAL INFARCTION*, and D is
+  HCUP's *Acute myocardial infarction*.
 
   **Definition concepts** are those included explicitly in the concept set
   definition, and can have *include descendants* and *exclude* flags. They
@@ -86,9 +88,10 @@ concepts, B 48, C 137, D 106; 139 in all, 71 of them with no records.
 - **Tour:** Comparing concept sets
 - **Anchor:** similarity:A
 - **Spotlight:** similarity:A, similarity:B, similarity:C, similarity:D, similarity:∪
+- **Position:** block-end span-inline-start
 - **Description:**
-  Columns **A** to **D** compare each row's set with that selected set, and
-  **∪** with all four together. In each glyph the top bar is the row's set
+  Column **A** compares each row's concept set with set A, and so on to
+  **D**; **∪** compares it with all four selected sets together. In each glyph the top bar is the row's set
   (red hatching) and the bottom bar the column's (blue); where they overlap,
   in the concepts both share, the hatching crosses on purple. Click a letter
   to sort the related sets with the most similar first.

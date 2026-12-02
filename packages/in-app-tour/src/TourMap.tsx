@@ -187,6 +187,35 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
    */
   const only = scope === 'all' && tours.length === 1 ? tours[0] : undefined;
   const onlyBlurb = only && tourMeta.get(only)?.description;
+  /* With one tour that isn't running, its name starts it, and so does Enter. */
+  const startOnly = only && only !== running
+    ? () => { startTour(only); onClose(); }
+    : undefined;
+
+  /*
+   * Enter starts the lone tour -- unless focus is on a control, whose own
+   * Enter (a step button's click) must not ALSO start it. Bubble phase on
+   * window, after the provider's capture-phase keys, which only act during
+   * a tour.
+   */
+  useEffect(() => {
+    if (!startOnly) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Enter' || e.defaultPrevented) return;
+      if ((e.target as Element | null)?.closest?.('button, a, input, select, textarea, [contenteditable]')) return;
+      e.preventDefault();
+      startOnly();
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [startOnly]);
+
+  /* Focus moves into the overview when it opens. Left on the button that
+     opened it, Enter would press that button again instead. */
+  const panelRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (scope === 'all') panelRef.current?.focus({ preventScroll: true });
+  }, [scope]);
 
   const stepButton = (r: Row, current: boolean, onClick: () => void) => (
     <button
@@ -256,6 +285,8 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
       onMouseDown={onClose}
     >
       <div
+        ref={panelRef}
+        tabIndex={-1}
         role="dialog"
         aria-label={scope === 'tour' || only ? 'Tour outline' : 'All tours'}
         className="ia-map"
@@ -265,11 +296,16 @@ export default function TourMap({ scope, onClose }: TourMapProps) {
       >
         <div className="ia-map-head">
           <div>
-            <h2>{scope === 'tour' ? (running ?? 'This tour') : (only ?? 'Tours')}</h2>
+            <h2>
+              {startOnly
+                ? <button className="ia-map-start" onClick={startOnly}>{only} ▸</button>
+                : scope === 'tour' ? (running ?? 'This tour') : (only ?? 'Tours')}
+            </h2>
             {onlyBlurb && <p>{onlyBlurb}</p>}
             <p>
               {scope === 'tour' ? 'Click any step to jump to it.'
-                : only ? 'Click any step to start there.'
+                : startOnly ? 'Click the title or press Enter to start, or click a step to start there.'
+                : only ? 'Click any step to jump there.'
                 : 'Every guided walk, and what is in it. Click any step to start there.'}
             </p>
           </div>
