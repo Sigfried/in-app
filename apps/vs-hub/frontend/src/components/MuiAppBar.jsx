@@ -37,8 +37,10 @@ const drawerWidth = 240;
 
 const _pages = [
   { name: "Select value sets", href: "/OMOPConceptSets" },
-  { name: "Compare / author", href: "/cset-comparison" },
-  { name: "Add concepts", href: "/add-concepts" },
+  { name: "Compare / author", href: "/cset-comparison",
+    tt: "Compare the selected concept sets concept by concept, and edit them into a new version" },
+  { name: "Add concepts", href: "/add-concepts",
+    tt: "Search for concepts by name, or paste concept IDs, to add to the comparison alongside the selected sets" },
   // {name: 'Upload CSV', href: '/upload-csv', noSearch: true, },
   // TODO: re-add Download (CSets, bundles, json...) at some point
   //{name: 'Download CSet JSON', href: '/download-json', noSearch: true, },
