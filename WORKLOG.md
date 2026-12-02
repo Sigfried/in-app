@@ -954,3 +954,9 @@ was not expected to shrink anything much.
   2026-10-07 because its popover is `absolute` inside a zoomed canvas and the
   canvas's pan took the pointer. vs-hub's popover is `position: fixed` at
   body level, which is what `useDragged` suits. Answered Siggie, not built.
+- Siggie eyeballed round 3 (placement, sort arrow, title/Enter start): fine.
+  Selection-step text replaced with Siggie's wording ("assigned a letter
+  label (A, B, C, …)"). Draggable popovers filed as `vh-drag-popover`.
+  Cleanup: dropped `vh-related-pos` (re-measured: related-sets popover now
+  above its table) and `vh-card-dimmed` (popover z-index now above the ring
+  scrims; not re-measured on the card step, Siggie saw no dimming in round 3).

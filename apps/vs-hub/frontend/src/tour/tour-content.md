@@ -54,10 +54,10 @@ concepts, B 48, C 137, D 106; 139 in all, 71 of them with no records.
 - **Tour:** Comparing concept sets
 - **Anchor:** selected-csets
 - **Description:**
-  Each selected concept set has a row here, and a letter, **A** to **D**,
-  for as long as it stays selected. The letters label comparisons between
-  each selected set and every set in this table and the one below; a later
-  step explains them. Here A and B are VSAC's *Acute Myocardial Infarction*
+  Each selected concept set has a row here and is assigned a letter label
+  (**A**, **B**, **C**, …) for as long as it stays selected. The letters are
+  used for comparisons between each selected set and every set in this table
+  and the one below; a later step explains them. Here A and B are VSAC's *Acute Myocardial Infarction*
   and *Myocardial Infarction*, C is N3C's *MYOCARDIAL INFARCTION*, and D is
   HCUP's *Acute myocardial infarction*.
 
