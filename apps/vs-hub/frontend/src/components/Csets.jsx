@@ -10,7 +10,9 @@ import {
   Box,
   createFilterOptions,
   Chip,
+  Button,
 } from '@mui/material';
+import { Link, useLocation } from 'react-router-dom';
 // import { matchSorter } from 'match-sorter';
 import { get, keyBy, orderBy, difference, isNumber, isEmpty, uniq } from 'lodash';
 import { computeOverlaps, refLetter, UNION_KEY } from './setOverlap';
@@ -58,6 +60,7 @@ export function CsetSearch (props = {}) {
   const [codeset_ids, codesetIdsDispatch] = useCodesetIds();
   // console.log('about to useState with:', codeset_ids);
   const [codesetIdsSelected, setCodesetIdsSelected] = useState(codeset_ids);
+  const { search } = useLocation();
 
   /*
   const filterOptions = createFilterOptions((options, { inputValue }) => {
@@ -184,10 +187,20 @@ export function CsetSearch (props = {}) {
     <Box data-testid="csetsearch"
          sx={{ width: '80%', minWidth: '70%', maxWidth: '1000px', margin: '0 auto' }}>
       {autocomplete}
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 1 }}>
-        Select concept sets to view, compare, and edit. Click the dropdown for
-        the full list, or type a concept set name or ID to filter.
-      </Typography>
+      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
+        <Typography variant="body2" color="text.secondary">
+          Select concept sets, then go to <strong>Compare / author</strong> to
+          see them side by side. Click the dropdown for the full list, or type
+          a concept set name or ID to filter.
+        </Typography>
+        {codeset_ids.length ? (
+          <Button component={Link} to={`/cset-comparison${search}`}
+                  variant="contained" size="small"
+                  sx={{ flexShrink: 0, textTransform: 'none' }}>
+            Compare {codeset_ids.length} selected &rarr;
+          </Button>
+        ) : null}
+      </Box>
       {largeCsetWarning}
     </Box>
   );

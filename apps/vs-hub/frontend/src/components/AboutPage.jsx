@@ -8,7 +8,7 @@ import {useNavigate} from 'react-router-dom';
 import Typography from '@mui/material/Typography';
 import Button from '@mui/material/Button';
 import {Link, useLocation} from 'react-router-dom';
-import {NEW_ISSUE_URL} from '../env';
+import {NEW_ISSUE_URL, SUPPORT_EMAIL} from '../env';
 import {useDataCache} from '../state/DataCache';
 import {useDataGetter} from '../state/DataGetter';
 import {
@@ -102,7 +102,8 @@ export function AboutPage() {
         <TextH1>Bug reports & feature requests</TextH1>
         <TextBody>
           If you encounter a bug or a poor user experience issue, or have a
-          feature request in mind, we would love to hear from you.
+          feature request in mind, I would love to hear from you: open a GitHub
+          issue or write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
         </TextBody>
         <TextBody>
           {/*<p><Button variant={"outlined"}>*/}
@@ -158,7 +159,8 @@ export function AboutPage() {
           </Button>
           </LI>
           <LI>File a report: <a href={NEW_ISSUE_URL} target="_blank"
-              rel="noopener noreferrer">GitHub issue</a></LI>
+              rel="noopener noreferrer">GitHub issue</a> or <a
+              href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a></LI>
         </ol>
         <TextH2>How to: Load a set of concept sets</TextH2>
         <LoadCodesetIds loadCsetsRef={loadCSetsRef}/>
@@ -397,16 +399,17 @@ export function VsHubDescription() {
         runs entirely in your browser, over a partial export of N3C data: the
         475 concept sets in N3C's curated bundles (N3C Recommended, drug
         classes, COVID measures, and others), up to three versions each, with
-        their concepts and patient counts. Nothing here writes back to the
-        Enclave.
+        their concepts and aggregate patient counts. The data contain no PHI.
+        Nothing here writes back to the Enclave. TermHub itself is no longer
+        online; its README explains why.
       </>
   );
 }
 
 export function BlankSearchIntro() {
   return (
-      <div style={{position: 'relative', minHeight: '100vh'}}>
-        <div style={{paddingBottom: '60px', paddingLeft: '20px'}}>
+      <div>
+        <div style={{paddingBottom: '20px', paddingLeft: '20px'}}>
           <h1>Welcome to VS-Hub</h1>
           <p style={{paddingLeft: '12px', paddingRight: '130px'}}>
             <VsHubDescription/>
@@ -425,6 +428,10 @@ export function BlankSearchIntro() {
                 See related concept sets that share concepts with your
                 selection, and how much each one overlaps it.
               </LI>
+              <LI>
+                Then go to <strong>Compare / author</strong> to see the
+                selected sets side by side.
+              </LI>
             </ul>
             <LoadCodesetIds containingPage="OMOPConceptSets"/>
 
@@ -435,7 +442,7 @@ export function BlankSearchIntro() {
               <LI>
                 Compare the selected concept sets concept by concept, laid out
                 in the vocabulary hierarchy, with each set's definition
-                (descendants, exclusions, mappings) and expansion.
+                (descendants, exclusions) and expansion.
               </LI>
               <LI>
                 Add and remove concepts to make a new version of a concept set,
@@ -466,19 +473,17 @@ export function BlankSearchIntro() {
               <LI>
                 Report a bug or a poor user experience, or request a feature,
                 with a <a href={NEW_ISSUE_URL} target="_blank"
-                          rel="noopener noreferrer">GitHub issue</a>.
+                          rel="noopener noreferrer">GitHub issue</a> or
+                at <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a>.
               </LI>
             </ul>
           </div>
           {/* Copyright notice */}
+          {/* in the flow, not fixed: a fixed footer covered the page
+              once its text wrapped on narrow screens */}
           <footer style={{
-            position: 'fixed',
-            bottom: 0,
-            left: 0,
-            width: '100%',
-            height: '40px',
-            backgroundColor: 'white',
-            paddingLeft: '20px',
+            marginTop: '30px',
+            padding: '10px 0',
             borderTop: '1px solid #eee'
           }}>
             VS-Hub demo &#169; 2026 Sigfried Gold.

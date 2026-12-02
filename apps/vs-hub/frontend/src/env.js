@@ -9,3 +9,4 @@ export const VERSION = SOURCE_APPLICATION_VERSION;
 export const SERVICE_USER_ID = "6387db50-9f12-48d2-b7dc-e8e88fdf51e3";
 export const REPO_URL = "https://github.com/Sigfried/vs-hub";
 export const NEW_ISSUE_URL = `${REPO_URL}/issues/new`;
+export const SUPPORT_EMAIL = "sigfried@sigfried.org";

@@ -138,13 +138,15 @@ export default function MuiAppBar() {
         disabled={page.disable}
         key={page.name}
         // selected={page.href === window.location.pathname}
-        component={NavLink} // NavLink is supposed to show different if it's active; doesn't seem to be working
-        variant={
-          page.href === window.location.pathname ? "contained" : "text"
-        } // so, this instead
+        component={NavLink}
         to={`${page.href}${page.noSearch ? "" : search}`}
         onClick={handleCloseNavMenu}
-        sx={{ my: 2, color: "white", display: "block" }}
+        // router pathname, without the /vs-hub/ base
+        sx={{ my: 2, color: "white", display: "block",
+              ...(page.href === location.pathname && {
+                backgroundColor: "rgba(255,255,255,0.2)",
+                fontWeight: 700,
+              }) }}
       >
         {page.name}
       </Button>

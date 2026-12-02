@@ -1006,3 +1006,19 @@ From Siggie's list against screenshots of the home page and About page.
 - Footer text is Siggie's verbatim, still fixed to the bottom.
 - Blue help card next to the dropdown replaced by a caption under it; the
   dropdown and caption share one 80%-wide box.
+
+### Same day, round 2
+
+- Active-tab highlight never showed: the check compared
+  `window.location.pathname` (`/vs-hub/OMOPConceptSets`, with the Vite base)
+  to `/OMOPConceptSets`. It now uses the router's `location.pathname`. The
+  old `contained` variant would have been invisible anyway (primary #1976d2
+  on the bar's #1986d2); active is now a white 20% tint and bold.
+- "mappings" dropped from the comparison bullet (Siggie: not a definition
+  feature). Description adds: aggregate counts, no PHI (Siggie's claim), and
+  TermHub is offline, pointing at its README, which Siggie just updated.
+- Next step to Compare: home page bullet, plus the dropdown caption, plus a
+  "Compare N selected →" button beside the caption once sets are selected.
+- Support email is Siggie's (`SUPPORT_EMAIL` in env.js), on About and home.
+- Footer is in the page flow now: fixed with a 40px height, it covered
+  content on narrow screens once its text wrapped.
