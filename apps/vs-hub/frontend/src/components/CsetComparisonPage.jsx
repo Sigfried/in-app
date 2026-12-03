@@ -17,6 +17,7 @@ import Slider from '@mui/material/Slider';
 // import Switch from '@mui/material/Switch';
 import CloseIcon from '@mui/icons-material/Close';
 import Button from '@mui/material/Button';
+import {Dialog, DialogActions, DialogContent, DialogContentText, DialogTitle} from '@mui/material';
 import {
   flatten,
   fromPairs,
@@ -254,6 +255,7 @@ export function CsetComparisonPage() {
       const checks = expansionChecks(csmi, _gc);
 
       const {allRows, allRowsById} = _gc.setupAllRows(_gc.roots);
+      _gc.allRows = allRows;  // for expandAllRowCount
 
       /* call setGraphDisplayConfig, then getDisplayedRows,
        * then setGraphDisplayConfig again, so
@@ -646,6 +648,7 @@ function StatsAndOptions(props) {
     customStyles,
   } = props;
   const infoPanelRef = useRef();
+  const [expandWarning, setExpandWarning] = useState(null);  // row count, when open
   let coldefs = [
     {
       name: 'Concept group',
@@ -692,6 +695,13 @@ function StatsAndOptions(props) {
 
         if (row.type === 'concepts') {
           onClick = () => {
+            if (!graphOptions.expandAll) {
+              const rows = gc.expandAllRowCount(graphOptions);
+              if (rows > EXPAND_ALL_WARNING_ROWS) {
+                setExpandWarning(rows);
+                return;
+              }
+            }
             graphOptionsDispatch({gc, type: 'TOGGLE_EXPAND_ALL'});
           };
           text = get(graphOptions, 'expandAll') ? 'Collapse all' : 'Expand all';
@@ -735,13 +745,75 @@ function StatsAndOptions(props) {
   }
 
   return (
-      <DataTable
-          className="stats-and-options"
-          customStyles={customStyles}
-          columns={coldefs}
-          data={gc.graphDisplayConfigList}
-          dense
-      />
+      <>
+        <DataTable
+            className="stats-and-options"
+            customStyles={customStyles}
+            columns={coldefs}
+            data={gc.graphDisplayConfigList}
+            dense
+        />
+        {expandWarning !== null && <ExpandAllWarning {...{
+          gc, graphOptions, graphOptionsDispatch, rows: expandWarning,
+          onClose: () => setExpandWarning(null),
+        }}/>}
+      </>
+  );
+}
+
+// Above this many rows, Expand all asks first: the table puts every row in
+// the page, and the browser can stall or crash above a few thousand.
+const EXPAND_ALL_WARNING_ROWS = 5000;
+
+const HIDEABLE = [
+  {type: 'zeroRecord', label: 'zero-record concepts'},
+  {type: 'allButFirstOccurrence', label: 'repeat occurrences'},
+];
+
+function ExpandAllWarning({gc, graphOptions, graphOptionsDispatch, rows, onClose}) {
+  const treatment = graphOptions.specialConceptTreatment;
+  // options not already hidden, each with the row count it would give
+  const options = HIDEABLE
+      .filter(({type}) => treatment[type] !== 'hidden')
+      .map(o => ({...o, rows: gc.expandAllRowCount(graphOptions, {[o.type]: 'hidden'})}));
+  if (options.length > 1) {
+    options.push({
+      types: options.map(o => o.type),
+      label: options.map(o => o.label).join(' and '),
+      rows: gc.expandAllRowCount(graphOptions,
+          Object.fromEntries(options.map(o => [o.type, 'hidden']))),
+    });
+  }
+  const expand = (types = []) => {
+    types.forEach(t => graphOptionsDispatch({gc, type: 'TOGGLE_OPTION', specialConceptType: t}));
+    graphOptionsDispatch({gc, type: 'TOGGLE_EXPAND_ALL'});
+    onClose();
+  };
+  return (
+      <Dialog open onClose={onClose} maxWidth="sm">
+        <DialogTitle>Expand all {fmt(rows)} rows?</DialogTitle>
+        <DialogContent>
+          <DialogContentText>
+            Browsers can become unresponsive or crash showing more than a few
+            thousand rows.
+            {options.length ? ' Hiding some concepts first makes it smaller:' : null}
+          </DialogContentText>
+          <Box sx={{display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 1, mt: 2}}>
+            {options.map(o => (
+                <Button key={o.label} variant="outlined" sx={{textTransform: 'none'}}
+                        onClick={() => expand(o.types || [o.type])}>
+                  Hide {o.label}, then expand: {fmt(o.rows)} rows
+                </Button>
+            ))}
+          </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={onClose}>Cancel</Button>
+          <Button color="warning" onClick={() => expand()}>
+            Expand all {fmt(rows)} anyway
+          </Button>
+        </DialogActions>
+      </Dialog>
   );
 }
 

@@ -388,6 +388,39 @@ export class GraphContainer {
   *  todo: showHide should be renamed to expandCollapse. showHide could mean 1 row. But expandCollapse inherently means
   *   1 row + descendants, which is what this code does.
   */
+  /* Rows that Expand all would display, without changing any row's display
+   * state. `treatment` overrides graphOptions.specialConceptTreatment, to ask
+   * "how many if zero-record concepts were hidden too?". Follows
+   * getDisplayedRows: a hidden concept hides its descendants; with
+   * allButFirstOccurrence hidden, only a concept's first row counts. */
+  expandAllRowCount(graphOptions, treatment = {}) {
+    const allRows = this.allRows || [];
+    treatment = {...graphOptions.specialConceptTreatment, ...treatment};
+    const hiddenIds = new StringSet();
+    for (const type in treatment) {
+      if (type === 'allButFirstOccurrence' || treatment[type] !== 'hidden') continue;
+      (this.gd.specialConcepts[type] || []).forEach(id => hiddenIds.add(id));
+    }
+    const dedupe = treatment.allButFirstOccurrence === 'hidden' || !graphOptions.nested;
+    const seen = new StringSet();
+    let count = 0;
+    let skipBelowDepth = Infinity;  // inside a hidden row's subtree
+    for (const row of allRows) {
+      if (row.depth > skipBelowDepth) continue;
+      skipBelowDepth = Infinity;
+      if (hiddenIds.has(row.concept_id)) {
+        skipBelowDepth = row.depth;
+        continue;
+      }
+      if (dedupe) {
+        if (seen.has(row.concept_id)) continue;
+        seen.add(row.concept_id);
+      }
+      count++;
+    }
+    return count;
+  }
+
   rowDisplay(rowIdx, showHide, reason, allRows) {
     // this.rowDisplay(row, graphOptions.specificPaths[row.rowPath], 'specific')
     // this.rowDisplay(rowToHide, graphOptions.specificPaths[rowToHide.rowPath], type)
@@ -670,7 +703,9 @@ export class GraphContainer {
     for (let type in displayOptions) {
       let displayOption = {...get(this, ['graphDisplayConfig', type], {}), ...displayOptions[type]};  // don't lose stuff previously set
       // if (typeof(displayOption.total) === 'undefined') // don't show displayOptions that don't represent any concepts
-      if (! (displayOption.total > 0)) {  // addedCids was 0 instead of undefined. will this hide things that shouldn't be hidden?
+      // allButFirstOccurrence is counted among displayed rows, so it is 0
+      // when all is collapsed; keep it listed so it can be toggled first
+      if (! (displayOption.total > 0) && type !== 'allButFirstOccurrence') {  // addedCids was 0 instead of undefined. will this hide things that shouldn't be hidden?
         // console.log(`deleting ${type} from statsopts`);
         delete displayOptions[type];
         continue;

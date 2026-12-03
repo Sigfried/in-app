@@ -1038,3 +1038,63 @@ From Siggie's list against screenshots of the home page and About page.
   without the descendants claim. Whether added concepts should bring full
   descendants, and whether the related basis should include them, is put to
   Siggie, not decided.
+
+### Same day, round 4: the hierarchy is not broken; gap filling is
+
+- I told Siggie the subset's hierarchy was missing edges (4193704 and
+  40482801 with no parent; 443732 not under 201826). Wrong. Checked against
+  TermHub's graph pickle
+  (`~/github-repos/TermHub/archived/termhub-vocab/relationship_graph-2024-09-24-version.pickle`,
+  networkx DiGraph, loads in ~8 s with `uv run --with networkx`):
+  4193704 is invalid ('U') in the dump's newer vocabulary, replaced by
+  45757474, which is under 201826 in ours; 40482801 isn't in TermHub's graph
+  either; 443732 sits under 442793 in both. 201826 has 20 descendants in
+  TermHub's graph, 19 in ours. Overall ~20k of 1.24M edges differ each way:
+  vocabulary version churn. Same edge rule in both
+  (`concept_ancestor` with `min_levels_of_separation = 1`, TermHub's
+  ddl-19-concept_graph). The universe keeps all descendants of seed
+  concepts (`MAX_DEPTH=0`), so in-between concepts are in the data.
+- What is broken: TermHub's `get_all_descendants` (2024-11-18, replacing
+  `get_missing_in_between_nodes`, last at TermHub commit fdb472ee) uses
+  `g.successors`, one hop, despite its name and docstring ("the front end
+  has the entire descendant tree"). vs-hub's conceptGraph ported the one hop.
+  So the one-level limit is not a deliberate performance choice. Measured:
+  with one hop, 19 of 200 random single sets show a concept with no
+  displayed parent while one of its ancestors is displayed (a gap). The MI
+  four have none.
+- Size of full descendants, measured over all 950 sets in data/public
+  (members = cset_members_items concepts): median set 83 members, 143 shown
+  with one hop, 178 with full descendants. 525 sets gain nothing, 69 gain
+  >1000, 13 gain >10,000; worst 170638681, 2 members → 98 shown → 54,268
+  (a broad concept, Malignant neoplastic disease-scale, in a set that
+  doesn't include its descendants). Broadest members: Neoplastic disease
+  66,556 descendants, Malignant neoplastic disease 54,267.
+- Filling only in-between concepts (descendants of a member that are also
+  ancestors of another member) beyond one hop: needed by 129/950 sets, at
+  most 260 extra concepts (773126867). Computable upward only: ancestors of
+  members that themselves have a member ancestor, so no subtree walk.
+
+### Same day, round 5: full descendants kept; Expand all warns
+
+- Siggie tested full descendants on 170638681: loading fine; Expand all
+  froze, then crashed the browser after three "Wait"s. With zero-record
+  concepts hidden, Expand all shows 2,675 rows and is fine.
+- Why: setupAllRows builds one row per path (~865k for that set) at load;
+  repeat occurrences are hidden by default, so display is ~54k rows with
+  zero-record shown, and react-data-table-component renders every row.
+- Siggie: keep full descendants ("seeing t2 diabetes with a handful of
+  descendants is pretty bad"); no row caps ("i hate row caps"); warn on
+  Expand all above a threshold and point at the hide options. Wanted before
+  the NLM proposal (Friday). Virtualizing the table is a day or two
+  (replace react-data-table-component); depth-level expansion with counts
+  (Siggie's ICD-11-explorer idea) is a few hours: the collapsed branch of
+  getDisplayedRows hides `row.depth > 0`, which would become `> N`.
+- `GraphContainer.expandAllRowCount(graphOptions, treatment)` counts what
+  Expand all would show without touching row display state (getDisplayedRows
+  mutates rows). Checked against a networkx replica: 54,268 with repeats
+  hidden, 2,675 with zero-record also hidden, matching Siggie's screen.
+  Above 5,000 rows, Expand all opens a dialog offering to hide zero-record
+  concepts / repeat occurrences / both first, with the resulting counts.
+- The stats panel dropped any group with total 0, and repeat occurrences
+  are counted among displayed rows, so that group vanished when all was
+  collapsed. It is now always listed.

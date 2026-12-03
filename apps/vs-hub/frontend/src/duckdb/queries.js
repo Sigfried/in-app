@@ -219,7 +219,7 @@ export async function getResearchers(ids = []) {
 // Ports backend/routes/graph.py's concept_graph() WITHOUT networkx/pickle:
 //   1. member concepts of the csets (+ extra cids)
 //   2. hide configured vocabs / optionally non-standard concepts
-//   3. one-hop descendants (was g.successors) via concept_graph edges
+//   3. all descendants (TermHub: g.successors, one hop) via concept_graph edges
 //   4. induced subgraph: edges with both endpoints in the concept set
 //   5. assemble the response object (the bit graph.py flagged MOVE_TO_FRONT_END)
 const DEFAULT_HIDE_VOCABS = ['RxNorm Extension'];
@@ -255,13 +255,22 @@ export async function conceptGraph(
     }
   }
 
-  // 3. one-hop descendants of the kept concepts.
+  // 3. all descendants of the kept concepts (TermHub took one hop, which
+  //    left gaps between set concepts). Broad sets get big: 170638681 has
+  //    2 concepts and 54,268 descendants; Expand all warns above a threshold.
+  const t0 = performance.now();
   const successors = kept.length
     ? await query(
-        `SELECT DISTINCT target_id FROM concept_graph
-           WHERE source_id IN (${inList(kept)})`,
+        `WITH RECURSIVE d(target_id) AS (
+           SELECT target_id FROM concept_graph
+             WHERE source_id IN (${inList(kept)})
+           UNION
+           SELECT g.target_id FROM concept_graph g JOIN d ON g.source_id = d.target_id
+         )
+         SELECT target_id FROM d`,
       )
     : [];
+  const t1 = performance.now();
   const conceptIds = Array.from(
     new Set([...kept, ...successors.map((r) => r.target_id)]),
   );
@@ -274,6 +283,10 @@ export async function conceptGraph(
              AND target_id IN (${inList(conceptIds)})`,
       )
     : [];
+
+  console.log(`conceptGraph: ${kept.length} kept, ${conceptIds.length} with descendants, ` +
+    `${edges.length} edges; descendants ${Math.round(t1 - t0)} ms, ` +
+    `edges ${Math.round(performance.now() - t1)} ms`);
 
   // 5. assemble the response in the original shape.
   return {
