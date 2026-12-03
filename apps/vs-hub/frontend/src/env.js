@@ -4,7 +4,7 @@ import {API_ROOT, DEPLOYMENT} from "./env.local";
 export {API_ROOT, DEPLOYMENT};
 
 export const SOURCE_APPLICATION = "TermHub";
-export const SOURCE_APPLICATION_VERSION = "0.5.0 (demo)";  // bump before deploy:app vs-hub (see in-app CLAUDE.md)
+export const SOURCE_APPLICATION_VERSION = "0.5.1 (demo)";  // bump before deploy:app vs-hub (see in-app CLAUDE.md)
 export const VERSION = SOURCE_APPLICATION_VERSION;
 export const SERVICE_USER_ID = "6387db50-9f12-48d2-b7dc-e8e88fdf51e3";
 export const REPO_URL = "https://github.com/Sigfried/vs-hub";

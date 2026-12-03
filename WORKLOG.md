@@ -1098,3 +1098,15 @@ From Siggie's list against screenshots of the home page and About page.
 - The stats panel dropped any group with total 0, and repeat occurrences
   are counted among displayed rows, so that group vanished when all was
   collapsed. It is now always listed.
+
+### Same day, round 6: Type 2 diabetes descendants
+
+- Siggie: "we're still missing most of the descendants of t2dm, right?"
+  Measured: 136 standard SNOMED concepts named type 2 / type II diabetes
+  are in the subset; 12 are under 201826. Of the other 124, 117 are under
+  443732 *Disorder due to type 2 diabetes mellitus*, whose only parent is
+  442793 *Complication due to diabetes mellitus*. None has no parent. The
+  same holds in TermHub's 2024 graph, so it is the vocabulary's hierarchy
+  as N3C's concept_ancestor has it, not a vs-hub gap. Of 16 sets with
+  201826, 6 also list 443732. Not confirmed against Athena.
+- Version 0.5.1 (demo) for the deploy.
