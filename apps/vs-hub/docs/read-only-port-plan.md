@@ -73,8 +73,10 @@ Original builds a networkx DiGraph from a pickle and does:
   extra cids).
 - Step 2: SQL `WHERE vocabulary_id NOT IN (...)` (+ optional `standard_concept
   = 'S'`); compute the `hidden_by_vocab` groupings with a `GROUP BY vocabulary_id`.
-- Step 3: `SELECT target_id FROM concept_graph WHERE source_id IN (<concept set>)`
-  (one-hop successors).
+- Step 3: all descendants, a recursive CTE over `concept_graph` from the
+  concept set. Not one hop like the original: one hop left gaps between set
+  concepts. Broad sets get large (codeset 170638681: 2 concepts, 54,268
+  descendants), so the comparison's Expand all warns above 5,000 rows.
 - Step 4: induced subgraph — `SELECT source_id, target_id FROM concept_graph
   WHERE source_id IN (S) AND target_id IN (S)` where S = concept set ∪ step-3
   results.

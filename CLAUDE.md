@@ -20,8 +20,7 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
   hides the SSH keys.
   - **Before a vs-hub deploy, remind Siggie to bump its version**
     (`SOURCE_APPLICATION_VERSION` in
-    [env.js](apps/vs-hub/frontend/src/env.js), shown in the navbar). It sat
-    at TermHub's 0.4.0 for years; it went to 0.5.0 (demo) on 2026-12-02.
+    [env.js](apps/vs-hub/frontend/src/env.js), shown in the navbar).
   - The apps' own deploys (dmvd's `npm run deploy`, vs-hub's Actions
     workflow) stay as they were, for after the split-back. dmvd's would push
     to in-app's origin if run here; don't.
