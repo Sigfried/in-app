@@ -66,6 +66,13 @@ FROM {{SRC}}all_csets ac
 JOIN bundle_names bn ON ac.concept_set_name = bn.concept_set_name
 WHERE EXISTS (                       -- has at least one member/item (not a 0-member draft)
   SELECT 1 FROM {{SRC}}cset_members_items m WHERE m.codeset_id = ac.codeset_id
+)
+-- Drop [VSAC] versions whose provenance doesn't name a VSAC OID: they can't be
+-- traced to the VSAC value set they came from.
+AND NOT (
+  ac.concept_set_name LIKE '[VSAC]%'
+  AND NOT regexp_matches(coalesce(ac.provenance, '') || coalesce(ac.update_message, ''),
+                         'OID[^0-9]{0,6}2\.16\.840')
 );
 
 -- ---------------------------------------------------------------------------

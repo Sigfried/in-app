@@ -1110,3 +1110,18 @@ From Siggie's list against screenshots of the home page and About page.
   as N3C's concept_ancestor has it, not a vs-hub gap. Of 16 sets with
   201826, 6 also list 443732. Not confirmed against Athena.
 - Version 0.5.1 (demo) for the deploy.
+
+## 2026-12-03 — vs-hub: OID-less [VSAC] versions dropped
+
+- For the NLM letter (hub `projects/concept-paper/`), Siggie wanted the demo's
+  [VSAC] sets traceable to VSAC. The OID is in `provenance` (usually repeated
+  in `update_message`) for 328 of 331 [VSAC] versions. Siggie had the other
+  three (508123511, 707843953, 868253106) removed from `all_csets.parquet` and
+  `cset_members_items.parquet`, and `extract_subset.sql` now filters out
+  [VSAC] versions with no OID, so a rebuild won't bring them back.
+- Checked before committing: only those three codeset_ids are gone from either
+  file (950 → 947 versions, 1,025,837 → 1,025,669 member rows), nothing added,
+  and both schemas are unchanged.
+- How the OIDs and VSAC versions were matched is in hub's
+  `projects/concept-paper/vsac-oids.md`. Two rows in TASKS (`vh-vsac-link`,
+  `vh-vsac-expansion`) carry the follow-on work.
