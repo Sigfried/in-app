@@ -3,6 +3,13 @@
 Open work for the monorepo. The plan is [docs/PLAN.md](docs/PLAN.md); the
 reasoning behind what was done is in [WORKLOG.md](WORKLOG.md).
 
+## dmvd tour layout
+
+- Check [A first look](apps/dmvd/src/explore/help-content.md#a-first-look) at
+  narrow widths. Diagram anchors shrink prose with zoom. At 1280 × 720,
+  advancing between explanations anchored to Visit can shift the diagram
+  vertically by 93 px. Review centering and text scaling together.
+
 ## Start here
 
 **Remind Siggie of the queue:**

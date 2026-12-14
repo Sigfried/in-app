@@ -602,6 +602,7 @@ function ExploreAppInner() {
  * bridge plus the viewer-edit reporting has to see the same one.
  */
 let tourState: TourState = NO_TOUR;
+let startedEmpty = false;
 
 /**
  * The viewer clicked a class on or off, mid-tour.
@@ -628,11 +629,8 @@ function publish(state: ExploreState): void {
 /**
  * A tour is starting: whatever is on the canvas right now is the viewer's.
  *
- * The provider has to say this out loud, because "a step has pushed something"
- * is not the same question as "a tour is running" — a tour whose opening
- * position carries no `Change:` records nothing, and the first tour in the
- * content file is exactly that. Without the signal a viewer tick during those
- * opening steps would be filed as nobody's.
+ * Record entry even when the opening position carries no change. Viewer
+ * edits on that position still belong to the tour session.
  */
 function onTourStart(): void {
   /*
@@ -645,16 +643,15 @@ function onTourStart(): void {
    * the viewer's state, so anything a `Change:` can write is in here.
    */
   const { sel, ...scalars } = readExploreState();
+  startedEmpty = sel.length === 0;
   tourState = beginTour(sel, scalars);
 }
 
 /**
  * A tour is ending, by any exit (done, ✕, Escape, `?`).
  *
- * The canvas becomes `held ∪ tempHeld`: everything the viewer ticked, before or
- * during, minus anything they unticked, and none of what the tour drew. That
- * replaces both the old entry snapshot and the "your changes will be discarded"
- * warning it needed — a mid-tour edit is simply still there afterwards.
+ * Keep the live diagram if there was no selection to restore. Capture this
+ * at entry because the viewer can change their selection mid-tour.
  */
 function onTourEnd(): void {
   /*
@@ -665,8 +662,8 @@ function onTourEnd(): void {
    * kind of coupling to a caller's internal guard that quietly rots.
    */
   if (!tourState.inTour) return;
-  const kept = survivingSelection(tourState);
   const live = readExploreState();
+  const kept = startedEmpty ? live.sel : survivingSelection(tourState);
   tourState = finishTour();
   publish({ ...live, sel: kept });
 }

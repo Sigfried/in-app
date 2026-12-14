@@ -77,3 +77,10 @@
   white-space: nowrap;
   font-size: 0.85em;
 }
+
+/* The RELATED menu lives in a portal and only exists while open. */
+body:has([data-step-address="first-look-observation"]) [data-relation="Visit:Observation"] {
+  background-color: color-mix(in srgb, #38bdf8 20%, transparent);
+  outline: 2px solid #0284c7;
+  outline-offset: -2px;
+}

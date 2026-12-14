@@ -116,6 +116,20 @@ describe('tour state stack, end to end', () => {
     expect(sel()?.split('~') ?? []).not.toContain('Consent');
   });
 
+  test('starting empty keeps the diagram at exit, including mid-tour edits', async () => {
+    window.history.replaceState(null, '', '/dynamic-model-var-docs/?tour');
+    render(<ExploreApp />);
+    await screen.findByRole('button', { name: /next/i, hidden: true });
+    fireEvent.click(document.querySelector<HTMLInputElement>(
+      '[data-class-row="Consent"] input[type="checkbox"]',
+    )!);
+    await waitFor(() => expect(sel()?.split('~')).toContain('Consent'));
+    const visible = sel();
+    expect(visible?.split('~')).toContain('Visit');
+    fireEvent.click(button('✕'));
+    expect(sel()).toBe(visible);
+  });
+
   test('the intro tour restores the entry selection on exit', async () => {
     /*
      * The guarantee a replace rests on: `Only:` can hide the viewer's

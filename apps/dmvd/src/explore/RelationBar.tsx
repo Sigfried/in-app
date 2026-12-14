@@ -426,6 +426,7 @@ function RelationPopover({
               <tr
                 key={`${r.declaredBy}.${r.slot}->${r.other}`}
                 data-family-depth={depth}
+                data-relation={`${label}:${r.other}`}
                 className="hover:bg-gray-100 dark:hover:bg-slate-700"
               >
                 {/*

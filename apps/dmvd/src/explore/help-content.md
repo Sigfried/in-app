@@ -48,76 +48,95 @@ Participant can be anchored.
 ## A first look
 - **TourMetadata:**
 - **TourAbbr:** A first look
-- **Description:** Follow a study participant through a visit and see how the Explorer draws the data model.
+- **Description:** Find out where a study records blood sugar measurements and how they connect to a visit.
 
 ### first-look-visit
 - **Tour:** A first look
 - **Title:** What happened at a study visit?
-- **Only:** sel=CauseOfDeath~Participant~Person~ResearchStudy~TimePeriod~Visit&dir=RIGHT&roots=0&panels=0
-- **Action:** Drew six kinds of records in the BioData Catalyst Harmonized Model.
+- **Only:** sel=Participant~Person~ResearchStudy~TimePeriod~Visit&dir=RIGHT&roots=0&panels=0
+- **Action:** Selected five of the {{schema-count:classes}} kinds of records in the model.
 - **Anchor:** node-box:Visit
 - **Highlight:** none
 - **Position:** top
-- **OffsetX:** -anchor.width * .5
+- **OffsetX:** -anchor.width
 - **Width:** 455
 - **Description:**
-  Where would you look for the measurements taken during a study visit? Start with **Visit**. Each time you choose **next**, the tour will guide you through the live diagram.
+  A researcher wants to compare blood sugar readings across study visits. Where would they find them? Each box shows how a kind of record is organized. Start with **Visit**.
+
+  Each time you choose **next** or press the right arrow key, the tour will guide you through the live diagram.
 
 ### first-look-ownership
 - **Tour:** A first look
 - **Title:** Whose visit was it?
-- **Anchor:** slot-row:Visit.associated_participant
+- **Anchor:** node-box:Visit
+- **Position:** top
+- **OffsetX:** -anchor.width
+- **Width:** 455
 - **Highlight:** ring
 - **Spotlight:** slot-row:Participant.associated_person, slot-row:Visit.associated_participant
 - **Description:**
-  Follow the arrows back from **Visit**. The visit record identifies the participant. The participant record tells you which person took part and in which study.
+  The horizontal positions of the boxes show what belongs to what. A person participates in a study. Each visit belongs to a participant and has a time period of its own.
 
-  Now look at the dates. Why does the arrow from **Visit** to **TimePeriod** go the other way?
+  Why do the two arrows from **Visit** point in opposite directions?
 - **Beats:**
   1. dates
-     - Anchor: slot-row:Visit.year_range
+     - Anchor: node-box:Visit
      - Spotlight: slot-row:Visit.year_range, slot-row:Visit.associated_participant
      - Description:
-       The visit belongs to a participant and has a time period of its own. The Explorer puts the **owner on the left** in both cases.
+       The Explorer puts the **owner on the left**. Participant owns Visit, and Visit owns TimePeriod.
 
-       The arrow starts at the field that records the relationship. Here both fields are on Visit, so one arrow points left and the other right.
+       The **arrows** show which record refers to which. Both references are in Visit. One points left to the participant, the other right to the time period.
 
 ### first-look-observation
 - **Tour:** A first look
-- **Title:** Where are the measurements?
-- **Only:** sel=Person~Participant~Visit~Observation~Quantity
-- **Action:** Followed Visit’s RELATED menu to Observation and opened its value_quantity field.
-- **Anchor:** node-box:Observation
+- **Title:** Where are the readings?
+- **Only:** sel=Participant~Visit
+- **~~Action:~~** Kept just Participant and Visit.
+- **Anchor:** node-box:Participant
+- **Position:** span-right bottom
+- **Width:** 350
 - **Highlight:** ring
-- **Spotlight:** relation-bar:Visit, slot-row:Observation.value_quantity
+- **Spotlight:** relation-bar:Visit
 - **Description:**
-  You won’t find a list of measurements among Visit’s fields. Each **Observation** points back to its visit. The **RELATED** menu on Visit lets you follow that connection in reverse.
+  **Visit** lists no blood sugar readings. Which records point back to it?
 
-  For a measurement like a person’s height, follow `value_quantity` to **Quantity** for the number and unit.
+  On **Visit**, hover over the number to the right of **RELATED**. Try **+** on the **Observation** row, or choose **next**.
+- **Beats:**
+  1. reading
+     - Only: sel=Participant~Visit~Observation~Quantity
+     - Action: Traced a reading from Visit through Observation to Quantity.
+     - Anchor: none
+     - Position: bottom
+     - Width: 570
+     - Spotlight: slot-row:Observation.associated_visit, slot-row:Observation.value_quantity
+     - Description:
+       A blood sugar reading is an **Observation**. It can point back to the **Visit** when it was taken. RELATED lets us follow that connection in reverse.
+
+       Follow `value_quantity` to **Quantity** for the number and unit.
 
 ### first-look-types
 - **Tour:** A first look
-- **Title:** What else can a visit tell us?
-- **Only:** sel=DimensionalObservation~DimensionalObservationSet~MeasurementObservation~MeasurementObservationSet~Observation~ObservationSet~Participant~Person~ResearchStudy~ResearchStudyCollection~SdohObservation~SdohObservationSet~SpecimenQualityObservation~SpecimenQuantityObservation~Visit
-- **Action:** Added the study context, observation types and sets of observations.
+- **Title:** Fourteen kinds of records, six boxes
+- **Only:** sel=BodySite~DimensionalObservation~DimensionalObservationSet~MeasurementObservation~MeasurementObservationSet~Observation~ObservationSet~Participant~QuestionnaireItem~SdohObservation~SdohObservationSet~SpecimenQualityObservation~SpecimenQuantityObservation~Visit
+- **~~Action:~~** Expanded the diagram to show more kinds of observations.
 - **Anchor:** none
 - **Position:** bottom
-- **Width:** 570
+- **Width:** 510
 - **Description:**
-  Look at the two boxes on the right. Each colored strip introduces a more specific kind of observation or set. The fields they inherit appear just once, above the strips.
+  Follow the arrow between the blue strips. It links a set of measurements (**ObservationSet**) to a reading (**Observation**).
 
-  You can still trace the path from a person to a visit, even with fifteen entities on the canvas.
+  Each box shows shared fields and arrows once. The colored strips show what’s specific to each kind.
 
 ### first-look-next
 - **Tour:** A first look
-- **Title:** Try a different question
+- **Title:** Explore further
 - **Anchor:** none
 - **Position:** bottom
-- **Width:** 570
+- **Width:** 510
 - **Description:**
-  What else belongs to a visit? After the tour, select **Visit** in the left panel and open its right-hand **RELATED** count.
+  [Using the Explorer](./?tour=using-the-explorer){{target:replace}} shows you how to build your own diagram. [The model tour](./?tour=the-biodata-catalyst-harmonized-model){{target:replace}} introduces the kinds of data a study can collect.
 
-  Or follow [Using the Explorer](./?tour=using-the-explorer){{target:replace}} to build a diagram yourself, [Ownership](./?tour=ownership){{target:replace}} to read the arrows, or [the model tour](./?tour=the-biodata-catalyst-harmonized-model){{target:replace}} to explore each category.
+  For a closer look at the diagram, try [Ownership](./?tour=ownership){{target:replace}} for the arrows or [Inheritance](./?tour=inheritance){{target:replace}} for the colored groups.
 
 </details>
 </div>

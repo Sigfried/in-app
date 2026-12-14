@@ -214,10 +214,11 @@ not touch.
 - **Change:** sel=BodySite~Participant
 ```
 
-**Entering a position pushes its change; `back` pops it.** That is what makes
-`back` exact without every step having to describe the whole world, and it is
-why leaving the tour needs no restore — the tour unwinds only what it added, so
-anything the viewer did during it is simply still there.
+**Entering a position pushes its change; `back` pops it.**
+
+A tour that starts with an empty canvas leaves the current diagram in place
+on exit. With a nonempty starting selection, the viewer keeps their selection
+and edits, and the tour's own additions disappear.
 
 **A value already present is pushed anyway.** The second copy is a reference
 count: if the viewer had `Participant` ticked and a step also wants it, popping
@@ -413,6 +414,10 @@ e2e run), so a deployed build has no way to show it.
 dmvd sets `--ia-font-size` in [`helpTheme.css`](helpTheme.css), imported by
 `ExploreApp.tsx` after the package and `HelpLayer` imports — same specificity,
 so source order decides.
+
+Popovers anchored to diagram elements scale with the diagram. For a wide
+diagram, use `Anchor: none` and `Position: bottom` to keep the prose at its
+normal size. Check that the card leaves the relevant boxes visible.
 
 ## Testing a tour
 

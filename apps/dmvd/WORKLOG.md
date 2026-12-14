@@ -6,6 +6,41 @@ was tried and rejected. Read this when a doc or convention looks arbitrary.
 
 Newest first.
 
+## 2026-12-14 — Following a measurement set
+
+Sigfried pointed out that the path from Person to Visit is unrelated to
+merging. Use their 14-entity selection. The two merged families now sit
+between Visit and the specific links to BodySite and QuestionnaireItem.
+At 1280 × 720 the boxes grew from 123 to 148 px wide. The blue pair gives
+the reader a concrete connection to trace. Right Arrow advanced the tour
+with Next focused, so include that shortcut in the opening.
+The first rewrite covered 29 px of ObservationSet. Four lines of body
+copy at 510 px width clear that box by 18 px and Observation by 15 px.
+Done reproduced the supplied selection exactly.
+
+## 2026-12-14 — First look review
+
+The first draft explained reverse lookup after silently replacing the diagram.
+Try the actual RELATED menu with a self-contained Next for readers who skip
+the interaction. Sigfried chose blood sugar for the running question. Visit
+is optional on Observation, so scope the example to a reading taken at a visit.
+On a fresh link Done used to erase the diagram just as the visitor could start
+exploring. Keep the live selection on all exits from an empty start. Capture
+emptiness at entry because held changes when the viewer edits the diagram.
+
+At 1280 × 720 the open menu started at x=727 and covered 263 px of the
+Visit-anchored card. Anchoring below Participant puts its right edge at
+722. The menu is a portal that only exists on demand, so mark its rows by
+entity pair and highlight Visit → Observation during that position. Leave
+opening it optional. Hiding the redundant action and shortening the title
+brought the card bottom after + from 746 to 682. Next alone and + then Next
+both reached the same four records. The unanchored reveal reads at 16 px
+(previously 9.9). Removing CauseOfDeath removed a distraction without
+changing Visit's initial coordinates. The ownership card now clears the
+two fields and the right-hand line, but vertical motion remains. Shortening
+the merged view card left 16 px below Person before the card starts.
+
+
 ## 2026-12-14 — A first look
 
 Siggie wanted an introduction for visitors who know neither LinkML nor the
