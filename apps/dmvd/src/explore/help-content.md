@@ -43,6 +43,87 @@ Participant can be anchored.
 
 <div style="margin-left: 40px">
 <details open>
+<summary><b>A first look</b></summary>
+
+## A first look
+- **TourMetadata:**
+- **TourAbbr:** A first look
+- **Description:** Follow a study participant through a visit and see how the Explorer draws the data model.
+
+### first-look-visit
+- **Tour:** A first look
+- **Title:** What happened at a study visit?
+- **Only:** sel=CauseOfDeath~Participant~Person~ResearchStudy~TimePeriod~Visit&dir=RIGHT&roots=0&panels=0
+- **Action:** Drew six kinds of records in the BioData Catalyst Harmonized Model.
+- **Anchor:** node-box:Visit
+- **Highlight:** none
+- **Position:** top
+- **OffsetX:** -anchor.width * .5
+- **Width:** 455
+- **Description:**
+  Where would you look for the measurements taken during a study visit? Start with **Visit**. Each time you choose **next**, the tour will guide you through the live diagram.
+
+### first-look-ownership
+- **Tour:** A first look
+- **Title:** Whose visit was it?
+- **Anchor:** slot-row:Visit.associated_participant
+- **Highlight:** ring
+- **Spotlight:** slot-row:Participant.associated_person, slot-row:Visit.associated_participant
+- **Description:**
+  Follow the arrows back from **Visit**. The visit record identifies the participant. The participant record tells you which person took part and in which study.
+
+  Now look at the dates. Why does the arrow from **Visit** to **TimePeriod** go the other way?
+- **Beats:**
+  1. dates
+     - Anchor: slot-row:Visit.year_range
+     - Spotlight: slot-row:Visit.year_range, slot-row:Visit.associated_participant
+     - Description:
+       The visit belongs to a participant and has a time period of its own. The Explorer puts the **owner on the left** in both cases.
+
+       The arrow starts at the field that records the relationship. Here both fields are on Visit, so one arrow points left and the other right.
+
+### first-look-observation
+- **Tour:** A first look
+- **Title:** Where are the measurements?
+- **Only:** sel=Person~Participant~Visit~Observation~Quantity
+- **Action:** Followed Visit’s RELATED menu to Observation and opened its value_quantity field.
+- **Anchor:** node-box:Observation
+- **Highlight:** ring
+- **Spotlight:** relation-bar:Visit, slot-row:Observation.value_quantity
+- **Description:**
+  You won’t find a list of measurements among Visit’s fields. Each **Observation** points back to its visit. The **RELATED** menu on Visit lets you follow that connection in reverse.
+
+  For a measurement like a person’s height, follow `value_quantity` to **Quantity** for the number and unit.
+
+### first-look-types
+- **Tour:** A first look
+- **Title:** What else can a visit tell us?
+- **Only:** sel=DimensionalObservation~DimensionalObservationSet~MeasurementObservation~MeasurementObservationSet~Observation~ObservationSet~Participant~Person~ResearchStudy~ResearchStudyCollection~SdohObservation~SdohObservationSet~SpecimenQualityObservation~SpecimenQuantityObservation~Visit
+- **Action:** Added the study context, observation types and sets of observations.
+- **Anchor:** none
+- **Position:** bottom
+- **Width:** 570
+- **Description:**
+  Look at the two boxes on the right. Each colored strip introduces a more specific kind of observation or set. The fields they inherit appear just once, above the strips.
+
+  You can still trace the path from a person to a visit, even with fifteen entities on the canvas.
+
+### first-look-next
+- **Tour:** A first look
+- **Title:** Try a different question
+- **Anchor:** none
+- **Position:** bottom
+- **Width:** 570
+- **Description:**
+  What else belongs to a visit? After the tour, select **Visit** in the left panel and open its right-hand **RELATED** count.
+
+  Or follow [Using the Explorer](./?tour=using-the-explorer){{target:replace}} to build a diagram yourself, [Ownership](./?tour=ownership){{target:replace}} to read the arrows, or [the model tour](./?tour=the-biodata-catalyst-harmonized-model){{target:replace}} to explore each category.
+
+</details>
+</div>
+
+<div style="margin-left: 40px">
+<details open>
 <summary><b>The BioData Catalyst Harmonized Model</b></summary>
 
 ## The BioData Catalyst Harmonized Model

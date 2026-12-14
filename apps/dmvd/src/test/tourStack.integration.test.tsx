@@ -107,28 +107,16 @@ describe('tour state stack, end to end', () => {
      * address bar forever -- a `tour` left there would restart the tour on
      * every reload and be copied into whatever the visitor shared next.
      */
-    window.history.replaceState(null, '', '/dynamic-model-var-docs/?tour&sel=Person');
+    window.history.replaceState(null, '', '/dynamic-model-var-docs/?tour&sel=Consent');
     render(<ExploreApp />);
-    // `next|done`: the link starts the file's FIRST tour, which is today a
-    // one-step introduction whose only forward control says "done".
     await screen.findByRole('button', { name: /next|done/i, hidden: true });
     // Consumed...
     expect(params().get('tour')).toBeNull();
-    /*
-     * ...and the viewer's selection is SUPPRESSED, not destroyed.
-     *
-     * This used to assert `sel()` was still `Person`, which held only while
-     * the first tour's opening step drew nothing. That step carries an empty
-     * `Only:` now, so it enters region 1 and `held` stops contributing —
-     * exactly what a replace is supposed to do. `Person` is off screen and
-     * still in `held`, and the next test walks it back. Since 2026-09-10 the
-     * first tour is Ownership, whose opening step selects three classes, so
-     * "suppressed" reads as "Person is not among what is drawn".
-     */
-    expect(sel()?.split('~') ?? []).not.toContain('Person');
+    expect(sel()?.split('~')).toContain('Visit');
+    expect(sel()?.split('~') ?? []).not.toContain('Consent');
   });
 
-  test('an empty `Only:` suppresses the entry selection rather than eating it', async () => {
+  test('the intro tour restores the entry selection on exit', async () => {
     /*
      * The guarantee a replace rests on: `Only:` can hide the viewer's
      * selection but must never be able to delete it, because `back` has to be
@@ -140,16 +128,14 @@ describe('tour state stack, end to end', () => {
      * `held` started empty, so the replace swept a selection it should have
      * suppressed and `X` was gone for good.
      */
-    window.history.replaceState(null, '', '/dynamic-model-var-docs/?tour&sel=Person');
+    window.history.replaceState(null, '', '/dynamic-model-var-docs/?tour&sel=Consent');
     render(<ExploreApp />);
     await screen.findByRole('button', { name: /next|done/i, hidden: true });
-    // Suppressed by the opening step's `Only:` — whatever that step selects,
-    // the viewer's Person is not among it. (The first tour's opening step
-    // used to carry an EMPTY `Only:`, so this used to be `toBeNull()`.)
-    expect(sel()?.split('~') ?? []).not.toContain('Person');
+    // Consent is outside the opening diagram.
+    expect(sel()?.split('~') ?? []).not.toContain('Consent');
     // Leaving the tour hands the viewer back what was theirs all along.
     fireEvent.click(button(/done|✕|close/i));
-    await waitFor(() => expect(sel()).toBe('Person'));
+    await waitFor(() => expect(sel()).toBe('Consent'));
   });
 
   test('an ordinary visit does not open the tour', async () => {

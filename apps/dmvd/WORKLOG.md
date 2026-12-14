@@ -6,6 +6,18 @@ was tried and rejected. Read this when a doc or convention looks arbitrary.
 
 Newest first.
 
+## 2026-12-14 — A first look
+
+Siggie wanted an introduction for visitors who know neither LinkML nor the
+model. The person/participant distinction duplicated the category tour and
+did little to show the interaction design. Instead, follow a visit into
+measurements. The opening six entities show both arrow directions. The
+fifteen-entity view shows how subclasses share fields. Keep the closing
+panels unanchored at the bottom so the diagram stays bright and the text
+doesn't shrink with the graph. At 1280 × 720 the first bottom-anchored
+version put Next below the viewport. The selection restoration tests use
+Consent because Person is now part of the opening picture.
+
 
 ---
 ## 2026-12-02 — Doc cleanup pass, ported from the JHU copy

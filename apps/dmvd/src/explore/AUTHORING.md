@@ -362,6 +362,7 @@ non-alphanumerics replaced by `-`:
 
 | tour | link |
 |---|---|
+| A first look | `?tour=a-first-look` |
 | Ownership | `?tour=ownership` |
 | Using the Explorer | `?tour=using-the-explorer` |
 | The BioData Catalyst Harmonized Model | `?tour=the-biodata-catalyst-harmonized-model` |
