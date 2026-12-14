@@ -145,6 +145,8 @@ sync-check:  ## Is upstream ahead? (no changes written)
 # deploy with `pnpm run deploy:app dmvd` from the in-app root.
 .PHONY: deploy
 deploy:  ## Build and publish the live site (main only, clean, up to date)
+	@[ "$$(git rev-parse --show-toplevel)" = "$$(pwd -P)" ] \
+	  || { echo "Inside another repo (in-app?): this would push to its origin. From in-app's root:  make deploy-dmvd"; exit 1; }
 	@git fetch -q origin main gh-pages
 	@[ "$$(git branch --show-current)" = main ] \
 	  || { echo "Deploy from main:  git checkout main"; exit 1; }

@@ -12,8 +12,9 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
   each is split back out to its original GitHub repo. Everything below serves
   that round trip.
 - **Both apps deploy from here**, by Siggie's decision (2026-10-12):
-  `pnpm run deploy:app <dmvd|vs-hub>` at the root
-  ([scripts/deploy-app.mjs](scripts/deploy-app.mjs)) builds the app and
+  `make deploy-dmvd` / `make deploy-vs-hub` at the root
+  ([Makefile](Makefile), wrapping `pnpm run deploy:app <app>`,
+  [scripts/deploy-app.mjs](scripts/deploy-app.mjs)) builds the app and
   pushes its `dist/` to its original repo's `gh-pages` branch, which Pages
   serves. The live sites then run in-app code their repos' `main` lacks,
   until the split-back. Siggie runs it: the sandbox blocks github.com and
@@ -21,9 +22,10 @@ work, and where a new session starts, is [TASKS.md](TASKS.md).
   - **Before a vs-hub deploy, remind Siggie to bump its version**
     (`SOURCE_APPLICATION_VERSION` in
     [env.js](apps/vs-hub/frontend/src/env.js), shown in the navbar).
-  - The apps' own deploys (dmvd's `npm run deploy`, vs-hub's Actions
-    workflow) stay as they were, for after the split-back. dmvd's would push
-    to in-app's origin if run here; don't.
+  - The apps' own deploys (dmvd's `npm run deploy` / `make deploy`, vs-hub's
+    Actions workflow) stay as they were, for after the split-back. dmvd's
+    pushes to in-app's origin if run here (it happened on 2026-12-02 and
+    2026-12-14, leaving a stray `gh-pages` branch on in-app); don't.
   - dmvd also has a JHU copy, `jhu-bids/bdchm-explorer` (live at
     https://jhu-bids.github.io/bdchm-explorer/, maintained by Stephanie
     Hong per its `MAINTAINING.md`). `deploy:app` never deploys there.

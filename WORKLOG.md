@@ -1125,3 +1125,19 @@ From Siggie's list against screenshots of the home page and About page.
 - How the OIDs and VSAC versions were matched is in hub's
   `projects/concept-paper/vsac-oids.md`. Two rows in TASKS (`vh-vsac-link`,
   `vh-vsac-expansion`) carry the follow-on work.
+
+## 2026-12-14 — dmvd deploy went to in-app; root Makefile + guard
+
+- Siggie ran `make deploy` in `apps/dmvd`. Its `gh-pages -d dist` pushes to
+  the enclosing repo's origin, so the build landed on `Sigfried/in-app`'s
+  `gh-pages` (7a84823; 91fb102 on 2026-12-02 was an earlier one). The
+  Makefile's main/clean/up-to-date checks all passed against in-app's
+  origin, and its "Deployed" message hardcodes the dmvd URL, so nothing
+  looked wrong. Nothing showed in dmvd's Actions for the same reason.
+- Fix, two parts (Siggie asked for both): a root [Makefile](Makefile) with
+  `deploy-dmvd` / `deploy-vs-hub` wrapping `deploy:app` (vs-hub's asks for
+  a y to confirm the version bump), and a guard in dmvd's `deploy` target
+  that fails unless the git toplevel is dmvd's own dir. The guard keeps
+  working after the split-back, where the toplevel is the dmvd repo.
+- in-app's stray `gh-pages` branch was left for Siggie to delete
+  (`git push origin --delete gh-pages`).
