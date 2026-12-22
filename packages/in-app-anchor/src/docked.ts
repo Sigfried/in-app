@@ -50,9 +50,16 @@ function covered(el: Element): boolean {
   return !!hit && !el.contains(hit) && !hit.contains(el);
 }
 
-/** The sticky header `el` is in, such as a table's column headings, if any. */
+/**
+ * The sticky header `el` is in, such as a table's column headings, if any.
+ * Only what sticks to the TOP: a column stuck to the side still scrolls up and
+ * down with its rows.
+ */
 function stickyAround(el: Element | null): Element | null {
-  for (; el; el = el.parentElement) if (getComputedStyle(el).position === 'sticky') return el;
+  for (; el; el = el.parentElement) {
+    const { position, top } = getComputedStyle(el);
+    if (position === 'sticky' && top !== 'auto') return el;
+  }
   return null;
 }
 
