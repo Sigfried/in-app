@@ -63,6 +63,17 @@ function stickyAround(el: Element | null): Element | null {
   return null;
 }
 
+/** How much of a header's left is taken by a column stuck there, which would
+ *  hide a target scrolled under it. */
+function stuckWidth(header: Element, target: Element): number {
+  return Math.max(0, ...[...header.querySelectorAll('*')]
+    .filter((node) => {
+      const { position, left } = getComputedStyle(node);
+      return position === 'sticky' && left !== 'auto' && !node.contains(target);
+    })
+    .map(node => node.getBoundingClientRect().width));
+}
+
 /** `scrollIntoView` on `el`, but aiming at `box`, which need not be its own. */
 function scrollBoxIntoView(el: Element, box: Box, options: ScrollIntoViewOptions) {
   const r = el.getBoundingClientRect();
@@ -111,12 +122,19 @@ function reveal(pop: HTMLElement) {
   const sticky = stickyAround(el);
   if (sticky) {
     let holder = sticky.parentElement ?? sticky;
+    const stuck = stuckWidth(sticky, el);
     for (let a = el.parentElement; a && a !== document.body; a = a.parentElement) {
       const { overflowX, overflowY } = getComputedStyle(a);
       if (overflowY !== 'visible' && a.scrollHeight > a.clientHeight) holder = a;
       if (sideways && overflowX !== 'visible' && a.scrollWidth > a.clientWidth) {
         const now = el.getBoundingClientRect();
-        a.scrollBy({ left: now.left - r.left + (box.left + box.right - width) / 2, behavior: 'instant' });
+        const start = now.left - (r.left - box.left);
+        const span = box.right - box.left;
+        const room = width - stuck;
+        a.scrollBy({
+          left: span > room - 2 * EDGE ? start - stuck - EDGE : start - stuck - (room - span) / 2,
+          behavior: 'instant',
+        });
       }
     }
     /* The targets keep their places relative to the first of them. */
