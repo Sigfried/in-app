@@ -1,7 +1,7 @@
 import React, { useState, useCallback, useEffect } from "react";
 import { throttle } from "lodash";
 import DataTable, { createTheme } from "react-data-table-component";
-import { fmt, pct_fmt } from "../utils";
+import { fmt, pct_fmt, CLICK, IS_TOUCH } from "../utils";
 import { Tooltip } from "./Tooltip";
 import { StatsMessage, useCodesetIds, useCids } from '../state/AppState';
 import { OverlapGlyph, refTitle } from './OverlapGlyph';
@@ -104,7 +104,7 @@ export function CsetsDataTable(props) {
         customStyles={customStyles}
         noHeader={false}
         title={showTitle ? ((show_selected ? "Selected" : "Related") +
-          ` concept sets. Click row to ${show_selected ? 'deselect' : 'add to selection'}`)
+          ` concept sets. ${CLICK} row to ${show_selected ? 'deselect' : 'add to selection'}`)
           : null}
         subHeader={!show_selected}
         subHeaderComponent={subHeader}
@@ -155,7 +155,7 @@ function overlapColdefs(overlapRefs, sort) {
     return {
       id,
       name: (
-        <Tooltip placement="top" label={`${refTitle(ref)}. Top bar: this row's set; bottom bar: that set; cross-hatched: concepts in both; one solid bar: identical concepts. Hover a cell for numbers. Click to sort by Jaccard index, most similar first.`}>
+        <Tooltip placement="top" label={`${refTitle(ref)}. Top bar: this row's set; bottom bar: that set; cross-hatched: concepts in both; one solid bar: identical concepts. ${IS_TOUCH ? 'Tap' : 'Hover'} a cell for numbers. ${CLICK} to sort by Jaccard index, most similar first.`}>
           <span data-sim-col="" data-tour-id={`similarity:${ref.key}`}>{ref.key}{arrow}</span>
         </Tooltip>
       ),
@@ -178,6 +178,7 @@ function getColdefs(show_selected, overlapRefs, sort) {
      */
   let coldefs = [
     ...(show_selected ? [{
+      id: 'ref-key',
       name: '',
       selector: (row) => row.refKey,
       cell: (row) => <strong>{row.refKey}</strong>,
@@ -195,6 +196,7 @@ function getColdefs(show_selected, overlapRefs, sort) {
       width: "90px",
     },
     {
+      id: "cset-name",
       name: "Concept set name",
       selector: (row) => row.concept_set_version_title || `${row.alias} (v${row.version})`,
       wrap: true,

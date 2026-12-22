@@ -87,11 +87,13 @@ export default function MuiAppBar() {
   const handleCloseUserMenu = () => {
     setAnchorElUser(null);
   };
+  const copyLinkLabel = "Copy link to current application state to clipboard";
+
   let hamburgerMenu = (
-    <Box sx={{ flexGrow: 1, display: { xs: "flex", md: "none" } }}>
+    <Box sx={{ flexGrow: 0, display: { xs: "flex", md: "none" } }}>
       <IconButton
         size="large"
-        aria-label="account of current user"
+        aria-label="navigation menu"
         aria-controls="menu-appbar"
         aria-haspopup="true"
         onClick={handleOpenNavMenu}
@@ -129,6 +131,12 @@ export default function MuiAppBar() {
             <Typography textAlign="center">{page.name}</Typography>
           </MenuItem>
         ))}
+        {/* the version has no room in a narrow bar */}
+        <Box component="li" data-testid="app-version-menu"
+             sx={{ px: 2, pt: 1, color: "text.secondary", fontSize: "0.8rem",
+                   borderTop: "1px solid #ddd" }}>
+          v{ VERSION }
+        </Box>
       </Menu>
     </Box>
   );
@@ -215,6 +223,7 @@ export default function MuiAppBar() {
           <Typography
             data-testid="app-version"
             sx={{
+              display: { xs: "none", md: "block" },
               mr: 2,
               fontWeight: 700,
               color: "inherit",
@@ -224,9 +233,10 @@ export default function MuiAppBar() {
           </Typography>
           <IconButton
               onClick={handleCopyAppStateToClipboard}
-              title="Copy link to current application state to clipboard"
+              title={copyLinkLabel}
+              sx={{ display: { xs: "none", md: "inline-flex" } }}
           >
-            <ContentCopyIcon sx={{ color: 'white', display: { xs: "none", md: "flex" }, mr: 1 }} />
+            <ContentCopyIcon sx={{ color: 'white', mr: 1 }} />
           </IconButton>
 
           <Snackbar
@@ -242,25 +252,35 @@ export default function MuiAppBar() {
 
           {hamburgerMenu}
 
-          <MenuBookRounded sx={{ display: { xs: "flex", md: "none" }, mr: 1 }} />
+          {/* the icon gives way to the title on phones */}
+          <MenuBookRounded sx={{ display: { xs: "none", sm: "flex", md: "none" }, mr: 1 }} />
           <Typography
             variant="h5"
             noWrap
             component="a"
             href={import.meta.env.BASE_URL}
             sx={{
-              mr: 2,
-              display: { xs: "flex", md: "none" },
+              mr: { xs: 0, sm: 2 },
+              display: { xs: "block", md: "none" },
               flexGrow: 1,
+              minWidth: 0,
               fontFamily: "monospace",
               fontWeight: 700,
-              letterSpacing: ".3rem",
+              letterSpacing: { xs: ".05rem", sm: ".3rem" },
               color: "inherit",
               textDecoration: "none",
             }}
           >
             VS-Hub
           </Typography>
+          <IconButton
+              onClick={handleCopyAppStateToClipboard}
+              title={copyLinkLabel}
+              aria-label={copyLinkLabel}
+              sx={{ display: { xs: "inline-flex", md: "none" }, width: 44, height: 44 }}
+          >
+            <ContentCopyIcon sx={{ color: 'white' }} />
+          </IconButton>
 
           {horizontalMenu}
 

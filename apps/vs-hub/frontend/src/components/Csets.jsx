@@ -1,6 +1,6 @@
 import React, { useState, useEffect, } from 'react';
 import { CsetsDataTable } from './CsetsDataTable';
-import {NO_BREAK_SPACE, pct_fmt} from '../utils';
+import {NO_BREAK_SPACE, pct_fmt, CLICK} from '../utils';
 import ConceptSetCards from './ConceptSetCard';
 import Alert from '@mui/material/Alert';
 import AlertTitle from '@mui/material/AlertTitle';
@@ -184,13 +184,14 @@ export function CsetSearch (props = {}) {
     />
   );
   return (
-    <Box data-testid="csetsearch"
+    <Box data-testid="csetsearch" className="cset-search"
          sx={{ width: '80%', minWidth: '70%', maxWidth: '1000px', margin: '0 auto' }}>
       {autocomplete}
-      <Box sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
+      <Box className="cset-search-intro"
+           sx={{ display: 'flex', alignItems: 'center', gap: 2, mb: 1 }}>
         <Typography variant="body2" color="text.secondary">
           Select concept sets, then go to <strong>Compare / author</strong> to
-          see them side by side. Click the dropdown for the full list, or type
+          see them side by side. {CLICK} the dropdown for the full list, or type
           a concept set name or ID to filter.
         </Typography>
         {codeset_ids.length ? (
@@ -363,6 +364,7 @@ export function ConceptSetsPage () {
   // console.log("going to CsetSearch with props", props);
   return (
     <div
+      className="csets-page"
       style={{
         display: 'flex',
         flexDirection: 'column',

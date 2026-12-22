@@ -9,6 +9,11 @@ export const NO_BREAK_SPACE = '\u00a0';
 export const CHECKMARK = '\u2713';
 export const RIGHT_ARROW = '\u2192';
 
+// Touch screens have no hover or mouse, so instructions say "tap" there.
+export const IS_TOUCH = typeof window !== 'undefined' &&
+  !!window.matchMedia?.('(pointer: coarse)').matches;
+export const CLICK = IS_TOUCH ? 'Tap' : 'Click';
+
 // (Removed: dead N3C Enclave / Foundry @termhub/sdk auth code \u2014 EnclaveAuthTest,
 // Logout, AuthCallback, client. The serverless demo has no enclave integration.
 // Vite's dependency pre-scan flagged the commented @termhub/sdk import, so it's

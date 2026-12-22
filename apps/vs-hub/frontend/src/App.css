@@ -328,3 +328,175 @@ textarea {
 .csets-data-table .rdt_TableCol_Sortable:has([data-sim-col]) > span:not([data-sim-col]) {
   display: none;
 }
+
+/* ---- Narrow windows: the selection page -------------------------------- */
+/* The related-concept-sets table is about 1050px wide. In a centred flex column
+   the overflow is split between both sides and the left half can't be reached,
+   so below that width let each child fill the page and scroll the table inside
+   itself, keeping the letter and name columns in view. */
+@media (max-width: 1099px) {
+  .csets-page {
+    align-items: stretch !important;
+  }
+  .csets-data-table {
+    width: 100%;
+    min-width: 0;
+  }
+  /* the title wraps instead of being cut off */
+  .csets-data-table .rdt_TableHeader > div {
+    white-space: normal;
+    flex-shrink: 1;
+    min-width: 0;
+    font-size: 18px;
+    line-height: 1.3;
+  }
+  /* rows as wide as their cells, so sticky cells stay put all the way across */
+  .csets-data-table .rdt_Table {
+    min-width: max-content;
+  }
+  /* A body cell carries data-column-id itself; a header cell only on a child. */
+  .csets-data-table .rdt_TableCell[data-column-id="ref-key"],
+  .csets-data-table .rdt_TableCell[data-column-id="cset-name"],
+  #selected-csets-table .rdt_TableHeadRow > div:first-child,
+  .csets-data-table .rdt_TableCol:has([data-column-id="cset-name"]) {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: inherit;
+  }
+  #selected-csets-table .rdt_TableCell[data-column-id="cset-name"],
+  #selected-csets-table .rdt_TableCol:has([data-column-id="cset-name"]) {
+    left: 28px; /* after the letter column */
+  }
+  .csets-data-table .rdt_TableCell[data-column-id="cset-name"],
+  .csets-data-table .rdt_TableCol:has([data-column-id="cset-name"]) {
+    min-width: 150px;
+    max-width: 180px;
+    border-right: 1px solid #bbb;
+  }
+}
+
+/* ---- Phones ------------------------------------------------------------ */
+@media (max-width: 599px) {
+  .cset-search {
+    width: 100% !important;
+    padding: 0 12px;
+    box-sizing: border-box;
+  }
+  .cset-search-intro {
+    flex-wrap: wrap;
+  }
+
+  /* home page text */
+  .home-intro > div {
+    padding-left: 16px !important;
+    padding-right: 16px;
+  }
+  .home-intro p,
+  .home-intro > div > div {
+    padding-left: 0 !important;
+    padding-right: 0 !important;
+  }
+  .home-intro ul {
+    padding-left: 20px;
+  }
+  .home-intro .load-codeset-ids {
+    margin: 15px 0 !important;
+  }
+  .example-csets-button {
+    display: block !important;
+    width: 100%;
+    margin-top: 8px !important;
+    text-transform: none !important;
+  }
+
+  .about-page {
+    margin: 15px 16px !important;
+  }
+  .about-page ol {
+    padding-left: 20px;
+  }
+  .about-page .load-codeset-ids {
+    margin: 15px 0 !important;
+  }
+  .about-page .MuiButton-root {
+    max-width: 100%;
+  }
+  .about-page a,
+  .home-intro a {
+    overflow-wrap: anywhere;
+  }
+
+  /* Add concepts: checkbox and name stay while the rest scrolls */
+  .add-concepts-page .rdt_Table {
+    min-width: max-content;
+  }
+  .add-concepts-page .rdt_TableCell:first-child,
+  .add-concepts-page .rdt_TableHeadRow > div:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    background-color: inherit;
+  }
+  .add-concepts-page .rdt_TableCell[data-column-id="concept-name"],
+  .add-concepts-page .rdt_TableCol:has([data-column-id="concept-name"]) {
+    position: sticky;
+    left: 48px; /* after the checkbox */
+    z-index: 2;
+    background-color: inherit;
+  }
+}
+
+/* ---- Touch screens ------------------------------------------------------ */
+/* 44px hit areas and legible text where the pointer is a finger. Page content
+   on Compare / author (.route-cset-comparison) is sized by that page. */
+@media (pointer: coarse) {
+  .Mui-app-bar .MuiButton-root,
+  .Mui-app-bar .MuiIconButton-root,
+  .App:not(.route-cset-comparison) .MuiButton-root,
+  .App:not(.route-cset-comparison) .MuiIconButton-root {
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .MuiMenuItem-root {
+    min-height: 44px;
+  }
+  .Mui-app-bar a.MuiTypography-root {
+    line-height: 44px;
+  }
+  /* under 16px, iOS Safari zooms the page when a field gets focus */
+  input[type="text"],
+  input:not([type]),
+  textarea,
+  .MuiInputBase-input {
+    font-size: 16px !important;
+  }
+  .add-concepts-page input[type="text"] {
+    min-height: 44px;
+  }
+  .csets-data-table .rdt_TableRow,
+  .add-concepts-page .rdt_TableRow {
+    min-height: 44px;
+  }
+  .csets-data-table .rdt_TableCell,
+  .csets-data-table .rdt_TableCol,
+  .add-concepts-page .rdt_TableCell,
+  .add-concepts-page .rdt_TableCol {
+    font-size: 13px;
+  }
+  .add-concepts-page input[type="checkbox"] {
+    width: 22px;
+    height: 22px;
+  }
+  /* tour overview: rows and close button */
+  .ia-map-step,
+  .ia-map-tourname,
+  .ia-map-start,
+  .ia-tour-map-btn {
+    min-height: 44px;
+  }
+  .ia-map-close {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}

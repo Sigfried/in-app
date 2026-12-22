@@ -17,6 +17,7 @@ import {
 } from '../state/StorageProvider';
 import {useCodesetIds, resetReducers} from '../state/AppState';
 import {isEmpty} from 'lodash';
+import {CLICK, IS_TOUCH} from '../utils';
 
 export function BundleSelector({bundles}) {
   const navigate = useNavigate();
@@ -33,7 +34,7 @@ export function BundleSelector({bundles}) {
   return (
       <div>
         <Autocomplete
-            style={{width: 400, marginBottom: '10px'}}
+            style={{width: '100%', maxWidth: 400, marginBottom: '10px'}}
             options={bundles.map(b => ({label: b, value: b}))}
             renderInput={(params) => <TextField {...params}
                                                 label="Choose a bundle"/>}
@@ -90,7 +91,7 @@ export function AboutPage() {
 
   console.log(loadCSetsRef);
   return (
-      <div style={{margin: '15px 30px 15px 40px'}}>
+      <div className="about-page" style={{margin: '15px 30px 15px 40px'}}>
         <TextH1>About VS-Hub</TextH1>
         <TextBody><VsHubDescription/></TextBody>
         <TextBody>
@@ -141,7 +142,7 @@ export function AboutPage() {
         <ol>
           <LI>Try: Refreshing the page</LI>
           <LI>
-            Try purging application state (by clicking here, or if you can't get
+            Try purging application state (by {IS_TOUCH ? 'tapping' : 'clicking'} here, or if you can't get
             to this page, open chrome(or
             other browser console, and
             enter <code>localStorage.clear()</code> and <code>sessionStorage.clear()</code>): <Button
@@ -214,7 +215,7 @@ function LoadCodesetIds(props) {
   }, []);
 
   return (
-      <div style={{margin: '15px 30px 15px 40px'}}>
+      <div className="load-codeset-ids" style={{margin: '15px 30px 15px 40px'}}>
         <TextBody>
           You can add concept sets one at a time
           {containingPage === 'OMOPConceptSets'
@@ -222,6 +223,7 @@ function LoadCodesetIds(props) {
               : <> on the <Link to="/OMOPConceptSets">Select value sets</Link> page, </>}
           or paste several IDs here.
           <Button style={{display: 'inline-block'}} variant="text"
+                  className="example-csets-button"
                   onClick={(evt) => {
                     setLocalCodesetIds(testCodesetIds);
                     if (loadCsetsRef.current) {
@@ -236,7 +238,7 @@ function LoadCodesetIds(props) {
         <TextField fullWidth multiline
                    label={codeset_ids.length
                        ? ''
-                       : 'Enter concept set IDs separated by spaces, commas, or newlines and click the button below'}
+                       : 'Enter concept set IDs separated by spaces, commas, or newlines and ' + CLICK.toLowerCase() + ' the button below'}
                    onChange={handleCodesetIdsTextChange}
                    defaultValue={codeset_ids.join(', ')}
                    inputRef={loadCsetsRef}
@@ -408,7 +410,7 @@ export function VsHubDescription() {
 
 export function BlankSearchIntro() {
   return (
-      <div>
+      <div className="home-intro">
         <div style={{paddingBottom: '20px', paddingLeft: '20px'}}>
           <h1>Welcome to VS-Hub</h1>
           <p style={{paddingLeft: '12px', paddingRight: '130px'}}>
