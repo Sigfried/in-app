@@ -463,3 +463,57 @@
   cursor: pointer;
 }
 .ia-tour-map-btn:hover { color: #0284c7; }
+
+/* ── Narrow screens ──────────────────────────────────────────────────────
+   The tour popover docks as a sheet along the bottom (`TourLayer` passes
+   `docked` below the same 600px). Nothing fits beside a target on a phone.
+   The sheet scrolls as a whole and the nav row stays stuck to its foot. */
+.ia-popover[data-docked] {
+  position: fixed;
+  /* Placed from the VISUAL viewport (`--ia-vv-*`, from the anchor package):
+     a too-wide page can make the layout viewport bigger than the screen, and
+     `bottom: 0` would then be out of sight. */
+  top: calc(var(--ia-vv-top, 0px) + var(--ia-vv-height, 100dvh)
+    - max(8px, env(safe-area-inset-bottom)));
+  left: calc(var(--ia-vv-left, 0px) + 8px);
+  width: calc(var(--ia-vv-width, 100vw) - 16px);
+  transform: translateY(-100%);
+  box-sizing: border-box;
+  min-width: 0;
+  max-height: 45vh;
+  max-height: 45dvh;
+  margin: 0;
+  padding-bottom: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  z-index: 2147483000;
+}
+.ia-popover[data-docked] > * { flex-shrink: 0; }
+.ia-popover[data-docked] .ia-popover-title-inline {
+  flex-wrap: wrap;
+  width: auto;
+}
+.ia-popover[data-docked] .ia-tour-nav {
+  position: sticky;
+  bottom: 0;
+  padding-bottom: 8px;
+  background: #fff;
+}
+.ia-popover[data-docked] .ia-tour-nav button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+@media (max-width: 599px) {
+  .ia-map-backdrop {
+    inset: auto;
+    top: var(--ia-vv-top, 0px);
+    left: var(--ia-vv-left, 0px);
+    box-sizing: border-box;
+    width: var(--ia-vv-width, 100%);
+    height: var(--ia-vv-height, 100%);
+    padding: 8px;
+  }
+  .ia-map-close { min-width: 44px; min-height: 44px; }
+  .ia-map-step { min-height: 44px; }
+}
