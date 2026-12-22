@@ -112,7 +112,10 @@ export function OverlapGlyph({ stats, refInfo, rowKey, tourId }) {
   if (!stats) return null;
   const segs = glyphSegments(stats, W);
   const tip = (
-    <div style={{ display: 'grid', gridTemplateColumns: 'auto auto', columnGap: '1.5em' }}>
+    // max-content: near the right edge of a phone the tooltip would otherwise
+    // shrink until labels wrap and stop lining up with their numbers
+    <div style={{ display: 'grid', gridTemplateColumns: 'auto max-content', columnGap: '1.5em',
+                  width: 'max-content', maxWidth: 'calc(100vw - 40px)', whiteSpace: 'nowrap' }}>
       {tipRows(stats, refInfo.key, rowKey).map(([label, val], i) => (
         <React.Fragment key={i}>
           <span>{label}</span>

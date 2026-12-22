@@ -1,0 +1,88 @@
+/* Comparison page on phones and touch screens. Imported by CsetComparisonPage;
+ * nothing here applies to a wide screen with a mouse. */
+
+/* Keep the concept name in view while scrolling sideways. */
+@media (max-width: 599.95px), (pointer: coarse) {
+  /* rows must be as wide as their columns, or sticky stops at the screen edge */
+  .comparison-data-table .rdt_Table {
+    min-width: max-content;
+  }
+  .comparison-data-table .rdt_TableHeadRow > .rdt_TableCol:first-child,
+  .comparison-data-table .rdt_TableRow > .rdt_TableCell:first-child {
+    position: sticky;
+    left: 0;
+    z-index: 1;
+    box-shadow: 2px 0 3px rgba(0, 0, 0, 0.12);
+  }
+  /* full height, so scrolled headings don't show above it */
+  .comparison-data-table .rdt_TableHeadRow > .rdt_TableCol:first-child {
+    background-color: #e6e5e5;
+    align-self: stretch;
+    align-items: flex-end;
+    margin-top: 0 !important;
+    z-index: 2;
+  }
+  /* above the sticky name cells, which come later in the page */
+  .comparison-data-table .rdt_TableHead {
+    z-index: 2;
+  }
+  .comparison-data-table .concept-name-text {
+    word-break: normal;
+    overflow-wrap: break-word;
+  }
+}
+
+@media (max-width: 599.95px) {
+  .comparison-data-table .rdt_TableHeadRow .cset-column-header {
+    min-height: 44px;
+    align-items: flex-end;
+  }
+}
+
+/* 44px hit areas for flag buttons and row links. */
+@media (pointer: coarse) {
+  .comparison-data-table .rdt_TableBody .rdt_TableRow,
+  .comparison-data-table .rdt_TableBody .rdt_TableCell {
+    min-height: 44px;
+  }
+  .comparison-data-table .rdt_TableCell .MuiIconButton-root {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 4px;  /* a round button's corners don't take taps */
+  }
+  /* the first button's box overlaps the check mark, so both fit in 48px */
+  .comparison-data-table .rdt_TableCell .MuiIconButton-root:first-of-type {
+    margin-left: -8px;
+  }
+  /* draft column: check mark, remove and flags on one line */
+  .comparison-data-table .rdt_TableCell span:has(svg[data-testid="BlockIcon"]) {
+    display: inline-flex;
+    align-items: center;
+  }
+  /* draft column: remove and add icons */
+  .comparison-data-table .rdt_TableCell svg[data-testid="BlockIcon"] {
+    box-sizing: content-box;
+    padding: 16px 16px !important;
+  }
+  .comparison-data-table .rdt_TableCell svg[data-testid="AddIcon"] {
+    box-sizing: content-box;
+    padding: 10px;
+  }
+}
+
+/* Panel contents inside a bottom sheet. */
+.panel-sheet textarea {
+  max-width: 100%;
+  box-sizing: border-box;
+}
+.panel-sheet .MuiButton-root {
+  min-height: 44px;
+}
+.panel-sheet .stats-and-options .MuiButton-root {
+  padding-left: 4px;
+  padding-right: 4px;
+}
+.panel-sheet ul {
+  padding-left: 1.2em;
+  padding-right: 8px;
+}
