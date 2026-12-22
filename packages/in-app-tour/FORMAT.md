@@ -242,6 +242,13 @@ exactly one line in the file.
 The machine-readable twin, `data-step-address` (`card-basics~2`), is on the
 popover in every build, for tests to navigate by.
 
+## Narrow screens
+
+Below 600px wide, the tour popover docks as a sheet along the bottom of the
+screen, at most 45% of its height, whatever `Position:`, `Width:` or `OffsetX:`
+say. The rings stay on their targets, which are scrolled, sideways as well as
+down, into the space above the sheet.
+
 ## The host's side
 
 ```tsx

@@ -182,8 +182,8 @@ concepts, B 48, C 137, D 106; 139 in all, 71 of them with no records.
   The legend shows each kind of cell. The ✓ says whether a concept is in a
   set's expansion, the color whether its author listed it, and the letters
   after the ✓ are the author's flags: **D** to include descendants, **X** to
-  exclude. **Show legend** opens it again; drag it by its title, or close it
-  with ✕.
+  exclude. ✕ closes it, and the legend button opens it again. On a wide screen
+  you can also drag it by its title.
 
 ### hierarchy
 

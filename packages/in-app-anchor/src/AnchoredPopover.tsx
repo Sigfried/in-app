@@ -33,6 +33,7 @@ import { createPortal } from 'react-dom';
 import { Prose } from '@sigfried/in-app-markdown';
 import { parseAnchor, resolveAnchor, type Anchor } from './anchor';
 import { mountFor } from './mountPoints';
+import { useDockedReveal } from './docked';
 import { dismissOnce, isDismissedOnce, onceComponents, stripAlerts } from './once';
 import { autoWidth, popoverPosition, type Highlight, type Offset, type PopoverSide } from './placement';
 import './anchor.css';
@@ -134,6 +135,14 @@ export interface AnchoredPopoverProps {
    * and showing centred is far better than showing nothing.
    */
   waitForAnchor?: boolean;
+  /**
+   * Dock the popover as a sheet along the bottom of the viewport instead of
+   * placing it by its anchor, for screens too narrow to hold it beside
+   * anything. The rings stay on their targets, and the targets are scrolled
+   * into the space above the sheet. The host's stylesheet sizes the sheet
+   * (`.ia-popover[data-docked]`).
+   */
+  docked?: boolean;
   /** `Once:` storage key: the body's alerts get a "Don't show this again" box. */
   once?: string;
   /**
@@ -165,7 +174,7 @@ function mountInto(mount: HTMLElement | null, node: ReactNode): ReactNode {
 
 export default function AnchoredPopover({
   targetAttr, preferBelow, showing, placementKey, address, anchor, spotlight, highlight: authoredHighlight,
-  side, offsetX, width: authoredWidth, minWidth, centerOn, waitForAnchor, once,
+  side, offsetX, width: authoredWidth, minWidth, centerOn, waitForAnchor, docked, once,
   blocks, title, titleClassName, beforeBody, afterBody,
 }: AnchoredPopoverProps) {
   const highlight = authoredHighlight ?? 'dim';
@@ -235,6 +244,10 @@ export default function AnchoredPopover({
    *  is showing (or its anchor) changes, so each one scrolls exactly once. */
   const scrolled = useRef(false);
   useEffect(() => { scrolled.current = false; }, [showing, anchor]);
+  /* Read by the tagging effect, which leaves docked scrolling to
+     `useDockedReveal`. A ref, so docking does not re-run that effect. */
+  const dockedRef = useRef(docked);
+  useLayoutEffect(() => { dockedRef.current = docked; });
 
   /*
    * Tag the anchor's element as THE anchor, and scroll it into view.
@@ -273,7 +286,7 @@ export default function AnchoredPopover({
        * relayout that swaps the element out cannot keep yanking the view back
        * while the viewer is reading.
        */
-      if (!scrolled.current) {
+      if (!scrolled.current && !dockedRef.current) {
         scrolled.current = true;
         el.scrollIntoView({ block: 'center', behavior: 'smooth' });
       }
@@ -354,6 +367,10 @@ export default function AnchoredPopover({
    */
   const open = !!showing && ready;
 
+  useDockedReveal({
+    active: !!docked && open, popRef, placementKey, anchored, spotlitCount,
+  });
+
   /*
    * IS A SCRIM UP, published on the document so a host can dim its OWN
    * elements instead of being dimmed by the ring's shadow. A host that styles
@@ -429,7 +446,9 @@ export default function AnchoredPopover({
 
       {sharedScrim && <div ref={scrimRef} className="ia-spotlight ia-scrim" />}
 
-      {mountInto(mount,
+      {/* Docked, it stays at body level: a mount point's transform would
+          capture `position: fixed`. */}
+      {mountInto(docked ? null : mount,
       <div
         key={placementKey}
         ref={popRef}
@@ -441,10 +460,11 @@ export default function AnchoredPopover({
            placed by inline style, and a position-try fallback would beat that
            inline style outright. */
         data-anchored={anchored ? '' : undefined}
+        data-docked={docked ? '' : undefined}
         className="ia-popover"
-        style={popoverPosition(anchored, side, offsetX, width,
-                               anchored ? null : centerRect(),
-                               anchorSide)}
+        style={docked ? undefined : popoverPosition(anchored, side, offsetX, width,
+                                                    anchored ? null : centerRect(),
+                                                    anchorSide)}
       >
         {showing && (
           <>

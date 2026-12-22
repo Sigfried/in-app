@@ -15,6 +15,7 @@ import { useTour } from './tourContext';
 import { stepAddressOf } from './content';
 import { AddressTag, EntryExtras } from './EntryExtras';
 import { navMinWidth } from './navMinWidth';
+import { useNarrowScreen } from './useNarrowScreen';
 import TourMap from './TourMap';
 import './tour.css';
 
@@ -34,6 +35,7 @@ export default function TourLayer() {
     : tourMeta.get(tourName)?.abbr ?? tourName;
 
   const [mapOpen, setMapOpen] = useState(false);
+  const narrow = useNarrowScreen();
 
   const inTour = tourIndex !== null && !!position;
   const entry = inTour ? position.entry : undefined;
@@ -123,6 +125,7 @@ export default function TourLayer() {
            (Siggie, 2026-08-28). */
         waitForAnchor={position?.change != null}
         once={entry?.once}
+        docked={narrow}
         /* Everything the position has revealed so far, oldest first. Beats
            REPLACE by default, so this is usually one block; a `Keep: true`
            beat keeps the earlier ones, dimmed. */
