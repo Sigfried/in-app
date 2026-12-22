@@ -180,6 +180,7 @@ export function RoutesContainer() {
   );
 }
 function App(props) {
+  const {pathname} = useLocation();
   /*
   const alerts = useAlerts();
   const alertsDispatch = useAlertsDispatch();
@@ -197,7 +198,8 @@ function App(props) {
       {/* Tours: inside the router and the reducer providers, which a tour
           step's Change: is written through. */}
       <VsHubTour>
-        <div className="App">
+        {/* the route class lets App.css leave a page out of a rule */}
+        <div className={`App route-${pathname.split("/")[1]}`}>
           {/* <ReactQueryDevtools initialIsOpen={false} />*/}
           <MuiAppBar>
           </MuiAppBar>

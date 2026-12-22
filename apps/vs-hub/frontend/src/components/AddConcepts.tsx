@@ -5,7 +5,7 @@ import { countBy, sum, set, uniq, flatten, debounce, isEmpty, union, difference,
 
 import { useDataGetter, DataGetter } from '../state/DataGetter';
 import { setColDefDimensions } from './dataTableUtils';
-import { useWindowSize, NO_BREAK_SPACE } from '../utils';
+import { useWindowSize, NO_BREAK_SPACE, CLICK } from '../utils';
 import { useCids, useCodesetIds } from '../state/AppState';
 import Button from '@mui/material/Button';
 import { TextField } from '@mui/material';
@@ -25,8 +25,9 @@ interface Concept {
     readonly distinct_person_cnt: string;
 }
 
-const columns = [
+const columns: any[] = [
     {
+        id: 'concept-name',
         name: 'Concept name',
         selector: (row) => row.concept_name,
         sortable: true,
@@ -79,11 +80,19 @@ const columns = [
     },
 ];
 
+const PHONE_WIDTH = 600;
+
 function getColDefs(windowSize) {
     let coldefs = columns.map(d => ({ ...d }));
     const totalWidthOfOthers = sum(coldefs.map(d => d.width || d.maxWidth));
     coldefs[0].width = // Math.min(totalWidthOfOthers * 1.5,
         windowSize[0] - totalWidthOfOthers - 100; // not sure why it's different from CsetComparisonPage.js where it's -3
+    // On a phone there's no width left over for the name; give it a fixed one
+    // and let the table scroll sideways (the name column stays put, App.css).
+    if (window.innerWidth < PHONE_WIDTH) {
+        coldefs[0].width = 170;
+        coldefs[0].wrap = true;
+    }
 // coldefs.forEach(d => {delete d.width; d.flexGrow=1;})
 // coldefs[0].grow = 5;
 // delete coldefs[0].width;
@@ -169,15 +178,20 @@ function ConceptStringSearch() {
         })();
     }, [codeset_ids, cids]);
 
-    const paddingLeft = 100, paddingRight = 100;
+    const isPhone = windowSize[0] < PHONE_WIDTH;
+    const paddingLeft = isPhone ? 16 : 100, paddingRight = paddingLeft;
     const padding = paddingLeft + paddingRight;
     const divWidth = Math.min(windowSize[0], 1900) - padding;
     const displayConceptIds = difference(found_concept_ids, have_concept_ids);
     const hiddenMatches = intersection(found_concept_ids, have_concept_ids);
     return (
-        <div style={{ paddingLeft, paddingRight, width: divWidth }}>
+        <div className="add-concepts-page"
+             style={isPhone
+                 // viewport-relative, so a scrollbar or a late resize can't overflow
+                 ? { padding: `0 ${paddingLeft}px`, width: '100%', boxSizing: 'border-box' }
+                 : { paddingLeft, paddingRight, width: divWidth }}>
             <h1>Concept Search</h1>
-            <input style={{ width: 350 }} type="text" placeholder="match characters in concept name"
+            <input style={isPhone ? { width: '100%', boxSizing: 'border-box' } : { width: 350 }} type="text" placeholder="match characters in concept name"
                    onChange={(e) => setSearchText(e.target.value)}
                    value={searchText}
                    autoFocus={true}
@@ -186,7 +200,7 @@ function ConceptStringSearch() {
             {NO_BREAK_SPACE}{hiddenMatches.length ? hiddenMatches.length.toLocaleString() + ' already included and not listed' : ''}
             <TextField fullWidth multiline
                        style={{marginTop: 15, }}
-                       label={"Enter concept_ids to add separated by spaces, commas, or newlines and click button below"}
+                       label={`Enter concept_ids to add separated by spaces, commas, or newlines and ${CLICK.toLowerCase()} button below`}
                        inputRef={addCidsFieldRef}
                        // onChange={handleCidsTextChange}
                        // defaultValue={codeset_ids.join(', ')}

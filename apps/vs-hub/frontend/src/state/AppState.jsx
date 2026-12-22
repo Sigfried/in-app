@@ -5,7 +5,7 @@ import {cloneDeep, fromPairs, isEmpty, isEqual, pick} from 'lodash';
 // import {createPersistedReducer} from "./usePersistedReducer";
 import {useSearchParamsState, useSessionStorage} from './StorageProvider';
 import {SOURCE_APPLICATION, SOURCE_APPLICATION_VERSION} from '../env';
-import {pct_fmt, setOp} from '../utils';
+import {pct_fmt, setOp, CLICK} from '../utils';
 // import Box from '@mui/material/Box';
 // import CircularProgress from '@mui/material/CircularProgress';
 import {useDataCache} from './DataCache';
@@ -608,7 +608,7 @@ export function StatsMessage (props) {
       {fromSets && fromAdded ? ', plus ' : null}{fromAdded}.{' '}
       <strong>{plural(relcsetsCnt, 'other concept set')}</strong> (
       {pct_fmt(relcsetsCnt / all_csets.length)} of all) contain at least one
-      of them. Click a row to add it to the selection.
+      of them. {CLICK} a row to add it to the selection.
     </p>
   );
 }
