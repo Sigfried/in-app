@@ -459,7 +459,7 @@ export default function AnchoredPopover({
            `position-try-fallbacks` apply ONLY here. An unanchored popover is
            placed by inline style, and a position-try fallback would beat that
            inline style outright. */
-        data-anchored={anchored && !docked ? '' : undefined}
+        data-anchored={anchored ? '' : undefined}
         data-docked={docked ? '' : undefined}
         className="ia-popover"
         style={docked ? undefined : popoverPosition(anchored, side, offsetX, width,

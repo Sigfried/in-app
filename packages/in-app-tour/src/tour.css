@@ -488,6 +488,12 @@
   overscroll-behavior: contain;
   z-index: 2147483000;
 }
+/* It keeps `data-anchored` for its rings' sake, so switch the anchor
+   placement off here. */
+.ia-popover[data-docked][data-ia-popover] {
+  position-anchor: none;
+  position-try-fallbacks: none;
+}
 .ia-popover[data-docked] > * { flex-shrink: 0; }
 .ia-popover[data-docked] .ia-popover-title-inline {
   flex-wrap: wrap;
