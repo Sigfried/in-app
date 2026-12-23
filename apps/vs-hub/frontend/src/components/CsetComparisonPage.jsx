@@ -56,6 +56,10 @@ import {
   expansionChecks,
 } from './NewCset';
 import {FlexibleContainer} from './FlexibleContainer';
+import {NARROW, SHEET, TOUCH, useMedia} from './mobileQueries';
+import {refLetter} from './setOverlap';
+import {useTour} from '@sigfried/in-app-tour';
+import './comparisonPage.css';
 import {
   NEW_CSET_ID,
   urlWithSessionStorage, useCodesetIds,
@@ -191,6 +195,14 @@ export function CsetComparisonPage() {
   const countRef = useRef({n: 1, z: 10});
   const [panelPosition, setPanelPosition] = useState({x: 0, y: 0});
   const [showCsetCodesetId, setShowCsetCodesetId] = useState(null); // when you click cset col heading, shows card for that cset
+  const narrow = useMedia(NARROW);
+  const compact = useMedia(SHEET);
+  const touch = useMedia(TOUCH);
+  // phones hide the secondary columns unless asked, or a tour may point at them;
+  // a wide screen has room for all of them
+  const [wantAllColumns, setWantAllColumns] = useState(false);
+  const touring = useTour().tourIndex !== null;
+  const allColumns = !narrow || wantAllColumns || touring;
   const sizes = getSizes(/*squishTo*/ 1);
   const customStyles = styles(sizes);
 
@@ -350,6 +362,7 @@ export function CsetComparisonPage() {
     checks,
     newCset, newCsetDispatch,
     setShowCsetCodesetId,
+    narrow, touch, allColumns,
   });
 
   let csetCard = null;
@@ -370,15 +383,17 @@ export function CsetComparisonPage() {
     );
   }
 
-  const graphDisplayOptionsWidth = 825;
+  const graphDisplayOptionsWidth =
+      Math.min(560, windowSize[0] || window.innerWidth);
   const graphDisplayOptionsHeight = gc.graphDisplayConfigList.length *
       31 + 40;
   let infoPanels = [
     <IconButton
         key="toggle-nested"
         data-tour-id="toggle-nested"
+        aria-label={graphOptions.nested ? 'Switch to unindented list' : 'Switch to indented list'}
         sx={{ bgcolor: 'primary.main', '&:hover': { bgcolor: 'primary.dark' },
-           cursor: 'pointer', marginRight: '4px', color: 'white', borderRadius: 1, }}
+           cursor: 'pointer', color: 'white', borderRadius: 1, flex: '0 0 auto', }}
         onClick={() => {
           graphOptionsDispatch({type: 'toggle-nested'});
           if (!graphOptions.nested) {
@@ -396,12 +411,14 @@ export function CsetComparisonPage() {
         }
     >
       { graphOptions.nested
-          ? <FormatListBulleted sx={{ color: 'white', display: { xs: "none", md: "flex" }, mr: 1 }} />
+          // was hidden below 900px, which left a blank sliver of a button
+          ? <FormatListBulleted sx={{ color: 'white' }} />
           : <IndentedListIcon size={24} color="white" /> }
     </IconButton>,
 
     <FlexibleContainer id="stats-options" key="stats-options" title="Stats and options"
                        position={panelPosition} countRef={countRef}
+                       shortTitle="Stats"
                        style={{
                          minWidth: graphDisplayOptionsWidth + 'px',
                          resize: 'both',
@@ -460,26 +477,31 @@ export function CsetComparisonPage() {
               selected_csets,
               csmi,
             })}
-            sx={{
-              cursor: 'pointer',
-              marginRight: '4px',
-            }}
+            sx={{cursor: 'pointer'}}
     >
       CSV <Download></Download>
     </Button>,
 
     <Button key="add-cset"
             variant="contained"
+            aria-label="Create new concept set or version"
             onClick={() => {
               newCsetDispatch({type: 'createNewCset'});
             }}
             sx={{
               cursor: 'pointer',
-              marginRight: '4px',
               display: editingCset ? 'none' : 'flex',
             }}
     >
-      Create new concept set or version
+      {narrow ? 'New set' : 'Create new concept set or version'}
+    </Button>,
+
+    narrow && <Button key="all-columns"
+            variant={wantAllColumns ? 'contained' : 'outlined'}
+            aria-pressed={wantAllColumns}
+            onClick={() => setWantAllColumns(on => !on)}
+    >
+      {wantAllColumns ? 'Fewer columns' : 'More columns'}
     </Button>,
   ];
 
@@ -489,6 +511,7 @@ export function CsetComparisonPage() {
         <FlexibleContainer id="cset" key="cset" title="New concept set"
                            startHidden={true}
                            hideShowPrefix={true}
+                           shortTitle="Draft set"
                            style={{width: '80%', resize: 'both'}}
                            position={panelPosition}
                            countRef={countRef}>
@@ -510,6 +533,7 @@ export function CsetComparisonPage() {
     infoPanels.push(
         <FlexibleContainer id="instructions" key="instructions"
                            title="Instructions to save new concept set"
+                           shortTitle="How to save"
                            style={{width: '600px', resize: 'both'}}
                            position={panelPosition} countRef={countRef}>
           {howToSaveStagedChanges({newCset, atlasWidget})}
@@ -519,7 +543,8 @@ export function CsetComparisonPage() {
 
   infoPanels.push(
       <FlexibleContainer id="legend" key="legend" title="Legend" position={panelPosition}
-                         countRef={countRef}>
+                         countRef={countRef} shortTitle="Legend">
+        {compact && <CsetKey selected_csets={selected_csets}/>}
         <Legend editing={editingCset}/>
       </FlexibleContainer>,
   );
@@ -584,6 +609,7 @@ export function CsetComparisonPage() {
                            style={{midWidth: '500px', minHeight: '200px', resize: 'both'}}
                            position={panelPosition}
                            countRef={countRef}>
+          <ConceptDetails row={row} concept={concept}/>
           <ul>
             <li>Concept <strong>{concept.concept_id}</strong> appears at these paths</li>
             <ul>
@@ -625,17 +651,82 @@ export function CsetComparisonPage() {
         <Box
             ref={infoPanelRef}
             sx={{
-              width: '96%',
-              margin: '9px',
+              margin: '8px 0',
               display: 'flex',
-              flexDirection: 'row',
+              flexWrap: 'wrap',
+              // no alignItems: desktop panels are absolute children of this box,
+              // and centering would put them partly above the page
+              gap: '6px',
+              // the gap spaces the buttons; panel buttons bring their own margin
+              '& > .MuiButton-root': {mr: 0, ...(narrow && {px: 1.25})},
+              // finger-sized targets
+              ...((narrow || touch) && {
+                '& > .MuiButton-root, & > .MuiIconButton-root': {minWidth: 44, minHeight: 44},
+              }),
             }}
         >
           {infoPanels}
         </Box>
+        <CsetKey selected_csets={selected_csets}/>
         <ComparisonDataTable /*squishTo={squishTo}*/ {...tableProps} />
         <span data-testid="comp-page-loaded"></span>
       </div>
+  );
+}
+
+// Which letter is which concept set.
+function CsetKey({selected_csets}) {
+  return (
+      <Box data-testid="cset-key" sx={{fontSize: 13, lineHeight: '19px', margin: '0 4px 6px'}}>
+        {selected_csets.map((cset, i) => (
+            <Box key={cset.codeset_id} sx={{display: 'flex', gap: '6px'}}>
+              <strong>{refLetter(i)}</strong>
+              <Box component="span" sx={{overflow: 'hidden', whiteSpace: 'nowrap', textOverflow: 'ellipsis'}}>
+                {cset.codeset_id === NEW_CSET_ID ? 'New concept set' : cset.concept_set_name}
+              </Box>
+            </Box>
+        ))}
+      </Box>
+  );
+}
+
+// A row's columns in one place (a phone hides some), and its links.
+function ConceptDetails({row, concept}) {
+  const patients = row.distinct_person_cnt === undefined ? ''
+      : fmt(max(String(row.distinct_person_cnt).split(',').map(n => parseInt(n))));
+  const details = [
+    ['Concept ID', row.concept_id < 0 ? '' : row.concept_id],
+    ['Patients', patients],
+    ['Records', fmt(row.total_cnt || 0)],
+    ['Descendant records', fmt(row.drc || 0)],
+    ['Levels below', row.levelsBelow || 0],
+    ['Children / descendants', `${fmt(row.childCount)} / ${fmt(row.descendantCount)}`],
+    ['Vocabulary', concept.vocabulary_id],
+    ['Domain', concept.domain_id],
+    ['Class', concept.concept_class_id],
+    ['Standard', concept.standard_concept || 'no'],
+  ];
+  return (
+      <Box sx={{margin: '8px 12px'}}>
+        <Box component="dl" sx={{display: 'grid', gridTemplateColumns: 'max-content 1fr',
+                                 columnGap: '12px', margin: 0, fontSize: 14}}>
+          {details.map(([label, value]) => (
+              <React.Fragment key={label}>
+                <dt>{label}</dt>
+                <dd style={{margin: 0}}>{value}</dd>
+              </React.Fragment>
+          ))}
+        </Box>
+        <Box sx={{display: 'flex', gap: 1, mt: 1}}>
+          {[['ATLAS', `https://atlas-demo.ohdsi.org/#/concept/${row.concept_id}`],
+            ['Athena', `https://athena.ohdsi.org/search-terms/terms/${row.concept_id}`]].map(([name, href]) => (
+              <Button key={name} variant="outlined" href={href} target="_blank" rel="noreferrer"
+                      sx={{minHeight: 44}}>
+                Open in {name}
+              </Button>
+          ))}
+        </Box>
+      </Box>
   );
 }
 
@@ -654,6 +745,7 @@ function StatsAndOptions(props) {
       name: 'Concept group',
       selector: (row) => row.name,
       style: {paddingLeft: 4},
+      wrap: true,
     },
       // columns: Visible, Hidden -- concepts
       // columns: Visible, Hidden -- rows, but not now
@@ -661,27 +753,21 @@ function StatsAndOptions(props) {
       name: 'Total',
       selector: (row) => row.total,
       format: (row) => fmt(row.total),
-      width: 80,
+      width: 40,
       style: {justifyContent: 'right', paddingRight: 4},
     },
     {
       name: 'Visible',
       selector: (row) => row.displayedConceptCnt,
       format: (row) => fmt(row.displayedConceptCnt),
-      width: 80,
+      width: 50,
       style: {justifyContent: 'right', paddingRight: 4},
     },
     {
       name: 'Hidden',
       selector: (row) => row.hiddenConceptCnt,
       format: (row) => fmt(row.hiddenConceptCnt),
-      width: 80,
-      style: {justifyContent: 'right', paddingRight: 4},
-    },
-    {
-      name: 'State',
-      selector: (row) => (graphOptions.specialConceptTreatment[row.type] || '').toString(),
-      width: 80,
+      width: 50,
       style: {justifyContent: 'right', paddingRight: 4},
     },
     {
@@ -717,9 +803,10 @@ function StatsAndOptions(props) {
             <Button key="stats"
                     onClick={onClick}
                     sx={{
-                      marginRight: '4px',
                       display: 'flex',
                       flexDirection: 'row',
+                      px: 0.5,
+                      whiteSpace: 'nowrap',
                     }}
             >
               {text}
@@ -734,7 +821,7 @@ function StatsAndOptions(props) {
         }
         return button;
       },
-      width: 120,
+      width: 112,
       style: {justifyContent: 'center'},
     },
   ];
@@ -910,6 +997,8 @@ function getCollapseIconAndName(
   );
 }
 
+const touchLink = {width: 44, height: 44, boxSizing: 'border-box', justifyContent: 'center'};
+
 function getColDefs(props) {
   let {
     gc,
@@ -926,6 +1015,7 @@ function getColDefs(props) {
     checks,
     newCset, newCsetDispatch,
     setShowCsetCodesetId,
+    narrow, touch, allColumns,
   } = props;
   const {nested, } = graphOptions;
 
@@ -967,9 +1057,13 @@ function getColDefs(props) {
           style: (row) => ({
             padding: '0px 3px 0px ' +
                 (nested
-                    ? (9 + row.depth * 19 + (row.hasChildren ? 0 : 8))
-                    : 19) +
+                    ? (narrow
+                        ? 3 + row.depth * 8 + (row.hasChildren ? 0 : 8)
+                        : 9 + row.depth * 19 + (row.hasChildren ? 0 : 8))
+                    : (narrow ? 6 : 19)) +
                 'px',
+            // the name column is sticky, so it can't be see-through
+            backgroundColor: row.removed ? '#ffd6d6' : row.added ? '#eaffea' : '#fff',
           }),
         },
       ],
@@ -1149,7 +1243,7 @@ function getColDefs(props) {
       format: (row) => (
           <span
               style={{
-                height: sizes.linkHeight,
+                height: touch ? '44px' : sizes.linkHeight,
                 display: 'flex',
                 flex: 1,
                 justifyContent: 'space-between',
@@ -1165,6 +1259,7 @@ function getColDefs(props) {
                           aspectRatio: 1,
                           alignItems: 'center',
                           padding: '3px',
+                          ...(touch && touchLink),
                         }}
                     >
                     <img
@@ -1183,6 +1278,7 @@ function getColDefs(props) {
                   aspectRatio: 1,
                   alignItems: 'center',
                   padding: '3px',
+                  ...(touch && touchLink),
                 }}
             >
                         <img
@@ -1207,13 +1303,15 @@ function getColDefs(props) {
   ];
   let cset_cols = selected_csets.map((cset_col) => {
     const {codeset_id} = cset_col;
+    const letter = refLetter(selected_csets.indexOf(cset_col));
     let def = {
       cset_col,
       codeset_id,
       tourId: `cset-column:${codeset_id}`,
       headerProps: {
         //tooltipContent: "Click to create and edit new draft of this concept set",
-        tooltipContent: `${cset_col.codeset_id} ${cset_col.concept_set_version_title}.
+        // on a phone a tap opens the card, which says all this
+        tooltipContent: narrow ? undefined : `${cset_col.codeset_id} ${cset_col.concept_set_version_title}.
                             ${nested ? 'Click for details' : 'Click to sort.'}`,
 
         // headerContent: cset_col.concept_set_name,
@@ -1224,11 +1322,19 @@ function getColDefs(props) {
                     cursor: 'pointer',
                     overflow: 'hidden',
                     textOverflow: 'ellipsis',
+                    width: '100%', minHeight: 44, display: 'flex',
+                    flexDirection: 'column', justifyContent: 'flex-end',
+                    alignItems: 'center',
                   }}
+                  aria-label={`${letter}: ${cset_col.concept_set_name}. Show details`}
+                  role="button" tabIndex={0}
+                  onKeyDown={e => e.key === 'Enter' && setShowCsetCodesetId(cset_col.codeset_id)}
             >
-                      {cset_col.concept_set_name}
+                      {/* a phone has room for the letter only; CsetKey names it */}
+                      <strong>{letter}</strong>
+                      {!narrow && cset_col.concept_set_name}
                       {checks?.unexpanded.includes(codeset_id) &&
-                          <><br/><i style={{fontSize: '.8em'}}>not expanded</i></>}
+                          <><br/><i style={{fontSize: '.8em'}}>{narrow ? 'not exp.' : 'not expanded'}</i></>}
                     </span>
         ),
         headerContentProps: {
@@ -1258,6 +1364,16 @@ function getColDefs(props) {
       width: 97,
       // center: true,
     };
+    // a phone's columns are headed by letters, so they can be narrow
+    if (narrow) def.width = 48;
+    if (touch) {
+      // room for one 44px flag button, or more where a row has more
+      const flagCount = max(Object.values(csmi[codeset_id] || {}).map(item =>
+          item.item ? !!item.includeDescendants + !!item.isExcluded : 0)) || 0;
+      // drafts: remove, D, X
+      def.width = codeset_id === NEW_CSET_ID
+          ? 156 : Math.max(def.width, 8 + 44 * flagCount);
+    }
 
     if (codeset_id === NEW_CSET_ID) {
       def.headerProps.headerContent = (
@@ -1282,7 +1398,23 @@ function getColDefs(props) {
     return def;
   });
 
-  coldefs = [...coldefs, ...cset_cols];
+  // set columns right after the name, then usage counts, then the rest
+  const [nameCol, ...others] = coldefs;
+  const usage = ['column:patients', 'column:records', 'column:drc']
+      .map(id => others.find(d => d.tourId === id));
+  const rest = others.filter(d => !usage.includes(d));
+  // a draft being edited comes first, where it's on screen
+  const drafts = cset_cols.filter(d => d.codeset_id === NEW_CSET_ID);
+  const sets = cset_cols.filter(d => d.codeset_id !== NEW_CSET_ID);
+  // a phone leaves out DRC and the rest until asked (see allColumns)
+  coldefs = [nameCol, ...drafts, ...sets,
+    ...(allColumns ? [...usage, ...rest] : usage.slice(0, 2))];
+  if (touch) {
+    // two 44px link targets
+    coldefs.forEach(d => {
+      if (d.name === 'Links') d.width = 100;
+    });
+  }
 
   // add pointer style to everything so users know they can click anywhere
   //  on row for row info
@@ -1290,19 +1422,22 @@ function getColDefs(props) {
     ...d, style: {...(d.style ?? {}), cursor: 'pointer' }
   }));
 
-  // concept name takes up remaining window width after all other columns
+  // concept name takes up remaining window width after all other columns,
+  // within limits: a phone needs room beside it, and it mustn't collapse
   const totalWidthOfOthers = sum(coldefs.map(d => d.width));
 
   /*
   coldefs[0].width = Math.min((620 + selected_csets.length * 80) * 1.5, // this part makes no sense, why was it like this?
       window.innerWidth - 620 - selected_csets.length * 80) - 36;
    */
-  coldefs[0].width = // Math.min(totalWidthOfOthers * 1.5,
-      window.innerWidth - totalWidthOfOthers - 60;
+  coldefs[0].width = narrow
+      ? 150 : Math.max(window.innerWidth - totalWidthOfOthers - 60, 190);
   // coldefs.forEach(d => {delete d.width; d.flexGrow=1;})
   // coldefs[0].grow = 5;
   // delete coldefs[0].width;
   coldefs = setColDefDimensions({coldefs, windowSize});
+  // exact widths, so columns don't stretch or fall back to the 100px minimum
+  coldefs.forEach(d => Object.assign(d, {grow: 0, minWidth: d.width, maxWidth: d.width}));
   // console.log(coldefs);
   /*
   if (!nested) {
@@ -1321,7 +1456,14 @@ function ComparisonDataTable(props) {
     setShowRowInfo,
     /* squishTo = 1, cset_data, displayedRows, selected_csets */
   } = props;
-  const infoPanelRef = useRef();
+  // fit the table between what's above it and the bottom of the screen
+  const wrapperRef = useRef();
+  const [top, setTop] = useState(0);
+  useEffect(() => {
+    if (!wrapperRef.current) return;
+    const y = Math.round(wrapperRef.current.getBoundingClientRect().top + window.scrollY);
+    if (y !== top) setTop(y);
+  });
 
   useEffect(() => {
     for (let i = 0; i < columns.length; i++) {
@@ -1350,6 +1492,7 @@ function ComparisonDataTable(props) {
   ];
 
   return (
+    <div ref={wrapperRef}>
       <DataTable
           customStyles={customStyles}
           conditionalRowStyles={conditionalRowStyles}
@@ -1362,22 +1505,7 @@ function ComparisonDataTable(props) {
           }}
           dense
           fixedHeader
-          fixedHeaderScrollHeight={() => {
-            // console.log(infoPanelRef.current);
-            const MuiAppBar = document.querySelector('.Mui-app-bar');
-            let headerMenuHeight = 64;
-            if (MuiAppBar) {
-              headerMenuHeight = MuiAppBar.clientHeight;
-            }
-            const {offsetTop = 0, offsetHeight = 0} = infoPanelRef.current ??
-            {};
-            return (
-                window.innerHeight -
-                (headerMenuHeight + offsetTop + offsetHeight) +
-                'px'
-            );
-            // return "400px";
-          }}
+          fixedHeaderScrollHeight={`max(320px, calc(100dvh - ${top + 12}px))`}
 
           /*
            */
@@ -1389,6 +1517,7 @@ function ComparisonDataTable(props) {
           //selectableRowsComponentProps={selectProps} //sortIcon={sortIcon}
           // expandOnRowClicked // expandableRows // {...props}
       />
+    </div>
   );
 }
 

@@ -1,4 +1,4 @@
-import React, {useState, useRef, useEffect} from "react";
+import React, {useState, useRef, useEffect, useContext} from "react";
 import {once} from "lodash";
 import IconButton from "@mui/material/IconButton";
 import CloseIcon from "@mui/icons-material/Close";
@@ -6,6 +6,8 @@ import Draggable from "react-draggable";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import { setPanelShown, useShownPanels } from "../state/panelStore";
+import { TourContext } from "@sigfried/in-app-tour";
+import { SHEET, useMedia } from "./mobileQueries";
 // import zIndex from "@mui/material/styles/zIndex";
 
 export function ErrorAlert(props) {
@@ -40,13 +42,17 @@ const itemContent = once(() => {
   }
   function showButton(props) {
     let { title, position, children, countRef, hideShowPrefix=false, closeAction=()=>{},
-      setDisplay, startHidden=true, hideTitle, style, buttonStyle, openOnly=false} = props;
+      setDisplay, startHidden=true, hideTitle, style, buttonStyle, openOnly=false,
+      compact=false, shortTitle} = props;
 
     style = { ...buttonStyle, display: "inline-block", };
     return (
         <Button
             data-tour-id={`show:${props.id}`}
-            sx={{ ...style, marginRight: "4px" }}
+            sx={compact
+              ? { ...style, minWidth: 44, minHeight: 44, flex: "0 0 auto", px: 1.25, mr: { xs: 0, sm: "4px" } }
+              : { ...style, marginRight: "4px" }}
+            aria-label={compact && shortTitle ? `Show ${title}` : undefined}
             variant="contained"
             color="primary"
             onClick={() => {
@@ -55,7 +61,8 @@ const itemContent = once(() => {
               setDisplay("shown");
             }}
         >
-          {hideShowPrefix ? '' : 'Show '}{title}
+          {compact && shortTitle ? shortTitle
+              : <>{hideShowPrefix ? '' : 'Show '}{title}</>}
         </Button>
     );
   }
@@ -152,6 +159,62 @@ const itemContent = once(() => {
   return [showButton, showContent, stackAdd, ];
 });
 
+/*
+ * The small-screen form of a panel: a full-width sheet at the bottom of the
+ * screen, with a title bar that stays put and a 44px close button. Not
+ * draggable. Tapping outside it closes it, so only one is open at a time.
+ */
+function PanelSheet({id, title, stackPosition, onClose, children}) {
+  // the tour points at sheets and drives them: no backdrop, and leave it room
+  const touring = (useContext(TourContext)?.tourIndex ?? null) !== null;
+  useEffect(() => {
+    const onKeyDown = (event) => { if (event.key === 'Escape') onClose(); };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  });
+  // above the app bar (1100); MUI dialogs opened from a sheet still cover it
+  const zIndex = 1200 + stackPosition;
+  // Rendered in place, not portaled to body: the tour's CSS anchor positioning
+  // needs the panel to come before the tour card in the document.
+  return (
+      <>
+        {!touring && <Box data-testid="panel-sheet-backdrop" onClick={onClose}
+                          sx={{position: 'fixed', inset: 0, zIndex, bgcolor: 'rgba(0,0,0,.35)'}}/>}
+        <Box
+            className="panel-sheet"
+            data-tour-id={`panel:${id}`}
+            role="dialog"
+            aria-label={typeof title === 'string' ? title : undefined}
+            sx={{
+              position: 'fixed', left: 0, right: 0, zIndex,
+              // in a tour, leave the bottom of a phone screen to the tour card
+              ...(touring ? {top: 64, maxHeight: '45dvh'} : {bottom: 0, maxHeight: '80dvh'}),
+              width: '100%', boxSizing: 'border-box',
+              overflow: 'auto', overscrollBehavior: 'contain',
+              backgroundColor: '#EEE', borderTop: '2px solid green',
+              borderRadius: touring ? '0 0 12px 12px' : '12px 12px 0 0',
+              boxShadow: '0 -4px 16px rgba(0,0,0,.25)',
+              paddingBottom: 'env(safe-area-inset-bottom)',
+            }}
+        >
+          <Box data-testid={`flexcontainer-${id}`}
+               sx={{
+                 position: 'sticky', top: 0, zIndex: 2, bgcolor: '#EEE',
+                 display: 'flex', alignItems: 'center', gap: 1,
+                 minHeight: 48, pl: 1.5, pr: 0.5, borderBottom: '1px solid #ccc',
+               }}>
+            <strong>{title}</strong>
+            <IconButton onClick={onClose} aria-label="Close"
+                        sx={{marginLeft: 'auto', width: 44, height: 44, flex: '0 0 auto'}}>
+              <CloseIcon />
+            </IconButton>
+          </Box>
+          {children}
+        </Box>
+      </>
+  );
+}
+
 export function FlexibleContainer(props) {
   let { startHidden=true, openOnly=false, id, } = props;
   if (typeof(id) === 'undefined') {
@@ -173,6 +236,27 @@ export function FlexibleContainer(props) {
   const [zIndex, setZIndex] = useState(); // this is just to force render on zindex change
 
   const [showButton, showContent, stackAdd, ] = itemContent();
+  const compact = useMedia(SHEET);
+
+  if (compact) {
+    const shown = display === "shown" || openOnly;
+    const close = () => {
+      setDisplay("hidden");
+      props.closeAction?.();
+    };
+    // the button stays while the sheet is open, so the toolbar doesn't reflow
+    return (
+        <>
+          {!openOnly && showButton({...props, compact, setDisplay, setZIndex})}
+          {shown && (
+              <PanelSheet id={id} title={props.title} onClose={close}
+                          stackPosition={stackAdd(props)}>
+                {props.children}
+              </PanelSheet>
+          )}
+        </>
+    );
+  }
 
   if (display === "hidden" && !openOnly) {
     return showButton({...props, setDisplay, setZIndex});
