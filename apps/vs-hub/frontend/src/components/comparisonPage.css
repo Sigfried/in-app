@@ -1,35 +1,33 @@
-/* Comparison page on phones and touch screens. Imported by CsetComparisonPage;
- * nothing here applies to a wide screen with a mouse. */
+/* Comparison page. Imported by CsetComparisonPage. The rules outside a media
+ * query apply at every size. */
 
 /* Keep the concept name in view while scrolling sideways. */
-@media (max-width: 599.95px), (pointer: coarse) {
-  /* rows must be as wide as their columns, or sticky stops at the screen edge */
-  .comparison-data-table .rdt_Table {
-    min-width: max-content;
-  }
-  .comparison-data-table .rdt_TableHeadRow > .rdt_TableCol:first-child,
-  .comparison-data-table .rdt_TableRow > .rdt_TableCell:first-child {
-    position: sticky;
-    left: 0;
-    z-index: 1;
-    box-shadow: 2px 0 3px rgba(0, 0, 0, 0.12);
-  }
-  /* full height, so scrolled headings don't show above it */
-  .comparison-data-table .rdt_TableHeadRow > .rdt_TableCol:first-child {
-    background-color: #e6e5e5;
-    align-self: stretch;
-    align-items: flex-end;
-    margin-top: 0 !important;
-    z-index: 2;
-  }
-  /* above the sticky name cells, which come later in the page */
-  .comparison-data-table .rdt_TableHead {
-    z-index: 2;
-  }
-  .comparison-data-table .concept-name-text {
-    word-break: normal;
-    overflow-wrap: break-word;
-  }
+/* rows must be as wide as their columns, or sticky stops at the screen edge */
+.comparison-data-table .rdt_Table {
+  min-width: max-content;
+}
+.comparison-data-table .rdt_TableHeadRow > .rdt_TableCol:first-child,
+.comparison-data-table .rdt_TableRow > .rdt_TableCell:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 1;
+  box-shadow: 2px 0 3px rgba(0, 0, 0, 0.12);
+}
+/* full height, so scrolled headings don't show above it */
+.comparison-data-table .rdt_TableHeadRow > .rdt_TableCol:first-child {
+  background-color: #e6e5e5;
+  align-self: stretch;
+  align-items: flex-end;
+  margin-top: 0 !important;
+  z-index: 2;
+}
+/* above the sticky name cells, which come later in the page */
+.comparison-data-table .rdt_TableHead {
+  z-index: 2;
+}
+.comparison-data-table .concept-name-text {
+  word-break: normal;
+  overflow-wrap: break-word;
 }
 
 @media (max-width: 599.95px) {
@@ -77,10 +75,6 @@
 }
 .panel-sheet .MuiButton-root {
   min-height: 44px;
-}
-.panel-sheet .stats-and-options .MuiButton-root {
-  padding-left: 4px;
-  padding-right: 4px;
 }
 .panel-sheet ul {
   padding-left: 1.2em;

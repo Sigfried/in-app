@@ -354,7 +354,7 @@ export function Legend({editing=false}) {
     {
       title: "Reading a concept set cell",
       intro: <>
-        Each concept set has a column on the right. A concept's <b>definition</b> is the list
+        Each concept set has its own column. A concept's <b>definition</b> is the list
         of concepts its author chose, each with flags; its <b>expansion</b> is
         the full list of concepts the definition produces. A {CHECKMARK} means
         the concept is in the expansion; the color says whether it is also in

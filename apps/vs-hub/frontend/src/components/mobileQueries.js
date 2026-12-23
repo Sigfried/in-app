@@ -1,4 +1,4 @@
-// Media queries for the comparison page's small-screen and touch layouts.
+// Media queries for where the comparison page's one layout has to differ.
 // Desktop (wide, mouse) matches none of them.
 import useMediaQuery from '@mui/material/useMediaQuery';
 
